@@ -126,6 +126,9 @@ A: An agent's system prompt always includes instructions from the deep agent har
 Q: What's the risk of the `instructions.md` file?
 A: It is always loaded into context, so making this file too large will unnecessarily fill up an agent's context window.
 
+Q: Will models always obey an `instructions.md` rules 100% of the time?
+A: Not necessarily. This files contents are more "suggestions" to the model, rather than "unbreakable laws."
+
 Q: What's a skill?
 A: A playbook for one repeatable task.
 
@@ -264,6 +267,8 @@ A: No.
 
 ### Tools and Middleware
 
+#### Tools
+
 Q: What is a tool?
 A: A function your agent can call to take an action or get information.
 
@@ -317,5 +322,74 @@ A: Yes, as long as they don't depend upon each other
 
 Q: Are the results of parallel tool calls running within a single turn streamed back to the model as they're completed?
 A: No. The model sees all of the results together after all tools finish running.
+
+
+#### MCP
+
+Q: What does "MCP" stand for?
+A: Model Context Protocol
+
+Q: What is MCP?
+A: An open standard for connecting agents to tools from external services, without writing those tools yourself.
+
+Q: When working with MCP, who is the host and who is the client?
+A: The MCP server is the host and your agent is the client.
+
+Q: After an agent first connects to an MCP server, what does the server provide to the agent?
+A: A list of tool schemas for all of the tools available on that server
+
+Q: What does an MCP server provide to a agent after finishing a tool call?
+A: The result of the tool run.
+
+Q: How do you add MCP servers to a managed deep agent?
+A: Add `define_mcp` functions to an `mcp.py` file within the `tools/` directory
+
+Q: What built-in MCP server comes with managed agents?
+A: Parallel's web search MCP server
+
+Q: What do you have to change in your `agent.py` file to get connect MCP servers to your agent?
+A: Nothing.
+
+Q: What is added as a prefix to tools loaded from an MCP server?
+A: The server's name, to prevent naming collision with other MCP servers' tool names
+
+Q: How do you restrict the number of tools your agent can use from an MCP server?
+A: Add a list of specific tools to the `include_tools` argument in the `define_mcp` function within your `tools/mcp.py` file
+
+Q: What does it mean that "tools/mcp.py" is "managed configuration"?
+A: As long as the file exists, the managed agent includes it automatically. The user does not need to modify the `agent.py` file to include it in the configuration.
+
+
+#### Human in the Loop
+
+Q: Is `instructions.md` the correct place to require human approval before taking action?
+A: No
+
+Q: What is "human in the loop"?
+A: Having the agent pause before a sensitive action is taken, and getting the person's approval before continuing the tool call loop
+
+Q: How do you configure which tool calls require a "human in the loop"?
+A: Add the list of tools to the `interrupt_on` argument in the `define_deep_agent` function within your `agent.py`
+
+Q: What choices are presented to a human in the loop?
+A: Approve, Edit, and Reject
+
+Q: What happens after a human in the loop "approves" a tool call?
+A: The harness runs the call exactly as the agent wrote it
+
+Q: What happens after a human in the loop "edits" a tool call?
+A: The harness runs the call using the arguments defined by the human
+
+Q: What happens after a human in the loop "rejects" a tool call?
+A: The harness blocks the call from happening and informs the agent
+
+Q: What happens while awaiting a response from a human in the loop?
+A: The deployment saves the run's progress
+
+Q: What happens to an agent while awaiting a response from a human in the loop?
+A: The agent stops running completely
+
+Q: When running LangSmith Studio locally via `mda dev`, are you able to see and respond to interrupted "human in the loop" calls?
+A: Yes
 
 
