@@ -49,10 +49,188 @@ A: A server and an API; durable runs; ability to keep users' identities separate
 Q: What does a valid `define_deep_agent` function call look like?
 A:
 ```
+from managed_deepagents import define_deep_agent
+
 agent = define_deep_agent(
     name="research-assistant",
-    model="ollama:LiquidAI/lfm2.5-2.6b",
+    model="anthropic:claude-sonnet-4-6",
 )
 ```
 
-### 
+### Context
+
+Q: Beyond the managed deep agent's "agent.py" file, what does every other file do?
+A: They either give the agent context, hold application code, or turns on managed infrastructure.
+
+Q: Context is what?
+A: Everything a model can see when it makes a decision, including the system prompt, the conversation so far, and the results of any tools it has called.
+
+Q: The quality of an agent's work depends upon what?
+A: The quality of its context.
+
+Q: What happens when an agent has too little context?
+A: The agent has to guess, leading to inaccurate responses.
+
+Q: What happens when an agent has too much context?
+A: The important details get buried, leading to inaccurate agent responses.
+
+Q: In a managed deepagent, what files configure an agent's context?
+A: Its `instructions.md` file and its `skills/` folder
+
+Q: What is a "context window"?
+A: The limit on how much an LLM can read at once.
+
+Q: How does the deep agent harness prevent the context window from filling up?
+A: When the conversation fills about 85% of the model's context window (by default), it makes a separate model call to summarize older messages; When a single tool call returns a huge result, the harness writes the full result to a file, and the agent only sees a short preview of the file's contents and its path, so it will only open the file if it needs more information.
+
+Q: When a deep agent harness summarizes the existing conversation in order to reduce how much is loaded into an LLM's current context window, its summary keeps what information?
+A: What the user is trying to do, the key facts and decisions so far, the files the agent created, what's left to do, and full versions of the most recent messages, with older messages saved to a file that the agent can read back if needed.
+
+Q: What is a managed deepagent's `instructions.md` file?
+A: The files whose contents is always loaded into an agent's context and defines the agent's identity, rules, and style.
+
+Q: What does a valid `instructions.md` file contents look like?
+A:
+```
+# Research Assistant
+
+You are a research assistant for a product team. You find reliable
+sources, compare what they say, and give clear, concise answers.
+
+## Rules
+
+- Always cite your sources with links.
+- If sources disagree, say so instead of picking one.
+- If you can't find a reliable source, say you don't know.
+
+## Style
+
+- Lead with the answer, then give the supporting detail.
+- Keep answers under 300 words unless asked for more.
+```
+
+Q: What does it mean to "define the hard cases" when it comes to the `instructions.md` rules section?
+A: It is guidance to the LLM for what to do when it can't reliably complete the user's request, such as when it can't find a reliable source.
+
+Q: Is "Be careful with sources" an example of a good rule?
+A: No, it is too vague.
+
+Q: What should the `instructions.md` "style" section define?
+A: How it should stylize its answers to a user, such as "Keep answers under 200 words."
+Q: What's the relationship between an agent's "system prompt" and the `instructions.md` file?
+A: An agent's system prompt always includes instructions from the deep agent harness telling the agent about its built-in abilities, and then adds the contents of the `instructions.md` file alongside those built-in prompts
+
+Q: What's the risk of the `instructions.md` file?
+A: It is always loaded into context, so making this file too large will unnecessarily fill up an agent's context window.
+
+Q: What's a skill?
+A: A playbook for one repeatable task.
+
+Q: What files and/or folders are required to make a skill?
+A: A folder named after the skill using kabob case, containing a `SKILL.md` file
+
+Q: What part of a skill is loaded into an agent's window at startup?
+A: It's name and description.
+
+Q: What is a skill's "frontmatter"?
+A: The name for the short header containing the skill's name and description.
+
+Q: What is the major benefit of a `SKILL.md` compared to the `instruction.md` file?
+A: A `SKILL.md` only loads the full contents of the file into the LLM's current context when it decides it needs the contents to complete a specific procedure or task
+
+Q: Can a `SKILL.md` include the name of a specific function to call when executing the skill?
+A: Yes
+
+Q: Can you include URL links in a `SKILL.md` for the agent to open when executing the skill?
+A: Yes
+
+Q: What's an example of a valid `SKILL.md` file?
+A:
+```
+---
+name: brand-guidelines
+description: Use when creating anything customer-facing, like emails, posts, or reports.
+---
+
+# Brand Guidelines
+
+## Typography
+- Use Inter for headings and body text.
+
+## Colors
+- Primary: #0066CC
+- Accent: #F5C26B
+
+## Tone of voice
+- Friendly and direct. Short sentences, no jargon.
+- Speak to the customer as "you", never "the user".
+```
+
+Q: When is a skill fully loaded into an agent's context?
+A: When the current task matches a skill's description.
+
+Q: Why is the description of a skill critical?
+A: It's the only thing the agent can reference when deciding whether a skill applies.
+
+Q: What should always be included in a skill's description?
+A: Clear instructions about "when" to use the skill.
+
+Q: What is "progressive disclosure"?
+A: Showing a short summary first and revealing the details only when they're needed.
+
+Q: What is a skill's "metadata"?
+A: It's `name` and `description`
+
+Q: When is a skill's "metadata" loaded into a model's context?
+A: Always, on every model call
+
+Q: What is a skill's "instructions"?
+A: It's the full body of one `SKILL.md` file
+
+Q: When is a skill's "instructions" loaded into a model's context?
+A: When a task matches that skill's description.
+
+Q: What is a skill's "supporting files"?
+A: The scripts, templates, or reference docs in the skill's folder.
+
+Q: When are a skill's "supporting files" loaded into a model's context?
+A: Only when the `SKILL.md` tells the agent to use them
+
+Q: What's the difference between a "tool" and a "skill"?
+A: A tool is a function the agent calls, while a skill is a set of instructions that the agent reads which often include which tools to use and how.
+
+Q: What does a "scripts" folder contain within a skill's folder?
+A: Scripts relevant to the skill that the model can call.
+
+Q: What's a good example of a skill that calls a script?
+A:
+```
+---
+name: arxiv-search
+description: Search the arXiv preprint repository for research papers. Use when the user asks about academic papers, recent research, or scientific literature.
+---
+
+# arXiv Search
+
+Search arXiv for papers matching the user's query.
+
+## Instructions
+
+1. Read `/skills/arxiv-search/scripts/search.py`, and write a copy of it into your sandbox workspace as `/workspace/search.py`.
+2. Run `python /workspace/search.py "<the user's query>"`.
+3. Present each result with its title, authors, a short summary, and the link.
+4. If the user asks about a specific paper, open its link for the full abstract.
+```
+
+Q: What does an agent need in order to execute a script contained within a skill?
+A: A sandbox.
+
+Q: What is the link for the website defining the standards every skill should follow?
+A: https://agentskills.io/specification
+
+Q: Whats a good sign that you should create a skill?
+A: If you find yourself repeating the same rules and guidelines everytime you prompt an agent.
+
+Q: What do you have to add into the `agent.py` in order for your agent to discover your skills?
+A: Nothing. The deepagent harness discovers them automatically, as long as you place them within a `skills/` directory at the root agent level.
+
