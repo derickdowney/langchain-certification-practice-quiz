@@ -57,6 +57,9 @@ agent = define_deep_agent(
 )
 ```
 
+Q: How do managed agents pass your .env values to deployment?
+A: As secrets
+
 ### Context
 
 Q: Beyond the managed deep agent's "agent.py" file, what does every other file do?
@@ -233,4 +236,86 @@ A: If you find yourself repeating the same rules and guidelines everytime you pr
 
 Q: What do you have to add into the `agent.py` in order for your agent to discover your skills?
 A: Nothing. The deepagent harness discovers them automatically, as long as you place them within a `skills/` directory at the root agent level.
+
+Q: Can your agent modify its own `instructions.md` or skills directories?
+A: No. It can only "read" these file and never "write" to them.
+
+
+### Context Hub
+
+Q: What is "Context Hub"?
+A: A section of the LangSmith portal that allows any person on your team to view and edit context (such as `instructions.md` and skills) directly in LangSmith
+
+Q: After modifying context in LangSmith's "Context Hub", do you have to redeploy your agent?
+A: No
+
+Q: What happens after you save a change to some context file using LangSmith's content hub?
+A: The change is committed to your git repository, enabling version-control of the changes.
+
+Q: What is a major benefit of LangSmith's "Context Hub"?
+A: You can change an agents context directly through the LangSmith portal instead of needing to clone the git repository, commit changes, push the changes, then redeploy the agent.
+
+Q: If your local context files are different than the Context Hub files (because someone editing the files when you started working), what happens when you run `mda deploy`?
+A: It stops and asks whether to overwrite the Context Hub version with your local copy, defauling to "keeping" the Context Hub version and discarding your local version.
+
+Q: When you launch `mda dev`, do your local changes to Context Hub impact your deployed agent's actual Context Hub?
+A: No.
+
+
+### Tools and Middleware
+
+Q: What is a tool?
+A: A function your agent can call to take an action or get information.
+
+Q: Tools turn a model that talks into what?
+A: An agent that acts.
+
+Q: Do models run tool calls?
+A: No. The harness runs tool calls at the model's request.
+
+Q: What does a model see after a tool call executes correctly?
+A: The result of the tool call, delivered by the harness into model's context.
+
+Q: What are the two actions a model can take after a tool call finishes running?
+A: Return its response to the user, or call another tool.
+
+Q: What built-in tools does the deepagent harness come with?
+A: Tools for interacting with files and for delegating tasks to subagents.
+
+Q: Are tools application code?
+A: Yes.
+
+Q: What are the two ways to provide tools into your deep agent?
+A: You can write them yourself, or connect to a MCP server which provides tools written by a third party.
+
+Q: Where do tools live in a deepagent project?
+A: Within Python files in a "tools/" directory in the agent's root
+
+Q: How do you turn a Python function into a tool?
+A: Add the `@tool` decorator
+
+Q: What composes a tool's schema?
+A: A Python function's name, arguments, and docstring
+
+Q: Does a model see the application code of a tool?
+A: No, it only sees the tool's schema
+
+Q: Should a user use type hints when creating a Python function called a tool?
+A: Yes.
+
+Q: Do agents discover tools on their own?
+A: No.
+
+Q: What must a developer do to add tools to a deep agent?
+A: Within the `agent.py` file, they must import all tool functions and pass a list of the functions into the `define_deep_agents` `tools` parameter.
+
+Q: Can a model ask for several tool calls in a single turn?
+A: Yes
+
+Q: Can tool calls run in parallel?
+A: Yes, as long as they don't depend upon each other
+
+Q: Are the results of parallel tool calls running within a single turn streamed back to the model as they're completed?
+A: No. The model sees all of the results together after all tools finish running.
+
 
