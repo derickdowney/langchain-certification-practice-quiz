@@ -153,4 +153,5 @@ From task 4D on, every push to `main` deploys to production. The owner usually p
 ## Commits
 
 - Make one commit per task. The message is the task file's first heading without the `# ` and without `[you]`, e.g. `1D: FastAPI app and the health check slice`.
-- Stage files by name. Never commit `quiz-Q&A.md`, which holds the owner's notes.
+- The owner stages every change, so they can review it first. Agents never stage (`git add`, `git commit -a`, `git commit <paths>`). They list the files the task changed, wait until the owner has staged them, check `git diff --cached --name-status`, then run `git commit`. README steps 9 and 10 give the details.
+- Never commit `quiz-Q&A.md`, which holds the owner's notes. If it is staged, ask the owner before you commit.

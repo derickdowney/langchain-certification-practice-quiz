@@ -7,5 +7,6 @@
 ## Rules
 - `quiz-Q&A.md` holds the owner's study notes. Read it, but never edit or commit it.
 - Until the owner finishes the course, the question bank holds about 10 placeholder questions. Don't write real questions except in phase 8 tasks.
+- The owner stages every change so they can review it. Never run `git add`: list the changed files, wait until the owner has staged them, then commit what is staged (plan/README.md steps 9–10).
 - Never commit secrets. Keys go in git-ignored `.env` files. The `.env.example` files list the variable names, with values left empty or set to local-only defaults, never a real key.
 - Run the checks in plan/CONVENTIONS.md before calling a code change done.
