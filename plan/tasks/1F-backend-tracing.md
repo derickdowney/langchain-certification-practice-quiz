@@ -13,7 +13,7 @@ Every API request produces a trace in Honeycomb, with its database queries as ch
 - Optional reference: the `honeycomb:otel-instrumentation` skill
 
 ## Steps
-1. Add packages: `uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http opentelemetry-instrumentation-fastapi opentelemetry-instrumentation-sqlalchemy opentelemetry-instrumentation-httpx`.
+1. Add packages: `uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http opentelemetry-instrumentation-fastapi opentelemetry-instrumentation-sqlalchemy opentelemetry-instrumentation-httpx greenlet`. The SQLAlchemy instrumentation imports SQLAlchemy's asyncio module, which needs `greenlet`, and SQLAlchemy 2.1 no longer installs it. Without it, instrumenting fails with an `ImportError` that names `greenlet`.
 2. Add these fields to `Settings`:
    - `otel_exporter_otlp_endpoint: str | None = None`
    - `otel_exporter_otlp_headers: str | None = None`
@@ -26,11 +26,12 @@ Every API request produces a trace in Honeycomb, with its database queries as ch
      - If `otlp_endpoint` is set, it adds a `BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{otlp_endpoint}/v1/traces", headers=...))`. The headers are parsed from the `k=v,k2=v2` format. When you pass the endpoint explicitly, you must add `/v1/traces` yourself; only the environment variable adds it for you.
      - If `otlp_endpoint` is not set (tests, CI), it adds no exporter: spans are created but sent nowhere. An empty string counts as not set, because `.env.example` lists `OTEL_EXPORTER_OTLP_ENDPOINT=` with an empty value, so test `if otlp_endpoint:`, not `is not None`.
      - It returns the provider. Bootstrap makes it the global provider.
-   - `instrument_app(app, provider)` and `instrument_engine(engine, provider)`, wrapping `FastAPIInstrumentor.instrument_app` and `SQLAlchemyInstrumentor().instrument(engine=...)`, each passed `tracer_provider=provider`. Also instrument httpx, for later outgoing calls such as WorkOS.
+   - `instrument_app(app, provider)`, `instrument_engine(engine, provider)` and `instrument_httpx(provider)`, wrapping `FastAPIInstrumentor.instrument_app`, `SQLAlchemyInstrumentor().instrument(engine=...)` and `HTTPXClientInstrumentor().instrument()`, each passed `tracer_provider=provider`. httpx is for later outgoing calls, such as to WorkOS.
+   - FastAPI now has its own OpenTelemetry support as well. Use `FastAPIInstrumentor` anyway: FastAPI detects it and turns its own tracing off, so no span is recorded twice. Don't switch to FastAPI's own tracing. It runs each endpoint inside a child `fastapi.endpoint` span, so `set_attributes` would land on that span instead of the request's server span, and step 6's test would fail.
    - `set_attributes(attrs: Mapping[str, str | bool | int | float]) -> None`. It adds each attribute to the current span with an `app.` prefix, so `set_attributes({"health.database_ok": True})` sets `app.health.database_ok`. The docstring says never to pass personal data.
-4. Wire it up in `bootstrap/web.py`: configure telemetry first, set the global tracer provider, then instrument the engine and the app. Telemetry setup lives only in bootstrap; slices only ever call `set_attributes`.
+4. Wire it up in `bootstrap/web.py`: configure telemetry first, set the global tracer provider, then instrument the engine, httpx and the app. Telemetry setup lives only in bootstrap; slices only ever call `set_attributes`.
 5. In `features/get_health/web.py`, call `set_attributes({"health.database_ok": report.database_ok})`. This is the first example of a custom attribute.
-6. Write `shared/test_telemetry.py`. Use a `TracerProvider` with an `InMemorySpanExporter` and a `SimpleSpanProcessor`, passed in explicitly rather than set globally, because the global provider can only be set once per process. Instrument a `create_app(...)` app and a fresh engine on the test database URL, then call `GET /api/health` through `TestClient`. Don't instrument the shared `db_engine`: `SQLAlchemyInstrumentor` is a process-wide singleton, so its listeners would stay on for every later test. Call its `uninstrument()` when the test ends. Check that:
+6. Write `shared/test_telemetry.py`. Use a `TracerProvider` with an `InMemorySpanExporter` and a `SimpleSpanProcessor`, passed in explicitly rather than set globally, because the global provider can only be set once per process. Instrument a `create_app(...)` app and a fresh engine on the test database URL, then call `GET /api/health` through `TestClient`. Don't instrument the shared `db_engine`: `SQLAlchemyInstrumentor` is a process-wide singleton, so its listeners would stay on for every later test. Call its `uninstrument()` when the test ends. Don't call `instrument_httpx` here either, because it also patches every client in the process. Check that:
    - there is a server span for `GET /api/health`
    - there is a span with `db.system` = `postgresql` (newer instrumentation versions name the attribute `db.system.name`; accept either)
    - the server span has `app.health.database_ok` = `True`
@@ -43,7 +44,7 @@ Every API request produces a trace in Honeycomb, with its database queries as ch
 ## Done when
 - `make check` passes, including the telemetry test.
 - With `make dev-backend` running, `curl localhost:8000/api/health` creates a trace in Honeycomb's `development` environment, in the `langchain-quiz-api` dataset. The trace has the `GET /api/health` span, a child `SELECT` span, and `app.health.database_ok = true`. Use the `honeycomb:verify-recent-trace` skill if Honeycomb is connected; otherwise ask the owner to check in the Honeycomb UI.
-- With telemetry switched off, the app still starts and serves requests. Don't edit `backend/.env` to test this, because it holds the owner's key. Override the value instead, since real environment variables win over the file: `OTEL_EXPORTER_OTLP_ENDPOINT= make dev-backend` in the background, then `curl -s localhost:8000/api/health` returns the "ok" body.
+- With telemetry switched off, the app still starts and serves requests. Don't edit `backend/.env` to test this, because it holds the owner's key. Override the value instead, since real environment variables win over the file. Stop the server from the previous check so that port 8000 is free, start `OTEL_EXPORTER_OTLP_ENDPOINT= make dev-backend` in the background, and check that `curl -s localhost:8000/api/health` returns the "ok" body. Then stop this server too.
 
 ## Completion notes
 _Not started._

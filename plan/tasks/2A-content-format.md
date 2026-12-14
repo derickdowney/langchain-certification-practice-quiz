@@ -53,7 +53,7 @@ questions:
 ## Validation rules
 Collect every error rather than stopping at the first one.
 - **Outline:**
-  - Each topic has a non-empty `name` and optional `children`.
+  - Each topic has a non-empty `name` and optional `children`. If `children` is present, it lists at least one topic.
   - Sibling names are unique, and so are their slugs (see *File path* below). Otherwise two topics, such as `C++` and `C`, would share one question file.
   - The outline is at most 4 levels deep.
   - Questions can only belong to leaf topics, which are topics with no children.
@@ -84,12 +84,12 @@ Collect every error rather than stopping at the first one.
      - `ContentError(file, question_id, message)`. `file` is the path from the content folder, so authors can find it: `topics.yaml`, or `questions/` followed by the `question_files` key. `question_id` is `None` when the error isn't about one question. Use the question's position, such as `questions[3]`, when it has no valid `id`.
      - The normalized result types, as frozen dataclasses:
        - `Bank(topics, questions)`
-       - `Topic(path: tuple[str, ...], position: int)`: every outline node, numbered depth-first from 0
+       - `Topic(path: tuple[str, ...], position: int)`: every outline node, numbered from 0 in the order they appear in the file, so a parent comes before its children
        - `Question(id, type, section, topic, prompt, choices, sources, content_hash)`
        - `Choice(id: int, text: str, correct: bool)`
    - Normalization:
      - A choice's `id` is its 0-based position in the file.
-     - `true_false` becomes the choices `[True, False]`, in that order, with the right one marked correct.
+     - `true_false` becomes two choices with the texts `True` (id 0) and `False` (id 1), with the right one marked correct.
      - Strip leading and trailing whitespace from the prompt and from each choice text.
      - Questions are ordered by topic position, then by their order in the file.
    - `content_hash` is the SHA-256 hex digest of the canonical JSON (`sort_keys=True`, compact separators) of `type`, `section`, `topic`, `prompt`, `choices` and `sources`. Any change gives a new hash, and task 2D turns each new hash into a new revision.

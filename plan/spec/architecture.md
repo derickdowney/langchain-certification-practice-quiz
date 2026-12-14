@@ -11,7 +11,7 @@
   - JSONB columns suit question choices and the answers users select.
   - SQLAlchemy and OpenTelemetry both support it well.
   - Cheap managed hosting is widely available.
-- Code accesses it through SQLAlchemy 2.0. Schema changes use Alembic migrations.
+- Code accesses it through SQLAlchemy 2.x. Schema changes use Alembic migrations.
 - In local development, Postgres runs in Docker Compose.
 
 ## Code organization: vertical slices
@@ -68,7 +68,7 @@ docs/
 | Markdown and code display | react-markdown with syntax highlighting |
 | Backend | Python 3.14, FastAPI, Pydantic v2 |
 | Python tooling | uv (packages), Ruff (lint and format), Pyrefly (type checks), pytest |
-| Database | PostgreSQL, SQLAlchemy 2.0, Alembic |
+| Database | PostgreSQL, SQLAlchemy 2.x, Alembic |
 | Question content | YAML files, validated with Pydantic |
 | Authentication | WorkOS AuthKit with the WorkOS Python SDK |
 | Observability | OpenTelemetry → Honeycomb (OTLP) |

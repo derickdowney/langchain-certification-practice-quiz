@@ -12,7 +12,7 @@ Store topics, questions, question revisions and bank publications. With these ta
 - `backend/shared/models.py`, `backend/conftest.py`
 
 ## Steps
-1. In `shared/models.py`, add these tables as SQLAlchemy 2.0 typed models (`Mapped[...]`, `mapped_column`):
+1. In `shared/models.py`, add these tables as typed SQLAlchemy 2.x models (`Mapped[...]`, `mapped_column`):
    - **`topics`**
      - `id`: integer identity, primary key
      - `path`: `ARRAY(Text)`, not null, unique
@@ -60,7 +60,7 @@ Store topics, questions, question revisions and bank publications. With these ta
 
 ## Done when
 - `make migrate` creates the tables in the development database.
-- In `backend/`, `uv run alembic downgrade -1` followed by `uv run alembic upgrade head` works on the development database.
+- `(cd backend && uv run alembic downgrade -1 && uv run alembic upgrade head)` works on the development database.
 - `make check` passes.
 
 ## Completion notes

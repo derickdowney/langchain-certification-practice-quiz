@@ -16,14 +16,15 @@ Every push and pull request runs the same checks as `make check`, against a real
    - **backend** on `ubuntu-latest`:
      - a `postgres:18` service container with `POSTGRES_USER=quiz`, `POSTGRES_PASSWORD=quiz` and `POSTGRES_DB=quiz_test`, port `5432:5432`, and a `pg_isready` health check
      - set up uv with `astral-sh/setup-uv` (with caching enabled)
+     - run `uv sync --locked` in `backend/`. Without it, `uv run` would update a stale `uv.lock` and carry on. With it, the build fails instead
      - run `make check-backend`
      - job environment: `APP_ENV=test`, plus `DATABASE_URL` and `TEST_DATABASE_URL`, both pointing at `postgresql+psycopg://quiz:quiz@localhost:5432/quiz_test`. Set no `OTEL_` variables, so telemetry stays off in CI.
    - **frontend** on `ubuntu-latest`:
      - set up Node with `actions/setup-node` (`node-version-file: frontend/.nvmrc`, `cache: npm`, `cache-dependency-path: frontend/package-lock.json`)
      - run `npm ci` in `frontend/`
      - run `make check-frontend`
-2. Use the current major version of each action. `make check-backend` runs `uv run`, which syncs the environment itself. If CI needs an explicit sync step, use `uv sync --locked`, so that a stale `uv.lock` fails the build.
-3. CI runs on the pushed commit, so this task commits before its last check. Do README steps 7–9 (completion notes, tick, commit) once `make check` passes locally. Then ask the owner whether to push `main` to `origin`, or whether they'll push it themselves. The `gh` CLI isn't installed, so the owner confirms the result in the repository's Actions tab. If a job fails, fix it and commit the fix as `1I: Fix CI`, then ask for another push.
+2. Use the current major version of each action, looked up rather than recalled: `git ls-remote --tags --refs https://github.com/actions/checkout` lists an action's tags, and the highest `vN` is its current major.
+3. CI runs on the pushed commit, so this task commits before its last check. Do README steps 7–9 (completion notes, tick, commit) once `make check` passes locally. Then ask the owner whether to push `main` to `origin`, or whether they'll push it themselves. If you push, use `GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" git push origin main`, so that a key or login that needs typing fails at once instead of waiting for input. If the push fails, ask the owner to push. The `gh` CLI isn't installed, so the owner confirms the result in the repository's Actions tab. If a job fails, fix it and commit the fix as `1I: Fix CI`, then ask for another push.
 
 ## Out of scope
 - The content check (2B adds it)

@@ -17,7 +17,7 @@ Run PostgreSQL locally in Docker Compose, read settings from the environment, an
    - environment `POSTGRES_USER=quiz`, `POSTGRES_PASSWORD=quiz` and `POSTGRES_DB=quiz`. These are local-only credentials, so they can be committed.
    - port `5432:5432`
    - a named volume `pgdata` mounted at `/var/lib/postgresql`. Postgres 18 images keep their data in a version-named folder under that path, not in `/var/lib/postgresql/data` as older images did.
-   - a healthcheck running `pg_isready -U quiz -d quiz`
+   - a healthcheck running `pg_isready -h 127.0.0.1 -U quiz -d quiz` every 2 seconds. Keep the `-h`: on first start the image runs the init scripts on a temporary server that listens only on a Unix socket, so without `-h` the check can pass before `quiz_test` exists.
    - `./docker/postgres/init` mounted at `/docker-entrypoint-initdb.d`, containing `create-test-db.sql` with `CREATE DATABASE quiz_test OWNER quiz;`. Init scripts run only when the volume is empty, so if a volume already exists, use `make db-reset`.
 2. Add Makefile targets:
    - `db-up`: `docker compose up -d --wait db`

@@ -26,7 +26,7 @@ Set up Alembic so that every schema change is a migration. Also give tests a dat
    ```
 3. In `backend/`, run `uv run alembic init migrations`. Then:
    - In `alembic.ini`, remove the `sqlalchemy.url` line and set `file_template = %%(year)d%%(month).2d%%(day).2d_%%(rev)s_%%(slug)s`, so that migration files sort by date.
-   - In `migrations/env.py`, use `config.get_main_option("sqlalchemy.url")` if a caller set one (the tests will), otherwise `Settings().database_url`. Set `target_metadata = Base.metadata` and `compare_type=True`. Call `fileConfig(..., disable_existing_loggers=False)`, because the tests run migrations in-process and the default switches off pytest's loggers.
+   - In `migrations/env.py`, use `config.get_main_option("sqlalchemy.url")` if a caller set one (the tests will), otherwise `Settings().database_url`. If you pass a URL to `config.set_main_option`, double every `%` in it first (`url.replace("%", "%%")`). Alembic's config treats `%` as special, and production passwords are often URL-encoded, which puts `%` in the URL. Set `target_metadata = Base.metadata` and `compare_type=True`. Call `fileConfig(..., disable_existing_loggers=False)`, because the tests run migrations in-process and the default switches off pytest's loggers.
    - Make generated migrations pass `make check` without hand edits. The default `migrations/script.py.mako` imports `Union` and `Sequence` from `typing`, which Ruff's `UP` rules reject. Change it to `str | None` and `collections.abc.Sequence`. Then enable the `[post_write_hooks]` in `alembic.ini` to run `ruff check --fix` and `ruff format` on each new revision file. That section of the generated `alembic.ini` has a commented-out `ruff` example to copy; you need two hooks, one per command.
    - Run `make fmt`, then fix by hand anything Ruff or Pyrefly still reports in the files `alembic init` wrote.
 4. Add Makefile targets:
@@ -34,7 +34,7 @@ Set up Alembic so that every schema change is a migration. Also give tests a dat
    - `migration`: `cd backend && uv run alembic revision --autogenerate -m "$(name)"`
 5. Create `backend/conftest.py`:
    - A session-scoped `db_engine` fixture. It uses `make_engine` on `Settings().test_database_url`, wipes the schema (`DROP SCHEMA public CASCADE; CREATE SCHEMA public;`), then runs `alembic.command.upgrade(cfg, "head")`, where `cfg` points at `backend/alembic.ini` with `sqlalchemy.url` set to the test URL. Tests always start from the real migrations.
-   - A function-scoped `db_session` fixture. It opens a connection, begins a transaction, binds a `Session` to that connection with `join_transaction_mode="create_savepoint"`, yields the session, then rolls back. (This is SQLAlchemy 2.0's "joining a Session into an external transaction" recipe.)
+   - A function-scoped `db_session` fixture. It opens a connection, begins a transaction, binds a `Session` to that connection with `join_transaction_mode="create_savepoint"`, yields the session, then rolls back. (This is the "joining a Session into an external transaction" recipe from the SQLAlchemy 2.x docs.)
    - Change `shared/test_db.py` from 1B to use `db_engine`.
 6. Write `shared/test_migrations.py`:
    - after the upgrade, the `alembic_version` table exists

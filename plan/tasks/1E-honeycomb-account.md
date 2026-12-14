@@ -29,10 +29,10 @@ The owner does these steps in the browser. The agent explains each one, waits fo
 6. The owner saves the `browser-dev` key in a password manager. Task 1H puts it in `frontend/.env.local`.
 7. The agent checks the backend key without printing it:
    ```bash
-   cd backend && set -a && . ./.env && set +a && \
-   curl -s "${OTEL_EXPORTER_OTLP_ENDPOINT}/1/auth" -H "X-Honeycomb-Team: ${OTEL_EXPORTER_OTLP_HEADERS#x-honeycomb-team=}"
+   (cd backend && set -a && . ./.env && set +a && \
+   curl -s "${OTEL_EXPORTER_OTLP_ENDPOINT}/1/auth" -H "X-Honeycomb-Team: ${OTEL_EXPORTER_OTLP_HEADERS#x-honeycomb-team=}")
    ```
-   Using the endpoint variable sends the check to the right region. The reply should name the `development` environment. If it returns 401 even though the key is right, the endpoint may not accept ingest keys. In that case skip this check: 1F confirms the key when the first trace arrives.
+   The parentheses keep the key's variables, and the `cd`, out of your shell. Using the endpoint variable sends the check to the right region. The reply should name the `development` environment. If it returns 401 even though the key is right, the endpoint may not accept ingest keys. In that case skip this check: 1F confirms the key when the first trace arrives.
 8. Optional but useful: connect Honeycomb to Claude Code with the `honeycomb:honeycomb-setup` skill. Agents can then check traces in later tasks (1F, 1H) themselves.
 
 ## Out of scope

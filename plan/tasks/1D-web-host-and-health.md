@@ -23,7 +23,7 @@ Start the FastAPI app with the wiring pattern every later slice follows: setting
    ```
    Later tasks add fields here when several slices need them.
 3. Create the slice `features/get_health/`:
-   - `handler.py`: a frozen dataclass `HealthReport(database_ok: bool)`, and `class GetHealth` whose `__init__(self, ping_database: Callable[[], bool])` stores the function and whose `__call__(self) -> HealthReport` uses it. No SQLAlchemy or FastAPI imports in this file.
+   - `handler.py`: a frozen dataclass `HealthReport(database_ok: bool)`, and `class GetHealth` whose `__init__(self, ping_database: Callable[[], bool])` stores the function and whose `__call__(self) -> HealthReport` uses it. No SQLAlchemy or FastAPI imports in this file. It returns the report itself, not a `Result`, because an unreachable database is a normal report here, not a failed action. Slices whose action can fail with an expected error, such as `import_questions`, return a `Result`.
    - `db.py`: `def ping(session: Session) -> bool`. It runs `SELECT 1` and returns `False` on `SQLAlchemyError`.
    - `web.py`: `def make_router(deps: AppDeps) -> APIRouter`, with `GET /health`. Inside a `with deps.session_factory() as session:` block it builds `GetHealth(lambda: ping(session))` and calls it. It returns `200 {"status": "ok", "database": "ok"}`, or `503 {"status": "degraded", "database": "unreachable"}`. Define the response as a Pydantic model in `web.py`. Use a plain `def` endpoint (sync SQLAlchemy).
    - `test_handler.py`: a fake ping that returns `True` or `False` gives the matching report.

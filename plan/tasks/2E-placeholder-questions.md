@@ -41,7 +41,7 @@ Write one file per leaf topic, at the path the rules in `content/README.md` requ
 
 The totals are 5 single choice, 3 multiple select and 2 true/false, with Build 3, Test 2, Deploy 3 and Monitor 2. Every section has at least two questions, so Exam Mode shows all four.
 
-In YAML, a choice text that starts with a backtick must be quoted, e.g. ``text: "`5`"``.
+In YAML, a choice text that starts with a backtick must be quoted, e.g. ``text: "`5`"``. When the text also contains double quotes, as in question 5, use single quotes: ``text: '`{"a": 1}`'``.
 
 ## Steps
 1. Write the five question files (one each for Topic One, Subtopic Alpha, Subtopic Beta, Topic Three and Topic Four), using the table above.
@@ -55,7 +55,7 @@ In YAML, a choice text that starts with a backtick must be quoted, e.g. ``text: 
 
 ## Done when
 - `make check` passes, and `make check-content` reports 10 questions with the totals above.
-- `make import-questions` reports `added 10` and a new bank version. Running it again reports no changes.
+- The import in step 4 reported `added 10` and a new bank version, and running `make import-questions` again reports no changes.
 
 ## Completion notes
 _Not started._

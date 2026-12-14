@@ -12,9 +12,11 @@ Create the React + TypeScript app with the tooling and folder layout that every 
 - plan/CONVENTIONS.md: "Frontend" and "Commands"
 
 ## Steps
-1. From the repo root, run `npm create vite@latest frontend -- --template react-ts --eslint --no-interactive --no-immediate`, then `cd frontend && npm install`. The flags matter:
+1. From the repo root, run `npm create vite@latest frontend -- --template react-ts --eslint --no-interactive --no-immediate`, then `(cd frontend && npm install)`. The flags matter:
    - `--eslint`: the React templates now default to Oxlint, but this project uses ESLint.
    - `--no-interactive` and `--no-immediate`: without them, the command asks questions your shell can't answer, or installs and starts a dev server that never returns.
+
+   npm may warn that it blocked the install script of `fsevents`, an optional macOS file watcher. That's harmless: don't approve it.
 
    Add `frontend/.nvmrc` containing `26`, and `"engines": { "node": ">=26" }` in `package.json`. Then delete the template's demo content: `src/App.tsx`, `src/App.css`, `src/index.css` (step 3 replaces it with `src/app/global.css`), the `src/assets/` folder, everything in `public/` (and the `<link rel="icon">` in `index.html` that points there) and the template's `README.md`. Set the `<title>` in `index.html` to "LangChain Certification Quiz".
 2. Add packages:
@@ -26,7 +28,7 @@ Create the React + TypeScript app with the tooling and folder layout that every 
    - `src/app/routes.tsx` lists routes, one line per feature page.
    - `src/app/global.css` holds minimal plain CSS: a readable font, a centered column and nothing more. The visual design is still an open question (plan/spec/scope.md).
    - Create empty `src/features/` and `src/shared/` folders.
-4. Add the `@/` alias for `src/` in `vite.config.ts` and in `tsconfig.app.json` (`paths`).
+4. Add the `@/` alias for `src/` in `vite.config.ts` and in `tsconfig.app.json`. In `tsconfig.app.json`, add only `"paths": { "@/*": ["./src/*"] }`. Don't add `baseUrl`, which many examples include: TypeScript 6 rejects it as deprecated (error TS5101), and `tsc -b` fails.
 5. In `vite.config.ts`:
    - add a dev server proxy sending `/api` to `http://127.0.0.1:8000`. Use the IP address, not `localhost`: `fastapi dev` listens only on 127.0.0.1, and Node may resolve `localhost` to the IPv6 address `::1` first.
    - add Vitest settings under `test`: `environment: "jsdom"` and `setupFiles: "src/test-setup.ts"`, which imports `@testing-library/jest-dom/vitest`. Import `defineConfig` from `"vitest/config"` instead of `"vite"`, so the `test` key type-checks.
@@ -37,6 +39,7 @@ Create the React + TypeScript app with the tooling and folder layout that every 
    - `dev-frontend`: `cd frontend && npm run dev`
    - `check-frontend`: in `frontend/`, run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build`
    - make `check` run both `check-backend` and `check-frontend`
+   - extend `fmt` to the frontend: in `frontend/`, run `npm run lint -- --fix` and `npm run format`
 
 ## Out of scope
 - Browser tracing (1H)

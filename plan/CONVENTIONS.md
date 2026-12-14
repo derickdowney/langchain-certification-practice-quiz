@@ -46,6 +46,10 @@ Makefile        every command below
 
 Run `make` from the repo root. Run `uv` commands (`uv add`, `uv run`) in `backend/` and `npm` commands in `frontend/`. From the repo root they fail, or change the wrong project.
 
+An agent's shell may keep the folder from one command to the next, so a `cd backend` can leave later `make` commands failing with "No rule to make target". Wrap one-off commands in parentheses, which runs them in a subshell: `(cd backend && uv run pytest)`.
+
+The Makefile must work with GNU Make 3.81, the version macOS ships. Each recipe line runs in its own shell, so start every line that runs in a subfolder with `cd backend &&` or `cd frontend &&`. Don't use `.ONESHELL` or other features of newer versions: Make 3.81 ignores them without an error, and the recipe then runs in the wrong folder.
+
 | Command | What it does |
 |---|---|
 | `make db-up` / `make db-down` | Start or stop local Postgres (Docker) |
@@ -79,7 +83,8 @@ features/<verb_noun>/   one folder per user action
                         that takes its dependencies in __init__. Steps that need no dependencies can be
                         plain functions (e.g. validate_content in import_questions)
   db.py                 if needed: the slice's queries, as plain functions that take a Session
-  web.py                thin adapter: make_router(deps: AppDeps) -> APIRouter
+  web.py                thin adapter: make_router(deps: AppDeps) -> APIRouter, plus the Pydantic
+                        models for its HTTP request and response bodies
   cli.py                thin adapter: register(subparsers, deps: AppDeps)
   test_handler.py       tests live with the slice: unit tests, with fakes for the dependencies
   test_db.py            if db.py exists: tests against the test database
@@ -95,7 +100,7 @@ bootstrap/              config and wiring: settings → dependencies → host.
 
 - Handlers return `Ok(value)` or `Err(error)` (from `shared/result.py`) for outcomes they expect, such as a validation failure or something not found. Exceptions are only for bugs and outages. Adapters turn an `Err` into an HTTP status code or a CLI exit code.
 - Every API route is under `/api`. The host adds the prefix, so a slice's router declares `/health`, not `/api/health`.
-- Tables are SQLAlchemy 2.0 models in `shared/models.py`. Every schema change is an Alembic migration in `backend/migrations/`: generate it, then read it and fix it. A test fails if the models and the migrations disagree.
+- Tables are SQLAlchemy 2.x models in `shared/models.py`. Every schema change is an Alembic migration in `backend/migrations/`: generate it, then read it and fix it. A test fails if the models and the migrations disagree.
 - Tests use pytest. The `db_session` fixture (`backend/conftest.py`) gives each test a session on the test database. The database is rebuilt from the migrations once per run, and each test's changes are rolled back.
 - Ruff does linting and formatting. Its config is in `backend/pyproject.toml`.
 
@@ -129,6 +134,7 @@ src/
 
 - Backend requests, SQL queries and outgoing HTTP calls are traced automatically. So are page loads, clicks and fetch calls in the browser. Fetch calls to `/api` carry a `traceparent` header, so browser and backend spans join into one trace.
 - Add custom attributes with the telemetry helper in `shared/`. Every custom attribute name starts with `app.`, e.g. `app.quiz.mode`.
+- In the frontend, `npm ls @opentelemetry/api` must show a single version. Install `@opentelemetry/*` packages at the versions `@honeycombio/opentelemetry-web` depends on, not the latest. A second, newer copy makes the app's tracing silently do nothing: no custom spans, and no `traceparent` header on calls to `/api` (task 1H explains).
 - Telemetry never contains personal data: no names, no emails and no text that users typed. A signed-in user appears only as `app.user.id`, an internal ID.
 - A new user action isn't done until you can see it in Honeycomb with the attributes listed in [spec/observability.md](spec/observability.md). Check with the Honeycomb MCP tools if they're connected; otherwise ask the owner to look.
 
@@ -146,5 +152,5 @@ From task 4D on, every push to `main` deploys to production. The owner usually p
 
 ## Commits
 
-- Make one commit per task, with the message `<KEY>: <title>`, taking the title from the task file's first heading, e.g. `1D: FastAPI app and the health check slice`.
+- Make one commit per task. The message is the task file's first heading without the `# ` and without `[you]`, e.g. `1D: FastAPI app and the health check slice`.
 - Stage files by name. Never commit `quiz-Q&A.md`, which holds the owner's notes.
