@@ -1,4 +1,4 @@
-.PHONY: check check-backend fmt db-up db-down db-reset migrate migration
+.PHONY: check check-backend fmt db-up db-down db-reset migrate migration dev-backend
 
 check: check-backend
 
@@ -29,3 +29,7 @@ migrate:
 # Usage: make migration name="add questions table"
 migration:
 	cd backend && uv run alembic revision --autogenerate -m "$(name)"
+
+# Runs the API on http://localhost:8000 and reloads on change. Start it in the background.
+dev-backend:
+	cd backend && uv run fastapi dev bootstrap/web.py --port 8000

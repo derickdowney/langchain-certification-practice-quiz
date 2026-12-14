@@ -44,4 +44,8 @@ Start the FastAPI app with the wiring pattern every later slice follows: setting
 - After `make db-down`, the same request returns 503 with `"database":"unreachable"` within about 5 seconds. Run `make db-up` again afterwards, and stop the dev server you started.
 
 ## Completion notes
-_Not started._
+- Versions locked: FastAPI 0.168.1, Starlette 1.10.0, Uvicorn 0.57.0, httpx 0.29.0 (from `fastapi[standard]`). It also brings the `anyio` pytest plugin, which pytest now lists.
+- `web.py` declares the 503 response in the route's `responses`, so the OpenAPI docs show it. The `status` field is `Literal["ok", "degraded"]` and `database` is `Literal["ok", "unreachable"]`.
+- `create_app` sets the FastAPI `title` and uses `deps.app_version` as `version`.
+- `hosts/test_web.py` builds `AppDeps(app_env="test", app_version="test")` on the `db_engine` fixture. Later slices can copy this test.
+- Checked by hand: with Postgres stopped, `/api/health` returned 503 in about 0.03s, because the connection is refused at once, and returned 200 again after `make db-up`. Port 8000 was free after the dev server stopped.

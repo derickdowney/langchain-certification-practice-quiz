@@ -40,7 +40,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [x] **1A** Backend project: uv, Ruff, pytest, the slice folders and the `Result` type
 - [x] **1B** Local Postgres in Docker Compose, settings from the environment, database sessions (needs 1A)
 - [x] **1C** Alembic migrations and a test-database fixture (needs 1B)
-- [ ] **1D** FastAPI app and the first slice: `GET /api/health` (needs 1C)
+- [x] **1D** FastAPI app and the first slice: `GET /api/health` (needs 1C)
 - [ ] **1E** [you] Create the Honeycomb account, its development and production environments, and the development keys (needs 1B)
 - [ ] **1F** Backend tracing to Honeycomb, with a helper for custom attributes (needs 1D, 1E)
 - [ ] **1G** Frontend project: Vite, React, TypeScript, tests, lint, and a page that calls the API (needs 1D)
