@@ -21,7 +21,7 @@
 - The owner is still working through the LangChain Academy course, so the real questions come later. Until then, the whole app is built and tested against about 10 **placeholder questions** under a placeholder course outline.
 - The placeholders aren't about LangChain. Their answers are obvious (simple arithmetic, colors), so whoever is testing can answer right or wrong on purpose. Their IDs start with `placeholder-`.
 - Together they exercise every feature: all three question types, all four exam sections, code in prompts and in choices, topics at depths 3 and 4 across two courses, and a topic with no questions yet.
-- Real questions are added topic by topic next to the placeholders. When the real bank is ready, the placeholder files are deleted and the import retires them. Before that, tests that rely on the placeholders get their own copy, so they keep working.
+- Real questions are added topic by topic next to the placeholders. When the real bank is ready, the placeholder files are deleted and the import retires them. End-to-end tests have their own copy of the placeholders from the start (task 3H), so neither the real questions nor the removal affects them.
 
 ## Questions are content, not code
 - Questions live in YAML files under `content/questions/`, one file per topic. The files are tracked in git, so every change has a history and can be reviewed.

@@ -19,7 +19,7 @@ Organize code by **feature**, not by technical layer. Optimize for the fewest fi
 
 ### When a slice grows
 
-If one slice gets large (a few hundred lines with real business rules), add internal structure *inside that slice only*, e.g. `domain.py` / `handler.py`. Never add app-wide layers.
+If one slice gets large (a few hundred lines with real business rules), add internal structure *inside that slice only*, e.g. `domain.py` / `handler.py`, or `schema.py` for the file formats a slice reads (as in `import_questions`). Never add app-wide layers.
 
 ### Don't
 
@@ -36,6 +36,8 @@ content/        the question bank (placeholder questions until phase 8): topics.
                 README.md (author guide), SECTIONS.md (from phase 8)
 docs/           runbooks/ and postmortems/ (from phase 4)
 plan/           the spec (spec/), the build plan and this file
+docker/         local Postgres setup, e.g. the script that creates the test database
+.github/        CI workflows (from task 1I)
 compose.yaml    local Postgres
 Makefile        every command below
 ```
@@ -54,7 +56,7 @@ Run these from the repo root.
 | `make dev-frontend` | Run the app on http://localhost:5173, passing `/api` calls to the API |
 | `make check-content` | Validate `content/` without a database |
 | `make import-questions` | Validate `content/` and sync it into the development database |
-| `make check` | Everything CI runs: lint, formatting, types, tests, build and the content check |
+| `make check` | Everything CI runs: lint, formatting, type checks (backend and frontend), tests, build and the content check |
 | `make fmt` | Fix formatting and lint problems automatically where possible |
 
 `make check` needs Postgres running (`make db-up`), and it must pass before a task is done.
@@ -62,6 +64,7 @@ Run these from the repo root.
 ## Backend (`backend/`)
 
 - Python 3.14, managed by uv. Add packages with `uv add <pkg>` (`uv add --dev <pkg>` for tools) and commit `uv.lock`.
+- Pyrefly checks types (`uv run pyrefly check`), and `make check` runs it. Annotate the parameters and return type of every function outside tests. When a package ships no types, add its stubs package as a dev dependency (e.g. `types-PyYAML`). If no stubs exist, silence only that import, with a comment saying why.
 - Imports are absolute from `backend/`, e.g. `from shared.result import Ok`. Every folder of Python code has an `__init__.py`. Without them, pytest can't tell the many `test_handler.py` files apart.
 - Settings are read from the environment (and `backend/.env`) only in `bootstrap/settings.py`. Everything else gets the values passed in.
 - Layout:
@@ -75,6 +78,8 @@ features/<verb_noun>/   one folder per user action
   cli.py                thin adapter: register(subparsers, deps: AppDeps)
   test_handler.py       tests live with the slice: unit tests, with fakes for the dependencies
   test_db.py            if db.py exists: tests against the test database
+  test_web.py           if needed: tests of the web adapter itself (status codes, response bodies)
+  test_cli.py           if needed: tests of the CLI adapter itself (exit codes, output)
 shared/                 small kernel: core domain rules, persistence, telemetry, Result type
                         (result.py, db.py, models.py with every table, deps.py, telemetry.py, grading.py, ...)
 hosts/                  app shells that only register slices, one line each:
@@ -113,14 +118,14 @@ src/
 ## Tests and content
 
 - Unit tests never read `content/`: they build their own fixtures, such as inline YAML. The content will change from placeholders to real questions, and tests must not break when it does.
-- End-to-end tests may rely on the placeholder questions in `content/` (IDs starting with `placeholder-`). Task 8L moves a copy of them into the tests' fixtures before the real questions replace them.
+- End-to-end tests (from task 3H) never read `content/`. They use their own copy of the placeholder content in `frontend/e2e/content/`, imported with `import-questions --content-dir` into their own database, `quiz_e2e`. Real questions added in phase 8 therefore never change what they see, and they never touch the development database.
 
 ## Telemetry
 
 - Backend requests, SQL queries and outgoing HTTP calls are traced automatically. So are page loads, clicks and fetch calls in the browser. Fetch calls to `/api` carry a `traceparent` header, so browser and backend spans join into one trace.
 - Add custom attributes with the telemetry helper in `shared/`. Every custom attribute name starts with `app.`, e.g. `app.quiz.mode`.
 - Telemetry never contains personal data: no names, no emails and no text that users typed. A signed-in user appears only as `app.user.id`, an internal ID.
-- A new user action isn't done until you can see it in Honeycomb with the attributes listed in [spec/observability.md](spec/observability.md).
+- A new user action isn't done until you can see it in Honeycomb with the attributes listed in [spec/observability.md](spec/observability.md). Check with the Honeycomb MCP tools if they're connected; otherwise ask the owner to look.
 
 ## Secrets
 

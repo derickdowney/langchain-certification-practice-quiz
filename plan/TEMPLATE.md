@@ -10,6 +10,7 @@ Write a task's file just before the task is done, so it matches the code as it i
 
 - **Self-contained.** The agent doing the task reads only this file, the completion notes of the tasks it needs, and CONVENTIONS.md. Copy in the decisions it needs from the spec, rather than just linking to them.
 - **Implements by path.** Name spec files by their full path (`plan/spec/quiz-modes.md`), so that `grep -l plan/spec/<file>.md plan/tasks/` finds every task a spec change affects.
+- **Complete needs.** List in *Needs* every task whose code, setup or accounts this task uses directly, even when another needed task already depends on it. The check before starting a task looks only at its direct needs. If the line in the index is missing one, fix the index too.
 - **Real names.** Check the code for the files, functions, tables and routes the task builds on, and use their actual names.
 - **One commit.** If the steps won't fit in one reviewable commit, split the task and add the new keys to the index.
 - **Concrete checks.** Each item under *Done when* is a command to run or something to look at, with the result to expect.

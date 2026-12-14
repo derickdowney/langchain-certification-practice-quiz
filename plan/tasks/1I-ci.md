@@ -23,7 +23,7 @@ Every push and pull request runs the same checks as `make check`, against a real
      - run `npm ci` in `frontend/`
      - run `make check-frontend`
 2. Use the current major version of each action. `make check-backend` runs `uv run`, which syncs the environment itself. If CI needs an explicit sync step, use `uv sync --locked`, so that a stale `uv.lock` fails the build.
-3. Ask the owner before pushing, or ask the owner to push. The `gh` CLI isn't installed, so the owner confirms the result in the repository's Actions tab.
+3. Ask the owner before pushing, or ask the owner to push. The repository's GitHub remote is `origin`. The `gh` CLI isn't installed, so the owner confirms the result in the repository's Actions tab.
 
 ## Out of scope
 - The content check (2B adds it)

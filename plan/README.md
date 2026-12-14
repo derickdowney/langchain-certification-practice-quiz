@@ -1,6 +1,6 @@
 # Build plan
 
-This folder holds the product spec, and the build plan that breaks it into small tasks. Each task is one commit that an agent can finish in one session. Read this file first, then only your own task's file.
+This folder holds the product spec, and the build plan that breaks it into small tasks. Each task is one commit that an agent can finish in one session. Read this file first, then your own task's file and only what it tells you to read.
 
 | Path | What it is | Who reads it |
 |---|---|---|
@@ -19,7 +19,7 @@ A free practice quiz for the LangChain Academy certification exam, written to be
 ## How to do a task
 
 1. **Pick one.** If the owner gave a key (e.g. `3B`), do that task. If any task it needs is not ticked, say so and stop. Otherwise, take the first unticked task in the index below whose needed tasks are all ticked. Skip phase 8: its tasks are only done when the owner asks for them by key.
-2. **Find its file:** `plan/tasks/<KEY>-*.md`. Task files are written just in time. If the file doesn't exist yet, write it by following [TEMPLATE.md](TEMPLATE.md), show it to the owner and stop. Someone does the task itself in a later session.
+2. **Find its file:** `plan/tasks/<KEY>-*.md`. Task files are written just in time. If the file doesn't exist yet, write it by following [TEMPLATE.md](TEMPLATE.md), show it to the owner and stop. Don't commit it: the session that does the task commits it along with the work, so each task stays one commit. Someone does the task itself in a later session.
 3. **Read** the task file, the *Completion notes* of every task it needs, and [CONVENTIONS.md](CONVENTIONS.md) if the task touches code. The task file should have everything else you need. If it leaves a question open, read the spec file its *Implements* line names, and only that file. Never read all of `spec/`.
 4. **For tasks marked [you],** the work needs the owner's accounts or decisions. Guide the owner one step at a time, and check what you can yourself, for example that a key works. Never ask the owner to paste a secret into the chat.
 5. **Do the steps.** Stay inside the task: anything under *Out of scope* belongs to another task.
@@ -54,24 +54,24 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **2E** 10 placeholder questions that exercise every question type, exam section and topic depth (needs 2D)
 
 ### Phase 3: Walking skeleton
-- [ ] **3A** Serve the published bank at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 2D, 2E)
+- [ ] **3A** Serve the published bank at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 1F, 2D, 2E)
 - [ ] **3B** Grading rule in the backend and frontend `shared/` folders, both tested against one shared set of cases (needs 1A, 1G)
-- [ ] **3C** Cache the bank in IndexedDB, start from it, and refresh it in the background (needs 3A)
+- [ ] **3C** Cache the bank in IndexedDB, start from it, and refresh it in the background (needs 1G, 3A)
 - [ ] **3D** Markdown and code display component (needs 1G)
 - [ ] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer (needs 3B, 3C, 3D)
 - [ ] **3F** Results summary: overall score and score per topic (needs 3E)
 - [ ] **3G** Custom spans and attributes for starting, answering and finishing a quiz (needs 1H, 3F)
-- [ ] **3H** Playwright end-to-end test of the skeleton, using the placeholder questions, run in CI (needs 1I, 3F)
+- [ ] **3H** Playwright end-to-end test of the skeleton, run in CI. It uses its own copy of the placeholder content (`frontend/e2e/content/`) in its own database, `quiz_e2e` (needs 1I, 3F)
 
 ### Phase 4: Go live and on call
 - [ ] **4A** [you] Choose where to host the app and the database, and record the choice in `spec/architecture.md` and `spec/scope.md`
-- [ ] **4B** Production container image: one server for the built frontend and the API under `/api` (needs 1H)
-- [ ] **4C** [you] Create the production app, database and secrets on the chosen host (needs 4A)
-- [ ] **4D** Deploy `main` automatically after CI passes, running migrations first (needs 4B, 4C, 1I)
-- [ ] **4E** When `content/` changes on `main`, import it into production without a redeploy (needs 4D, 2D)
-- [ ] **4F** [you] Set up PagerDuty: account, phone app, notification rules, service, escalation policy, on-call schedule
+- [ ] **4B** Production container image: one server for the built frontend and the API under `/api`, with no `.env` files in the image (needs 1H)
+- [ ] **4C** [you] Create the production app, database and secrets on the chosen host, including the production Honeycomb ingest keys (needs 4A)
+- [ ] **4D** Deploy `main` automatically after CI passes, running migrations first, with the commit SHA as the app version (needs 4B, 4C, 1I)
+- [ ] **4E** Import `content/` into production once for the first deploy, then whenever it changes on `main`, without a redeploy (needs 4D, 2D)
+- [ ] **4F** [you] Set up PagerDuty: account, phone app, notification rules, service, escalation policy, on-call schedule, and the connection from Honeycomb's production environment. Check whether the free plan includes change events and low-urgency incidents, and record the answer
 - [ ] **4G** Fault-injection setting for game days, off by default (needs 1D)
-- [ ] **4H** First paging alert: errors loading the question bank page through PagerDuty, with a runbook (needs 3A, 4D, 4F)
+- [ ] **4H** First paging alert: a Honeycomb trigger on errors from `GET /api/question-bank` that pages through PagerDuty, with a runbook (needs 3A, 4D, 4F)
 - [ ] **4I** Each deploy adds a Honeycomb marker and sends a PagerDuty change event (needs 4D, 4F)
 - [ ] **4J** [you] First drill: break the question bank on purpose, handle the page, and write the first postmortem (needs 4G, 4H)
 
@@ -81,7 +81,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **5C** Quiz setup screen: choose Exam or Practice Mode, and the Practice options (needs 5B)
 - [ ] **5D** Exam Mode: every question in Build, Test, Deploy, Monitor order, with no feedback until the end (needs 5C)
 - [ ] **5E** Exam results: score per section, and a review of every question with its correct answer (needs 3F, 5D)
-- [ ] **5F** Save finished attempts in the browser, in the structured attempt format (needs 5A, 5D)
+- [ ] **5F** Save finished attempts in the browser, in the structured attempt format that phase 6 also sends to the server, with each question's revision ID (needs 5A, 5D)
 - [ ] **5G** History screen: past attempts and the details of each (needs 5F)
 - [ ] **5H** Flag questions during a quiz and in the results (needs 3E)
 - [ ] **5I** Retry: Practice Mode options for flagged questions only and missed questions only (needs 5B, 5F, 5H)
@@ -94,17 +94,19 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **6D** Frontend sign-in and sign-out, and the "signed in" telemetry attribute (needs 6C, 1H)
 - [ ] **6E** Attempt tables and `submit_attempt`: the server grades and saves an attempt (needs 6C, 3B, 2C)
 - [ ] **6F** `list_attempts` and `get_attempt` slices (needs 6E)
-- [ ] **6G** Signed-in users save attempts to the server and see their history from it (needs 6D, 6F, 5G)
+- [ ] **6G** Signed-in users save attempts to the server, and their history and the "missed only" retry come from it (needs 6D, 6F, 5G, 5I)
 - [ ] **6H** Flags on the server: `flag_question` and `list_flagged_questions`, used when signed in (needs 6C, 5H)
 - [ ] **6I** After sign-in, offer to move browser history into the account (`import_local_history`) (needs 6G, 6H)
-- [ ] **6J** End-to-end tests for the signed-in flows (needs 6I)
+- [ ] **6J** End-to-end tests for the signed-in flows, which settles how they sign in (an open question in `spec/scope.md`) (needs 6I)
 
 ### Phase 7: Reliability
-- [ ] **7A** Honeycomb SLOs for loading the bank, finishing a quiz, saving an attempt and signing in (needs 4D, 6G)
-- [ ] **7B** Burn alerts on each SLO, sent to PagerDuty as high or low urgency (needs 7A, 4F)
+7H comes first: the SLOs and alerts below don't fit Honeycomb's Free plan (see `spec/observability.md`).
+- [ ] **7H** [you] Choose the Honeycomb plan for alerting (Free: 2 triggers, no SLOs; Pro: 100 triggers, 2 SLOs), record it in `spec/observability.md`, and rewrite 7A–7D to fit its limits (needs 4H)
+- [ ] **7A** Honeycomb SLOs for loading the bank, finishing a quiz, saving an attempt and signing in (needs 4D, 6G, 7H)
+- [ ] **7B** Burn alerts on each SLO, sent to PagerDuty as high or low urgency (needs 7A, 7E, 4F)
 - [ ] **7C** A Honeycomb board for each main journey (needs 7A)
 - [ ] **7D** A runbook for every alert that can page (needs 7B)
-- [ ] **7E** Scheduled synthetic check that runs the main journeys against production, which settles an open question in `spec/scope.md` (needs 4D)
+- [ ] **7E** Scheduled synthetic check that runs the main journeys against production, so alerts have steady traffic to judge. It settles an open question in `spec/scope.md` (needs 4D)
 - [ ] **7F** [you] Game day: database outage (needs 7D)
 - [ ] **7G** [you] Game day: a bad deploy, fixed by rolling back (needs 7D)
 
@@ -119,6 +121,6 @@ Only the owner starts these, by key, when they're ready. Until then the app runs
 - [ ] **8G** Questions for Context Hub (needs 8C)
 - [ ] **8H** Questions for Tools (needs 8C)
 - [ ] **8I** Questions for Human in the Loop (needs 8C)
-- [ ] **8J** Questions for Middleware, once its notes are written (needs 8C)
+- [ ] **8J** Questions for Middleware (needs 8C)
 - [ ] **8K** Bank coverage report: questions per section and per topic, and the gaps (needs 2D)
-- [ ] **8L** Remove the placeholder questions and outline, first giving the end-to-end tests their own copy of the placeholders (needs 8K)
+- [ ] **8L** Remove the placeholder questions and outline from `content/`. The end-to-end tests keep their own copy from 3H (needs 8K)

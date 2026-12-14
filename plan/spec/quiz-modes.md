@@ -20,10 +20,11 @@ Every quiz runs in one of two modes. The user picks the mode before starting.
 - **Filter by topic:** pick one or more topics at any level, from a whole course down to a single subtopic.
 - **Choose the order:**
   - *Shuffled*: questions from all the chosen topics are mixed together.
-  - *By topic*: questions are grouped by topic, and topics appear in course order.
-- **Choose the length:** all matching questions, or a set number of them.
+  - *By topic*: questions are grouped by topic, and topics appear in course order. Questions are shuffled within each topic.
+- **Choose the length:** all matching questions, or a set number of them. A set number is picked at random from the matching questions, then put in the chosen order.
 - After each answer, the user sees whether they were right and what the correct answer is.
 - **Retry:** start a quiz made only of flagged questions, or only of questions answered wrong before. Wrong answers in either mode count, so an Exam Mode run can be followed by a Practice Mode retry of just the misses.
+  - A question counts as **missed** if the most recent answer the user gave to it, in any attempt, was wrong. Answering it right takes it off the list.
 
 ## Both modes
 - Answer choices are shuffled every time (except true/false), so users can't memorize where the right answer sits.

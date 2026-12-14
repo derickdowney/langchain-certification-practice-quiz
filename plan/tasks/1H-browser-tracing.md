@@ -28,13 +28,14 @@ Page loads, clicks and fetch calls in the browser create traces in Honeycomb. A 
      - `serviceName: "langchain-quiz-web"`
      - `resourceAttributes`: `service.version` from `VITE_APP_VERSION` and `deployment.environment.name` from `VITE_APP_ENV`
      - `instrumentations: [getWebAutoInstrumentations()]`
+     - if 1E's completion notes say the account is in the EU region, `endpoint: "https://api.eu1.honeycomb.io/v1/traces"`. The default is the US endpoint.
 
      This gives page-load, fetch and user-interaction spans. The Honeycomb SDK also records Core Web Vitals.
    - Fetches to the same origin (`/api/...`) get a `traceparent` header by default. No CORS settings are needed, because the frontend and the API share one site (plan/spec/sign-in.md).
    - The SDK's `debug: true` option prints spans to the console, which helps while checking. Don't commit it switched on.
 5. Call `startTelemetry()` in `src/main.tsx` before rendering.
 6. The backend should need no change, because its FastAPI instrumentation already reads `traceparent`. If it doesn't, fix that in `backend/shared/telemetry.py`.
-7. Add a unit test: `startTelemetry()` with no key does not throw and starts nothing (mock the SDK module).
+7. Add a unit test: `startTelemetry()` with no key does not throw and starts nothing (mock the SDK module). Vitest loads `frontend/.env.local` like Vite does, so on the owner's machine the key is set during tests. The test must empty it itself with `vi.stubEnv("VITE_HONEYCOMB_API_KEY", "")`, not count on it being missing.
 
 ## Out of scope
 - Custom quiz spans and attributes, and a helper for them (3G)

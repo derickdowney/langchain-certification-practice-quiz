@@ -44,7 +44,7 @@ The totals are 5 single choice, 3 multiple select and 2 true/false, with Build 3
 In YAML, a choice text that starts with a backtick must be quoted, e.g. ``text: "`5`"``.
 
 ## Steps
-1. Write the four question files, using the table above.
+1. Write the five question files (one each for Topic One, Subtopic Alpha, Subtopic Beta, Topic Three and Topic Four), using the table above.
 2. Add a short note at the top of `content/README.md`: the questions in `content/` are placeholders until the owner finishes the course, and real questions are added in phase 8.
 3. Run `make check-content`. Its summary must match the totals above.
 4. Run `make import-questions` to load the questions into the development database.

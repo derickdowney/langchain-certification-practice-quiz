@@ -5,12 +5,12 @@
 **Who:** the owner, guided by an agent
 
 ## Goal
-Give the app somewhere to send traces. Honeycomb keeps data apart by **environment**, and this project uses two: `development` and `production` (plan/spec/observability.md). Create both now, but only make keys for development. Production keys come in phase 4.
+Give the app somewhere to send traces. Honeycomb keeps data apart by **environment**, and this project uses two: `development` and `production` (plan/spec/observability.md). Create both now, but only make keys for development. Production keys come in task 4C.
 
 ## Steps
 The owner does these steps in the browser. The agent explains each one, waits for the owner and checks what it can. The owner never pastes a key into the chat.
 
-1. Sign up at honeycomb.io. The free plan is enough.
+1. Sign up at honeycomb.io. The free plan is enough until phase 7. It allows only 2 triggers and no SLOs, and task 7H decides whether to upgrade ("Honeycomb plan limits" in plan/spec/observability.md). Note whether the account is in the US or the EU region.
 2. Create two environments, `development` and `production`. If sign-up created a default environment, rename it to `development` or delete it.
 3. In `development`, create two **ingest keys**, one per service, so that each can be revoked on its own:
    - `backend-dev`, for the API
@@ -33,7 +33,7 @@ The owner does these steps in the browser. The agent explains each one, waits fo
 8. Optional but useful: connect Honeycomb to Claude Code with the `honeycomb:honeycomb-setup` skill. Agents can then check traces in later tasks (1F, 1H) themselves.
 
 ## Out of scope
-- Production keys (phase 4)
+- Production keys (4C)
 - Sending traces (1F, 1H)
 - Boards, SLOs and alerts (phases 4 and 7)
 
@@ -42,6 +42,7 @@ The owner does these steps in the browser. The agent explains each one, waits fo
 - `backend/.env` has the two `OTEL_` lines, `backend/.env.example` has the names with empty values, and `git status` doesn't show `backend/.env`.
 - The `browser-dev` key is saved somewhere safe.
 - The key check passed, or was skipped for the reason given in step 7.
+- The completion notes say which region the account is in (US or EU), because 1H needs it.
 
 ## Completion notes
 _Not started._

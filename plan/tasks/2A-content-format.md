@@ -69,14 +69,14 @@ Collect every error rather than stopping at the first one.
   - `prompt` is not empty.
   - `single_choice`: 3–6 choices, with exactly one `correct: true`.
   - `multiple_select`: 4–8 choices, with at least one correct and at least one not.
-  - `true_false`: has `answer: true` or `answer: false`, and no `choices`.
+  - `true_false`: has `answer: true` or `answer: false`, and no `choices`. No other type may have `answer`.
   - Each choice has a non-empty `text`. `correct` defaults to `false`. Choice texts are unique within a question.
   - `sources` lists at least one non-empty string.
 - **Unknown keys are errors** everywhere, using Pydantic's `extra="forbid"`. This catches typos like `corect:`.
 - A YAML value that isn't a string, such as `text: No` (read as false) or `text: 42`, is an error. Pydantic v2 already refuses to turn those into `str`. The error message tells the author to quote the value.
 
 ## Steps
-1. `uv add pyyaml`.
+1. `uv add pyyaml` and `uv add --dev types-PyYAML` (PyYAML ships no types of its own, and Pyrefly needs them).
 2. In `features/import_questions/`:
    - `schema.py`: Pydantic models for the two file formats, all with `extra="forbid"`. Use one question model with a validator for each type: its messages are clearer than a discriminated union's.
    - `handler.py`:

@@ -20,6 +20,7 @@ All code follows the vertical-slice rules in [plan/CONVENTIONS.md](../CONVENTION
 ```
 backend/
   features/                   # one folder per user action
+    get_health/               # report whether the API can reach the database (the template for every slice)
     get_question_bank/        # serve the published bank and its version
     import_questions/         # check the YAML in content/ and sync it to the database (CLI)
     submit_attempt/           # grade and save a signed-in user's attempt
@@ -44,13 +45,13 @@ frontend/src/
     sign_in/
   shared/                     # question bank cache (IndexedDB), API client, telemetry, UI building blocks
   app/                        # router and providers; they only register features
-content/questions/            # the question bank (YAML)
+content/                      # the question bank: topics.yaml (the course outline) and questions/ (YAML)
 docs/
   runbooks/                   # one per alert that can page
   postmortems/                # one per incident or game day
 ```
 
-- Each backend slice contains three files:
+- Each backend slice contains at least three files (the full list is in [plan/CONVENTIONS.md](../CONVENTIONS.md#backend-backend)):
   - `handler.py`: pure logic
   - a thin adapter: `web.py` or `cli.py`
   - `test_handler.py`
@@ -65,8 +66,8 @@ docs/
 | Routing / server data | React Router, TanStack Query |
 | Browser storage | IndexedDB (through the `idb` library) |
 | Markdown and code display | react-markdown with syntax highlighting |
-| Backend | Python 3.12+, FastAPI, Pydantic v2 |
-| Python tooling | uv (packages), Ruff (lint and format), pytest |
+| Backend | Python 3.14, FastAPI, Pydantic v2 |
+| Python tooling | uv (packages), Ruff (lint and format), Pyrefly (type checks), pytest |
 | Database | PostgreSQL, SQLAlchemy 2.0, Alembic |
 | Question content | YAML files, validated with Pydantic |
 | Authentication | WorkOS AuthKit with the WorkOS Python SDK |

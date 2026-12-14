@@ -33,11 +33,12 @@ Running the command twice changes nothing the second time. Content changes need 
      - the new bank version, or `None` if it is unchanged
    - The **bank version** is the first 16 hex characters of the SHA-256 of the canonical JSON of two lists: the topic paths in outline order, and the published questions' (`id`, `content_hash`) pairs sorted by id. It depends only on the content, so the same content gives the same version in every environment.
 2. Create `db.py`:
+   - `lock_import(session) -> None`: runs `SELECT pg_advisory_xact_lock(<a fixed constant>)`, so two imports can never interleave. It must run before `load_current_state`, in the same transaction. Taking the lock only when applying would let two imports both plan from the same old state, and the second would then fail or add duplicate revisions.
    - `load_current_state(session) -> CurrentState`
-   - `apply_plan(session, plan, bank) -> None`. It first takes `SELECT pg_advisory_xact_lock(<a fixed constant>)`, so two imports can never interleave. It inserts or updates rows as the plan says, and inserts a `bank_publications` row when the version changed.
+   - `apply_plan(session, plan, bank) -> None`. It inserts or updates rows as the plan says, and inserts a `bank_publications` row when the version changed.
 3. Update `cli.py`. Without `--check`, the command:
    - validates the content, and stops with exit code 1 on errors
-   - opens one session and transaction, loads the current state, plans and applies
+   - opens one session and transaction, then takes the lock, loads the current state, plans and applies, in that order
    - prints a summary, e.g. `added 3, revised 1, retired 0, restored 0, unchanged 12; bank version a1b2c3d4e5f60718 (new)`
    - with `--dry-run`, prints the plan and rolls back instead of committing
 4. Add a Makefile target `import-questions`: `cd backend && uv run python -m bootstrap.cli import-questions`.

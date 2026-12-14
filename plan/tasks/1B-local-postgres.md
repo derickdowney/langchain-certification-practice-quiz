@@ -37,6 +37,7 @@ Run PostgreSQL locally in Docker Compose, read settings from the environment, an
    - `database_url: str` (required)
    - `test_database_url: str | None = None`
    - It reads `backend/.env`, found relative to this file so it works from any folder, and real environment variables override the file. A missing `.env` file is not an error, because CI and production have none.
+   - Set `extra="ignore"` in its `SettingsConfigDict`. By default pydantic-settings rejects any line in `.env` that isn't a field, and later tasks add lines before code reads them (task 1E adds the `OTEL_` lines before 1F adds their fields).
 6. Create `shared/db.py`:
    - `make_engine(url: str) -> Engine`, with `pool_pre_ping=True` and `connect_args={"connect_timeout": 3}`, so that a database that is down fails fast instead of hanging.
    - `make_session_factory(engine) -> sessionmaker[Session]`

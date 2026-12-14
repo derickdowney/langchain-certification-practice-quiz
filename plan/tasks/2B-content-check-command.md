@@ -18,8 +18,8 @@ Give authors, and CI, one command that reads every content file and reports any 
    - `--check`: validate only
    - `--content-dir PATH`: overrides the default folder
    The command:
-   - Reads `topics.yaml` and every file under `questions/`, keyed by path relative to `questions/` with `/` separators. A file ending in `.yml` is reported as an error, so it can't be skipped without anyone noticing. A missing `topics.yaml` is also an error.
-   - On errors, prints each one to stderr as `<file>: <question id>: <message>`, then the number of errors, and exits with code 1.
+   - Reads `topics.yaml` and every `.yaml` file under `questions/`, keyed by path relative to `questions/` with `/` separators. Hidden files (names starting with `.`, such as the `.gitkeep` from step 5) are skipped. Any other file is reported as an error, including one ending in `.yml`, so a misnamed file can't be skipped without anyone noticing. A missing `topics.yaml` is also an error.
+   - On errors, prints each one to stderr as `<file>: <question id>: <message>` (or `<file>: <message>` when it isn't about one question), then the number of errors, and exits with code 1.
    - With `--check` and no errors, prints a summary (the number of topics, plus questions by type and by section) and exits with 0.
    - Without `--check`, exits with code 2 and the message "Database sync is not implemented yet (task 2D)". Task 2D replaces this.
 3. Create `hosts/cli.py`:
@@ -52,10 +52,11 @@ Give authors, and CI, one command that reads every content file and reports any 
    Create an empty `content/questions/` folder with a `.gitkeep` file. No questions yet: 2E writes them.
 6. Add a Makefile target `check-content`: `cd backend && uv run python -m bootstrap.cli import-questions --check`. Add it to `make check`.
 7. In `.github/workflows/ci.yml`, add a `make check-content` step to the backend job.
-8. Write `features/import_questions/test_cli.py`. Use `tmp_path` content folders to cover three cases:
+8. Write `features/import_questions/test_cli.py`. Use `tmp_path` content folders to cover four cases:
    - valid content gives exit code 0 and a summary
    - a broken file gives exit code 1 and readable errors
    - a `.yml` file gives exit code 1
+   - a `.gitkeep` file is skipped, and the exit code is 0
 
 ## Out of scope
 - Syncing to the database (2D)

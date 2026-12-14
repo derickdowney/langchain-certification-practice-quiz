@@ -41,7 +41,7 @@ Store topics, questions, question revisions and bank publications. With these ta
      - `question_count`: int, not null
      - `published_at`: timestamptz, not null, defaults to `now()`
 
-   Use check constraints on text columns, not Postgres enum types, because enums are awkward to change in later migrations.
+   Use check constraints on text columns, not Postgres enum types, because enums are awkward to change in later migrations. Give each `CheckConstraint` a short `name=`, such as `"type"` or `"section"`. The naming convention from 1C (`ck_%(table_name)s_%(constraint_name)s`) needs one, and SQLAlchemy raises an error without it.
 2. Add docstrings that state these rules:
    - A question's current revision is the one with the highest `number`.
    - A question is published while `retired_at` is null.

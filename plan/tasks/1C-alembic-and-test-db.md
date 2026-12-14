@@ -26,7 +26,9 @@ Set up Alembic so that every schema change is a migration. Also give tests a dat
    ```
 3. In `backend/`, run `uv run alembic init migrations`. Then:
    - In `alembic.ini`, remove the `sqlalchemy.url` line and set `file_template = %%(year)d%%(month).2d%%(day).2d_%%(rev)s_%%(slug)s`, so that migration files sort by date.
-   - In `migrations/env.py`, use `config.get_main_option("sqlalchemy.url")` if a caller set one (the tests will), otherwise `Settings().database_url`. Set `target_metadata = Base.metadata` and `compare_type=True`.
+   - In `migrations/env.py`, use `config.get_main_option("sqlalchemy.url")` if a caller set one (the tests will), otherwise `Settings().database_url`. Set `target_metadata = Base.metadata` and `compare_type=True`. Call `fileConfig(..., disable_existing_loggers=False)`, because the tests run migrations in-process and the default switches off pytest's loggers.
+   - Make generated migrations pass `make check` without hand edits. The default `migrations/script.py.mako` imports `Union` and `Sequence` from `typing`, which Ruff's `UP` rules reject. Change it to `str | None` and `collections.abc.Sequence`. Then enable the `[post_write_hooks]` in `alembic.ini` to run `ruff check --fix` and `ruff format` on each new revision file.
+   - Run `make fmt` once, so the files `alembic init` wrote pass Ruff and Pyrefly.
 4. Add Makefile targets:
    - `migrate`: `cd backend && uv run alembic upgrade head`
    - `migration`: `cd backend && uv run alembic revision --autogenerate -m "$(name)"`
@@ -46,6 +48,7 @@ Set up Alembic so that every schema change is a migration. Also give tests a dat
 - `make migrate` runs against the development database without errors.
 - `make check` passes, including the migration test.
 - Running `make check` twice in a row passes both times, because the test database is rebuilt on every run.
+- `make migration name="probe"` writes a file that passes `uv run ruff check` and `uv run ruff format --check` untouched. Delete the probe file afterwards.
 
 ## Completion notes
 _Not started._
