@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      # Local-only credentials, safe to commit.
+      POSTGRES_USER: quiz
+      POSTGRES_PASSWORD: quiz
+      POSTGRES_DB: quiz
+    ports:
+      - "5432:5432"
+    volumes:
+      # Postgres 18 keeps its data in a version-named folder under this path.
+      - pgdata:/var/lib/postgresql
+      # Runs only when the volume is empty: creates quiz_test. Use `make db-reset` otherwise.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      # -h makes the check use TCP, so it can't pass on the temporary socket-only
+      # server that runs the init scripts before quiz_test exists.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "quiz", "-d", "quiz"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pgdata:

@@ -55,4 +55,8 @@ Run PostgreSQL locally in Docker Compose, read settings from the environment, an
 - `git status` does not show `backend/.env`.
 
 ## Completion notes
-_Not started._
+- Versions locked: pydantic-settings 2.16.4, SQLAlchemy 2.1.10, psycopg 3.3.10 (binary). Docker Compose v5.5.1.
+- The healthcheck also sets `timeout: 5s` and `retries: 30` (about a minute before `--wait` gives up).
+- `db-reset` runs `docker compose down -v` and then `$(MAKE) db-up`. Checked: after a reset, `quiz_test` exists again.
+- `Settings` finds `.env` through `ENV_FILE`, a path built from `bootstrap/settings.py`'s own location. Pyrefly accepts `Settings()` without arguments, so no ignore comment is needed.
+- `shared/test_db.py` opens a session from `make_session_factory`, not just a raw connection, so both helpers are covered. It disposes of the engine at the end.
