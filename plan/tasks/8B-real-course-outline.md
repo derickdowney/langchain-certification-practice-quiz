@@ -5,7 +5,7 @@
 **Who:** agent; the owner confirms the outline
 
 ## Goal
-Add the real course outline, built from the headings in `quiz-Q&A.md`, to `content/topics.yaml`, next to the placeholder outline. Real questions can then be added topic by topic (8C–8J), while the placeholders keep the app working. Task 8L removes the placeholder outline later.
+Add the real course outline, built from the headings in `quiz-Q&A.md`, to `content/topics.yaml`, next to the placeholder outline. Real questions can then be added topic by topic (8C–8J, 8M and any added later), while the placeholders keep the app working. Task 8L removes the placeholder outline later.
 
 ## Read first
 - Completion notes of 2A and 2B

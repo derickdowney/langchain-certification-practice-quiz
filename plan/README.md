@@ -62,7 +62,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer. Each question's choices are shuffled too, except true/false (needs 3B, 3C, 3D)
 - [ ] **3F** Results summary: overall score and score per topic (needs 3E)
 - [ ] **3G** Custom spans and attributes for starting, answering and finishing a quiz (needs 1H, 3F)
-- [ ] **3H** Playwright end-to-end test of the skeleton, run in CI. It uses its own copy of the placeholder content (`frontend/e2e/content/`) in its own database, `quiz_e2e` (needs 1I, 3F)
+- [ ] **3H** Playwright end-to-end test of the skeleton, run in CI. It uses its own copy of the placeholder content (`frontend/e2e/content/`) in its own database, `quiz_e2e`. Create that database both in the local init script and in a way that works on an existing volume (init scripts run only on an empty one), and in CI (needs 1I, 3F)
 
 ### Phase 4: Go live and on call
 - [ ] **4A** [you] Choose where to host the app and the database, and whether the live site is hidden or marked as a preview while it serves placeholder questions. Record both answers in `spec/architecture.md` and `spec/scope.md`

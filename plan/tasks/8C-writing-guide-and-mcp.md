@@ -40,7 +40,7 @@ Write the guide for writing hard, accurate questions, then use it to write the f
    - any question you left out because you couldn't verify it
 
 ## Out of scope
-- Other topics (8D–8J)
+- Other topics (8D–8J, 8M and any added later)
 - Removing the placeholder questions (8L)
 
 ## Done when
