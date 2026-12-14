@@ -1,0 +1,111 @@
+# Build plan
+
+This folder breaks [PLAN.md](../PLAN.md) into small tasks. Each task is one commit that an agent can finish in one session. Read this file first, then only your own task's file.
+
+## The product in brief
+
+A free practice quiz for the LangChain Academy certification exam, written to be harder than the real thing. The browser downloads the whole question bank once and runs quizzes locally. **Exam Mode** presents every question in the exam's four sections: Build, Test, Deploy and Monitor. **Practice Mode** lets the user filter questions by topic. Signing in with WorkOS is optional and saves history to a FastAPI + PostgreSQL backend. Every user action is traced in Honeycomb, and production alerts page the owner through PagerDuty. Questions live in YAML files under `content/` and are imported into the database.
+
+## How to do a task
+
+1. **Pick one.** If the owner gave a key (e.g. `3B`), do that task. If any task it needs is not ticked, say so and stop. Otherwise, take the first unticked task in the index below whose needed tasks are all ticked. Skip phase 8: its tasks are only done when the owner asks for them by key.
+2. **Find its file:** `plan/tasks/<KEY>-*.md`. Task files are written just in time. If the file doesn't exist yet, write it by following [TEMPLATE.md](TEMPLATE.md), show it to the owner and stop. Someone does the task itself in a later session.
+3. **Read** the task file, the *Completion notes* of every task it needs, and [CONVENTIONS.md](CONVENTIONS.md) if the task touches code. You don't need PLAN.md unless the task file sends you there.
+4. **For tasks marked [you],** the work needs the owner's accounts or decisions. Guide the owner one step at a time, and check what you can yourself, for example that a key works. Never ask the owner to paste a secret into the chat.
+5. **Do the steps.** Stay inside the task: anything under *Out of scope* belongs to another task.
+6. **Check your work.** Every item under *Done when* must pass, and so must `make check` once it exists. Fix anything you broke.
+7. **Write the Completion notes** in the task file. Include the decisions you made, names you chose, anything that differs from the file, and what later tasks should know. A few lines is enough.
+8. **Tick the task** in the index below: change `- [ ]` to `- [x]`.
+9. **Commit** only the files this task changed: stage them by name, never with `git add -A`, and leave the owner's unrelated changes alone. Use the message `<KEY>: <task title>`. Don't push unless the task says to.
+10. **Report** to the owner: what changed, what to review, and anything surprising. Then stop. Do one task per session.
+
+**When something is wrong,** stop and ask the owner instead of guessing. For example, the task file may be unclear, or it may contradict the code or PLAN.md. If you find needed work that no task covers, add a line for it to the index, using the next free letter in the right phase and ending the line with "(added during <KEY>)". Mention it to the owner, but don't do the work.
+
+## Index
+
+Each line has the task's key, [you] if the owner must do it, a one-line summary and the tasks it needs. Keys never change. A new task gets the next free letter in its phase.
+
+### Phase 1: Foundations
+- [ ] **1A** Backend project: uv, Ruff, pytest, the slice folders and the `Result` type
+- [ ] **1B** Local Postgres in Docker Compose, settings from the environment, database sessions (needs 1A)
+- [ ] **1C** Alembic migrations and a test-database fixture (needs 1B)
+- [ ] **1D** FastAPI app and the first slice: `GET /api/health` (needs 1C)
+- [ ] **1E** [you] Create the Honeycomb account, its development and production environments, and the development keys
+- [ ] **1F** Backend tracing to Honeycomb, with a helper for custom attributes (needs 1D, 1E)
+- [ ] **1G** Frontend project: Vite, React, TypeScript, tests, lint, and a page that calls the API (needs 1D)
+- [ ] **1H** Browser tracing, joined to backend traces through `traceparent` (needs 1F, 1G)
+- [ ] **1I** CI on GitHub Actions running `make check` against a real Postgres (needs 1D, 1G)
+
+### Phase 2: Question content pipeline
+- [ ] **2A** YAML format for the course outline and question files, and its validation (needs 1A)
+- [ ] **2B** `import-questions --check` command, the course outline from the notes, and a content check in CI (needs 2A, 1I)
+- [ ] **2C** Database tables for topics, questions, revisions and bank versions (needs 1C)
+- [ ] **2D** Import questions into the database: add, revise, retire, and publish a new bank version (needs 2B, 2C)
+- [ ] **2E** Describe what belongs in each exam section: Build, Test, Deploy, Monitor
+- [ ] **2F** A guide for writing questions, and the first topic file: MCP (needs 2D, 2E)
+
+### Phase 3: Walking skeleton
+- [ ] **3A** Serve the published bank at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 2D)
+- [ ] **3B** Grading rule in the backend and frontend `shared/` folders, both tested against one shared set of cases (needs 1A, 1G)
+- [ ] **3C** Cache the bank in IndexedDB, start from it, and refresh it in the background (needs 3A)
+- [ ] **3D** Markdown and code display component (needs 1G)
+- [ ] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer (needs 3B, 3C, 3D)
+- [ ] **3F** Results summary: overall score and score per topic (needs 3E)
+- [ ] **3G** Custom spans and attributes for starting, answering and finishing a quiz (needs 1H, 3F)
+- [ ] **3H** Playwright end-to-end test of the skeleton, run in CI (needs 1I, 3F)
+
+### Phase 4: Go live and on call
+- [ ] **4A** [you] Choose where to host the app and the database, and record the choice in PLAN.md
+- [ ] **4B** Production container image: one server for the built frontend and the API under `/api` (needs 1H)
+- [ ] **4C** [you] Create the production app, database and secrets on the chosen host (needs 4A)
+- [ ] **4D** Deploy `main` automatically after CI passes, running migrations first (needs 4B, 4C, 1I)
+- [ ] **4E** When `content/` changes on `main`, import it into production without a redeploy (needs 4D, 2D)
+- [ ] **4F** [you] Set up PagerDuty: account, phone app, notification rules, service, escalation policy, on-call schedule
+- [ ] **4G** Fault-injection setting for game days, off by default (needs 1D)
+- [ ] **4H** First paging alert: errors loading the question bank page through PagerDuty, with a runbook (needs 3A, 4D, 4F)
+- [ ] **4I** Each deploy adds a Honeycomb marker and sends a PagerDuty change event (needs 4D, 4F)
+- [ ] **4J** [you] First drill: break the question bank on purpose, handle the page, and write the first postmortem (needs 4G, 4H)
+
+### Phase 5: Quiz features
+- [ ] **5A** A quiz in progress survives a refresh and keeps the bank version it started with (needs 3E)
+- [ ] **5B** Practice Mode question selection: topic filter, order and length (pure logic) (needs 3C)
+- [ ] **5C** Quiz setup screen: choose Exam or Practice Mode, and the Practice options (needs 5B)
+- [ ] **5D** Exam Mode: every question in Build, Test, Deploy, Monitor order, with no feedback until the end (needs 5C)
+- [ ] **5E** Exam results: score per section, and a review of every question with its correct answer (needs 3F, 5D)
+- [ ] **5F** Save finished attempts in the browser, in the structured attempt format (needs 5A, 5D)
+- [ ] **5G** History screen: past attempts and the details of each (needs 5F)
+- [ ] **5H** Flag questions during a quiz and in the results (needs 3E)
+- [ ] **5I** Retry: Practice Mode options for flagged questions only and missed questions only (needs 5B, 5F, 5H)
+- [ ] **5J** Playwright tests for both modes, flags and retry (needs 3H, 5E, 5I)
+
+### Phase 6: Accounts and saved history
+- [ ] **6A** [you] Create the WorkOS account and AuthKit setup, and add its keys for development
+- [ ] **6B** Sign-in: `sign_in` and `complete_sign_in` slices, users table, sealed session cookie (needs 6A, 1F)
+- [ ] **6C** `sign_out` and `get_current_user` slices, and the shared session check (needs 6B)
+- [ ] **6D** Frontend sign-in and sign-out, and the "signed in" telemetry attribute (needs 6C, 1H)
+- [ ] **6E** Attempt tables and `submit_attempt`: the server grades and saves an attempt (needs 6C, 3B, 2C)
+- [ ] **6F** `list_attempts` and `get_attempt` slices (needs 6E)
+- [ ] **6G** Signed-in users save attempts to the server and see their history from it (needs 6D, 6F, 5G)
+- [ ] **6H** Flags on the server: `flag_question` and `list_flagged_questions`, used when signed in (needs 6C, 5H)
+- [ ] **6I** After sign-in, offer to move browser history into the account (`import_local_history`) (needs 6G, 6H)
+- [ ] **6J** End-to-end tests for the signed-in flows (needs 6I)
+
+### Phase 7: Reliability
+- [ ] **7A** Honeycomb SLOs for loading the bank, finishing a quiz, saving an attempt and signing in (needs 4D, 6G)
+- [ ] **7B** Burn alerts on each SLO, sent to PagerDuty as high or low urgency (needs 7A, 4F)
+- [ ] **7C** A Honeycomb board for each main journey (needs 7A)
+- [ ] **7D** A runbook for every alert that can page (needs 7B)
+- [ ] **7E** Scheduled synthetic check that runs the main journeys against production, which settles a PLAN §7 question (needs 4D)
+- [ ] **7F** [you] Game day: database outage (needs 7D)
+- [ ] **7G** [you] Game day: a bad deploy, fixed by rolling back (needs 7D)
+
+### Phase 8: Question content (runs alongside phases 3–7)
+Pick these tasks by key whenever you like. Add a task here for each new topic as the notes grow.
+- [ ] **8A** Questions for Managed Agents Overview (needs 2F)
+- [ ] **8B** Questions for Context, part 1: context, context windows and `instructions.md` (needs 2F)
+- [ ] **8C** Questions for Context, part 2: skills (needs 8B)
+- [ ] **8D** Questions for Context Hub (needs 2F)
+- [ ] **8E** Questions for Tools (needs 2F)
+- [ ] **8F** Questions for Human in the Loop (needs 2F)
+- [ ] **8G** Questions for Middleware, once its notes are written (needs 2F)
+- [ ] **8H** Bank coverage report: questions per section and per topic, and the gaps (needs 2D)

@@ -1,0 +1,49 @@
+# 1F: Backend tracing to Honeycomb
+
+**Needs:** 1D, 1E
+**Implements:** PLAN.md §3.5, §4.6
+**Who:** agent
+
+## Goal
+Every API request produces a trace in Honeycomb, with its database queries as child spans. Slices also get one small helper for adding custom attributes. From here on, every backend slice is traced as it is built, instead of having tracing added later.
+
+## Read first
+- Completion notes of 1D and 1E
+- `backend/bootstrap/web.py`, `backend/features/get_health/web.py`
+- Optional reference: the `honeycomb:otel-instrumentation` skill
+
+## Steps
+1. Add packages: `uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http opentelemetry-instrumentation-fastapi opentelemetry-instrumentation-sqlalchemy opentelemetry-instrumentation-httpx`.
+2. Add these fields to `Settings`:
+   - `otel_exporter_otlp_endpoint: str | None = None`
+   - `otel_exporter_otlp_headers: str | None = None`
+   - `otel_service_name: str = "langchain-quiz-api"`
+
+   Settings reads `backend/.env` without copying it into `os.environ`, so the exporter can't find these values on its own. Pass them in explicitly (step 3).
+3. Create `shared/telemetry.py`:
+   - `configure_telemetry(*, service_name, app_env, app_version, otlp_endpoint, otlp_headers) -> TracerProvider`:
+     - Builds a `Resource` with `service.name`, `service.version` (= `APP_VERSION`) and `deployment.environment.name` (= `APP_ENV`).
+     - If `otlp_endpoint` is set, it adds a `BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{otlp_endpoint}/v1/traces", headers=...))`. The headers are parsed from the `k=v,k2=v2` format. When you pass the endpoint explicitly, you must add `/v1/traces` yourself; only the environment variable adds it for you.
+     - If `otlp_endpoint` is not set (tests, CI), it adds no exporter: spans are created but sent nowhere.
+     - It returns the provider. Bootstrap makes it the global provider.
+   - `instrument_app(app, provider)` and `instrument_engine(engine, provider)`, wrapping `FastAPIInstrumentor.instrument_app` and `SQLAlchemyInstrumentor().instrument(engine=...)`, each passed `tracer_provider=provider`. Also instrument httpx, for later outgoing calls such as WorkOS.
+   - `set_attributes(attrs: Mapping[str, str | bool | int | float]) -> None`. It adds each attribute to the current span with an `app.` prefix, so `set_attributes({"health.database_ok": True})` sets `app.health.database_ok`. The docstring says never to pass personal data.
+4. Wire it up in `bootstrap/web.py`: configure telemetry first, set the global tracer provider, then instrument the engine and the app. Telemetry setup lives only in bootstrap; slices only ever call `set_attributes`.
+5. In `features/get_health/web.py`, call `set_attributes({"health.database_ok": report.database_ok})`. This is the first example of a custom attribute.
+6. Write `shared/test_telemetry.py`. Use a `TracerProvider` with an `InMemorySpanExporter` and a `SimpleSpanProcessor`, passed in explicitly rather than set globally, because the global provider can only be set once per process. Instrument a `create_app(...)` app and the `db_engine`, then call `GET /api/health` through `TestClient`. Check that:
+   - there is a server span for `GET /api/health`
+   - there is a span with `db.system` = `postgresql`
+   - the server span has `app.health.database_ok` = `True`
+
+## Out of scope
+- Browser tracing (1H)
+- Custom quiz spans (3G)
+- Boards, SLOs and alerts (phases 4 and 7)
+
+## Done when
+- `make check` passes, including the telemetry test.
+- With `make dev-backend` running, `curl localhost:8000/api/health` creates a trace in Honeycomb's `development` environment, in the `langchain-quiz-api` dataset. The trace has the `GET /api/health` span, a child `SELECT` span, and `app.health.database_ok = true`. Check in the Honeycomb UI, or use the `honeycomb:verify-recent-trace` skill if Honeycomb is connected.
+- With the `OTEL_` lines removed from the environment, the app still starts and serves requests.
+
+## Completion notes
+_Not started._

@@ -1,0 +1,51 @@
+# 2B: `import-questions --check`, the course outline and a CI check
+
+**Needs:** 2A, 1I
+**Implements:** PLAN.md §4.2
+**Who:** agent
+
+## Goal
+Give authors, and CI, one command that reads every content file and reports any problems, with no database needed. This task also creates the CLI host that 2D extends, and the real course outline built from the notes' headings.
+
+## Read first
+- Completion notes of 2A and 1I
+- `backend/features/import_questions/handler.py`, `content/README.md`
+- `backend/hosts/web.py` and `backend/bootstrap/web.py`: copy their wiring pattern for the CLI
+
+## Steps
+1. Add `content_dir: Path` to `Settings`. Its default is the repo's `content/` folder, found relative to `settings.py`. Add `content_dir` to `AppDeps` too.
+2. Create `features/import_questions/cli.py` with `register(subparsers, deps)`. It adds the `import-questions` subcommand, which has these options:
+   - `--check`: validate only
+   - `--content-dir PATH`: overrides the default folder
+   The command:
+   - Reads `topics.yaml` and every file under `questions/`, keyed by path relative to `questions/` with `/` separators. A file ending in `.yml` is reported as an error, so it can't be skipped without anyone noticing. A missing `topics.yaml` is also an error.
+   - On errors, prints each one to stderr as `<file>: <question id>: <message>`, then the number of errors, and exits with code 1.
+   - With `--check` and no errors, prints a summary (the number of topics, plus questions by type and by section) and exits with 0.
+   - Without `--check`, exits with code 2 and the message "Database sync is not implemented yet (task 2D)". Task 2D replaces this.
+3. Create `hosts/cli.py`:
+   - `build_parser(deps) -> argparse.ArgumentParser`, with one `register(...)` line per slice
+   - `main(argv, deps) -> int`
+4. Create `bootstrap/cli.py`. It reads `Settings()`, builds `AppDeps` (creating the engine doesn't connect to the database, so `--check` works without one) and runs `sys.exit(main(sys.argv[1:], deps))` under `if __name__ == "__main__":`.
+5. Write `content/topics.yaml` from the headings in `quiz-Q&A.md`:
+   - `#` is a course, `##` a module, `###` a topic and `####` a subtopic.
+   - Ignore `#` lines inside code blocks: those are sample files, not headings.
+   - Today's outline is: Building and Deploying Managed Agents → Module 1 → Managed Agents Overview, Context, Context Hub, Tools and Middleware (→ Tools, MCP, Human in the Loop, Middleware).
+   - Create an empty `content/questions/` folder with a `.gitkeep` file. No questions yet: 2F writes the first ones.
+6. Add a Makefile target `check-content`: `cd backend && uv run python -m bootstrap.cli import-questions --check`. Add it to `make check`.
+7. In `.github/workflows/ci.yml`, add a `make check-content` step to the backend job.
+8. Write `features/import_questions/test_cli.py`. Use `tmp_path` content folders to cover three cases:
+   - valid content gives exit code 0 and a summary
+   - a broken file gives exit code 1 and readable errors
+   - a `.yml` file gives exit code 1
+
+## Out of scope
+- Syncing to the database (2D)
+- Writing questions (2F)
+- What each exam section covers (2E)
+
+## Done when
+- `make check-content` prints the summary for the real `content/` folder (0 questions, plus the topics) and exits with 0.
+- `make check` passes, and CI passes once the owner pushes.
+
+## Completion notes
+_Not started._

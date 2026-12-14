@@ -1,0 +1,67 @@
+# 2C: Database tables for the question bank
+
+**Needs:** 1C
+**Implements:** PLAN.md §3.3 (history linked to revisions), §4.2, §4.3
+**Who:** agent
+
+## Goal
+Store topics, questions, question revisions and bank publications. With these tables, the import (2D) can sync content, and attempts (phase 6) can point at the exact revision a user saw. Revisions are never changed or deleted, which keeps old history accurate when questions change.
+
+## Read first
+- Completion notes of 1C
+- `backend/shared/models.py`, `backend/conftest.py`
+
+## Steps
+1. In `shared/models.py`, add these tables as SQLAlchemy 2.0 typed models (`Mapped[...]`, `mapped_column`):
+   - **`topics`**
+     - `id`: integer identity, primary key
+     - `path`: `ARRAY(Text)`, not null, unique
+     - `position`: int, not null. This is the course order.
+     - `retired_at`: timestamptz, nullable
+   - **`questions`**
+     - `id`: text primary key. This is the permanent ID from the YAML.
+     - `created_at`: timestamptz, not null, defaults to `now()`
+     - `retired_at`: timestamptz, nullable
+   - **`question_revisions`**
+     - `id`: integer identity, primary key
+     - `question_id`: foreign key to `questions.id`, not null, indexed
+     - `number`: int, not null, counting 1, 2, … within each question
+     - `content_hash`: text, not null
+     - `topic_id`: foreign key to `topics.id`, not null
+     - `type`: text, not null, with a check constraint allowing only `single_choice`, `multiple_select` and `true_false`
+     - `section`: text, not null, with a check constraint allowing only `build`, `test`, `deploy` and `monitor`
+     - `prompt`: text, not null
+     - `choices`: JSONB, not null: a list of `{id, text, correct}`
+     - `sources`: JSONB, not null: a list of strings
+     - `created_at`: timestamptz, not null, defaults to `now()`
+     - unique on (`question_id`, `number`)
+   - **`bank_publications`**
+     - `id`: integer identity, primary key
+     - `version`: text, not null. It is not unique, because content can change back to an earlier state.
+     - `question_count`: int, not null
+     - `published_at`: timestamptz, not null, defaults to `now()`
+
+   Use check constraints on text columns, not Postgres enum types, because enums are awkward to change in later migrations.
+2. Add docstrings that state these rules:
+   - A question's current revision is the one with the highest `number`.
+   - A question is published while `retired_at` is null.
+   - The live bank version is the `bank_publications` row with the highest `id`.
+   - Revisions are append-only.
+3. Run `make migration name="question bank tables"`. Read the generated file and fix it if needed, checking the `ARRAY`/JSONB types, the check constraints and the identity columns. Then run `make migrate` on the development database.
+4. Write `shared/test_models.py`, using `db_session`:
+   - inserting a topic, a question and a revision works
+   - a revision with `type="essay"` is rejected
+   - a duplicate (`question_id`, `number`) is rejected
+   - the drift test from 1C still passes
+
+## Out of scope
+- Syncing content into these tables (2D)
+- Users, attempts and flags (phase 6)
+
+## Done when
+- `make migrate` creates the tables in the development database.
+- In `backend/`, `uv run alembic downgrade -1` followed by `uv run alembic upgrade head` works on the development database.
+- `make check` passes.
+
+## Completion notes
+_Not started._

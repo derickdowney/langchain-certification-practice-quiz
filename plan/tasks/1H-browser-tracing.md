@@ -1,0 +1,53 @@
+# 1H: Browser tracing, joined to backend traces
+
+**Needs:** 1F, 1G
+**Implements:** PLAN.md §3.5, §4.6; the "follow any action from click to database" success criterion in §1
+**Who:** agent, with one step for the owner
+
+## Goal
+Page loads, clicks and fetch calls in the browser create traces in Honeycomb. A fetch to `/api` continues the same trace on the backend, so one trace runs from the browser to the database query.
+
+## Read first
+- Completion notes of 1F and 1G
+- `frontend/src/main.tsx`
+- `backend/shared/telemetry.py`, for the attribute naming to mirror
+
+## Steps
+1. **Owner:** create `frontend/.env.local` (git-ignored) containing `VITE_HONEYCOMB_API_KEY=<browser-dev key from 1E>`. The agent asks for this and never handles the key itself.
+2. Create `frontend/.env.example` with the variable names:
+   - `VITE_HONEYCOMB_API_KEY=`
+   - `VITE_APP_VERSION=dev`
+   - `VITE_APP_ENV=development`
+
+   Vite builds every `VITE_` value into the public JavaScript, which is why the key must be a write-only ingest key.
+3. Add packages: `@honeycombio/opentelemetry-web`, `@opentelemetry/auto-instrumentations-web` and `@opentelemetry/api`.
+4. Create `src/shared/telemetry.ts` with `startTelemetry()`:
+   - If `VITE_HONEYCOMB_API_KEY` is empty, do nothing. This covers tests, CI and machines without a key.
+   - Otherwise, start `new HoneycombWebSDK({...})` with:
+     - `apiKey`
+     - `serviceName: "langchain-quiz-web"`
+     - `resourceAttributes`: `service.version` from `VITE_APP_VERSION` and `deployment.environment.name` from `VITE_APP_ENV`
+     - `instrumentations: [getWebAutoInstrumentations()]`
+
+     This gives page-load, fetch and user-interaction spans. The Honeycomb SDK also records Core Web Vitals.
+   - Fetches to the same origin (`/api/...`) get a `traceparent` header by default. No CORS settings are needed, because the frontend and the API share one site (PLAN §4.5).
+   - The SDK's `debug: true` option prints spans to the console, which helps while checking. Don't commit it switched on.
+5. Call `startTelemetry()` in `src/main.tsx` before rendering.
+6. The backend should need no change, because its FastAPI instrumentation already reads `traceparent`. If it doesn't, fix that in `backend/shared/telemetry.py`.
+7. Add a unit test: `startTelemetry()` with no key does not throw and starts nothing (mock the SDK module).
+
+## Out of scope
+- Custom quiz spans and attributes, and a helper for them (3G)
+- Sending browser telemetry through an OpenTelemetry Collector (open question in PLAN §7)
+
+## Done when
+- `make check` passes. Tests run without a key and send nothing.
+- With both dev servers running, loading http://localhost:5173 creates these in Honeycomb's `development` environment:
+  - a page-load trace in the `langchain-quiz-web` dataset
+  - one trace that contains the browser's fetch span for `/api/health`, with the backend's `GET /api/health` span and its `SELECT` span below it. It is one trace ID across both datasets.
+
+  Check in the Honeycomb trace view, or with the Honeycomb MCP tools if they're connected.
+- In the browser's devtools, the `/api/health` request carries a `traceparent` header.
+
+## Completion notes
+_Not started._
