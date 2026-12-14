@@ -9,12 +9,12 @@
 - Leaderboards, payments or social features
 
 ## Open questions
-- Where to host the frontend, the backend and the database.
-- Whether the live site should be hidden, or marked as a preview, while it still serves placeholder questions (see [question-bank.md](question-bank.md)).
+- Where to host the frontend, the backend and the database (task 4A).
+- Whether the live site should be hidden, or marked as a preview, while it still serves placeholder questions (task 4A; see [question-bank.md](question-bank.md)).
 - Whether to show a passing score, i.e. a "ready for the exam" mark, overall or for each exam section.
 - Whether browser telemetry goes straight to Honeycomb or through an OpenTelemetry Collector.
 - Which Honeycomb plan to use, which sets how many SLOs and triggers there can be (task 7H; see [observability.md](observability.md)).
 - How end-to-end tests sign in without going through WorkOS's hosted sign-in page (task 6J).
-- How to keep alerts reliable on a site with little traffic. Real traffic may be too sparse for SLOs to mean much, so a scheduled synthetic check that runs the main journeys may be needed.
+- How to keep alerts reliable on a site with little traffic. Real traffic may be too sparse for SLOs to mean much, so a scheduled synthetic check that runs the main journeys may be needed (task 7E).
 - How the study coach appears in the app (chat, a report after each attempt, or both), and how its usage is limited.
 - The visual design and the styling library.

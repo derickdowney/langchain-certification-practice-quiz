@@ -1,11 +1,14 @@
 # 1E: Create the Honeycomb account and environments [you]
 
-**Needs:** nothing
+**Needs:** 1B
 **Implements:** plan/spec/observability.md
 **Who:** the owner, guided by an agent
 
 ## Goal
 Give the app somewhere to send traces. Honeycomb keeps data apart by **environment**, and this project uses two: `development` and `production` (plan/spec/observability.md). Create both now, but only make keys for development. Production keys come in task 4C.
+
+## Read first
+- Completion notes of 1B (it created `backend/.env` and `backend/.env.example`)
 
 ## Steps
 The owner does these steps in the browser. The agent explains each one, waits for the owner and checks what it can. The owner never pastes a key into the chat.
@@ -27,9 +30,9 @@ The owner does these steps in the browser. The agent explains each one, waits fo
 7. The agent checks the backend key without printing it:
    ```bash
    cd backend && set -a && . ./.env && set +a && \
-   curl -s https://api.honeycomb.io/1/auth -H "X-Honeycomb-Team: ${OTEL_EXPORTER_OTLP_HEADERS#x-honeycomb-team=}"
+   curl -s "${OTEL_EXPORTER_OTLP_ENDPOINT}/1/auth" -H "X-Honeycomb-Team: ${OTEL_EXPORTER_OTLP_HEADERS#x-honeycomb-team=}"
    ```
-   The reply should name the `development` environment. If it returns 401 even though the key is right, the endpoint may not accept ingest keys. In that case skip this check: 1F confirms the key when the first trace arrives.
+   Using the endpoint variable sends the check to the right region. The reply should name the `development` environment. If it returns 401 even though the key is right, the endpoint may not accept ingest keys. In that case skip this check: 1F confirms the key when the first trace arrives.
 8. Optional but useful: connect Honeycomb to Claude Code with the `honeycomb:honeycomb-setup` skill. Agents can then check traces in later tasks (1F, 1H) themselves.
 
 ## Out of scope

@@ -57,9 +57,12 @@ Run these from the repo root.
 | `make check-content` | Validate `content/` without a database |
 | `make import-questions` | Validate `content/` and sync it into the development database |
 | `make check` | Everything CI runs: lint, formatting, type checks (backend and frontend), tests, build and the content check |
+| `make check-backend` / `make check-frontend` | One half of `make check`. CI runs each as its own job |
 | `make fmt` | Fix formatting and lint problems automatically where possible |
 
-`make check` needs Postgres running (`make db-up`), and it must pass before a task is done.
+`make check` needs Postgres running (`make db-up`), and it must pass before a task is done. If Docker isn't running, ask the owner to start Docker Desktop.
+
+**Dev servers.** Start `make dev-backend` and `make dev-frontend` in the background, never in the foreground, because they don't exit on their own. Stop the ones you started when your check is done. Both start child processes, so afterwards check that ports 8000 and 5173 are free (`lsof -i :8000`). Stop only servers you started.
 
 ## Backend (`backend/`)
 
@@ -71,8 +74,10 @@ Run these from the repo root.
 
 ```
 features/<verb_noun>/   one folder per user action
-  handler.py            pure logic, plus the slice's own request/response/error types:
-                        a class named after the slice (e.g. GetHealth) that takes its dependencies in __init__
+  handler.py            pure logic, plus the slice's own request/response/error types.
+                        Its entry point is a class named after the slice (e.g. GetHealth, ImportQuestions)
+                        that takes its dependencies in __init__. Steps that need no dependencies can be
+                        plain functions (e.g. validate_content in import_questions)
   db.py                 if needed: the slice's queries, as plain functions that take a Session
   web.py                thin adapter: make_router(deps: AppDeps) -> APIRouter
   cli.py                thin adapter: register(subparsers, deps: AppDeps)
@@ -135,5 +140,5 @@ src/
 
 ## Commits
 
-- Make one commit per task, with the message `<KEY>: <task title>`, e.g. `3B: Grading rule in backend and frontend`.
+- Make one commit per task, with the message `<KEY>: <title>`, taking the title from the task file's first heading, e.g. `1D: FastAPI app and the health check slice`.
 - Stage files by name. Never commit `quiz-Q&A.md`, which holds the owner's notes.

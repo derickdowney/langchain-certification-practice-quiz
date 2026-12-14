@@ -9,6 +9,7 @@ Page loads, clicks and fetch calls in the browser create traces in Honeycomb. A 
 
 ## Read first
 - Completion notes of 1F and 1G
+- Completion notes of 1E, for the region the Honeycomb account is in (step 4)
 - `frontend/src/main.tsx`
 - `backend/shared/telemetry.py`, for the attribute naming to mirror
 
@@ -43,12 +44,12 @@ Page loads, clicks and fetch calls in the browser create traces in Honeycomb. A 
 
 ## Done when
 - `make check` passes. Tests run without a key and send nothing.
-- With both dev servers running, loading http://localhost:5173 creates these in Honeycomb's `development` environment:
+- With both dev servers running in the background, loading http://localhost:5173 in a browser creates these in Honeycomb's `development` environment:
   - a page-load trace in the `langchain-quiz-web` dataset
   - one trace that contains the browser's fetch span for `/api/health`, with the backend's `GET /api/health` span and its `SELECT` span below it. It is one trace ID across both datasets.
 
-  Check in the Honeycomb trace view, or with the Honeycomb MCP tools if they're connected.
-- In the browser's devtools, the `/api/health` request carries a `traceparent` header.
+  `curl` can't do this check, because the page's JavaScript must run. Load the page with browser tools if you have them; otherwise ask the owner to. Check the traces with the Honeycomb MCP tools if they're connected; otherwise ask the owner to look in the Honeycomb trace view.
+- The `/api/health` request carries a `traceparent` header, as seen in the browser's devtools (by you with browser tools, or by the owner).
 
 ## Completion notes
 _Not started._

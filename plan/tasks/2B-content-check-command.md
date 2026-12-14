@@ -13,7 +13,7 @@ Give authors, and CI, one command that reads every content file and reports any 
 - `backend/hosts/web.py` and `backend/bootstrap/web.py`: copy their wiring pattern for the CLI
 
 ## Steps
-1. Add `content_dir: Path` to `Settings`. Its default is the repo's `content/` folder, found relative to `settings.py`. Add `content_dir` to `AppDeps` too.
+1. Add `content_dir: Path` to `Settings`. Its default is the repo's `content/` folder, found relative to `settings.py`. Add `content_dir` to `AppDeps` too, and update every place that builds an `AppDeps` (`bootstrap/web.py` and the tests that build one).
 2. Create `features/import_questions/cli.py` with `register(subparsers, deps)`. It adds the `import-questions` subcommand, which has these options:
    - `--check`: validate only
    - `--content-dir PATH`: overrides the default folder
@@ -65,7 +65,7 @@ Give authors, and CI, one command that reads every content file and reports any 
 
 ## Done when
 - `make check-content` prints the summary for the real `content/` folder (0 questions and 12 topics, counting every node in the outline) and exits with 0.
-- `make check` passes, and CI passes once the owner pushes.
+- `make check` passes. The new CI step can't be checked before the commit, because CI runs only on a push. Say in your report that it first runs on the owner's next push.
 
 ## Completion notes
 _Not started._

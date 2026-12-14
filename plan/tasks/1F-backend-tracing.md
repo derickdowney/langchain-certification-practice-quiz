@@ -24,7 +24,7 @@ Every API request produces a trace in Honeycomb, with its database queries as ch
    - `configure_telemetry(*, service_name, app_env, app_version, otlp_endpoint, otlp_headers) -> TracerProvider`:
      - Builds a `Resource` with `service.name`, `service.version` (= `APP_VERSION`) and `deployment.environment.name` (= `APP_ENV`).
      - If `otlp_endpoint` is set, it adds a `BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{otlp_endpoint}/v1/traces", headers=...))`. The headers are parsed from the `k=v,k2=v2` format. When you pass the endpoint explicitly, you must add `/v1/traces` yourself; only the environment variable adds it for you.
-     - If `otlp_endpoint` is not set (tests, CI), it adds no exporter: spans are created but sent nowhere.
+     - If `otlp_endpoint` is not set (tests, CI), it adds no exporter: spans are created but sent nowhere. An empty string counts as not set, because `.env.example` lists `OTEL_EXPORTER_OTLP_ENDPOINT=` with an empty value, so test `if otlp_endpoint:`, not `is not None`.
      - It returns the provider. Bootstrap makes it the global provider.
    - `instrument_app(app, provider)` and `instrument_engine(engine, provider)`, wrapping `FastAPIInstrumentor.instrument_app` and `SQLAlchemyInstrumentor().instrument(engine=...)`, each passed `tracer_provider=provider`. Also instrument httpx, for later outgoing calls such as WorkOS.
    - `set_attributes(attrs: Mapping[str, str | bool | int | float]) -> None`. It adds each attribute to the current span with an `app.` prefix, so `set_attributes({"health.database_ok": True})` sets `app.health.database_ok`. The docstring says never to pass personal data.
@@ -42,8 +42,8 @@ Every API request produces a trace in Honeycomb, with its database queries as ch
 
 ## Done when
 - `make check` passes, including the telemetry test.
-- With `make dev-backend` running, `curl localhost:8000/api/health` creates a trace in Honeycomb's `development` environment, in the `langchain-quiz-api` dataset. The trace has the `GET /api/health` span, a child `SELECT` span, and `app.health.database_ok = true`. Check in the Honeycomb UI, or use the `honeycomb:verify-recent-trace` skill if Honeycomb is connected.
-- With the `OTEL_` lines removed from the environment, the app still starts and serves requests.
+- With `make dev-backend` running, `curl localhost:8000/api/health` creates a trace in Honeycomb's `development` environment, in the `langchain-quiz-api` dataset. The trace has the `GET /api/health` span, a child `SELECT` span, and `app.health.database_ok = true`. Use the `honeycomb:verify-recent-trace` skill if Honeycomb is connected; otherwise ask the owner to check in the Honeycomb UI.
+- With telemetry switched off, the app still starts and serves requests. Don't edit `backend/.env` to test this, because it holds the owner's key. Override the value instead, since real environment variables win over the file: `OTEL_EXPORTER_OTLP_ENDPOINT= make dev-backend` in the background, then `curl -s localhost:8000/api/health` returns the "ok" body.
 
 ## Completion notes
 _Not started._

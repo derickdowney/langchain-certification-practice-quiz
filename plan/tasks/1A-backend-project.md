@@ -12,15 +12,12 @@ Create the Python backend project that every later backend task builds on. It ne
 
 ## Steps
 1. Create `backend/` as a uv project for an application, not a library:
-   - `uv init --app` inside `backend/`, then set `[tool.uv] package = false` in `pyproject.toml`. Delete any `main.py` or `README.md` that `uv init` creates.
-   - Put `3.14` in `.python-version` and set `requires-python = ">=3.14"`.
+   - From the repo root, run `uv init --app --no-package --no-readme --vcs none --python 3.14 backend`. Without `--no-package`, current uv versions build a `src/` package layout, which this project doesn't use. The command writes `pyproject.toml` (with `requires-python = ">=3.14"`), `.python-version` (`3.14`) and `main.py`. Delete `main.py`.
+   - Add `[tool.uv] package = false` to `pyproject.toml`, so uv never tries to build the project.
    - Add dev tools with `uv add --dev pytest ruff pyrefly`. Add no runtime packages yet: each later task adds what it uses.
    - Commit `uv.lock`.
 2. Configure Ruff in `pyproject.toml`: `line-length = 100`, `target-version = "py314"` and lint `select = ["E", "F", "I", "B", "UP", "SIM"]`. Keep the default formatter settings.
-3. Configure Pyrefly in `pyproject.toml` under `[tool.pyrefly]` (`uv run pyrefly init` writes a starting point; check Pyrefly's docs for the current key names):
-   - Python version 3.14.
-   - `backend/` is the import root, so `from shared.result import Ok` resolves.
-   - Leave `.venv/` out of the checked files.
+3. Configure Pyrefly: in `backend/`, run `uv run pyrefly init`. It asks nothing and writes a `[tool.pyrefly]` table into `pyproject.toml`. Keep its defaults: they already make `backend/` the import root (so `from shared.result import Ok` resolves), skip `.venv/`, and take the Python version from `requires-python`. The *Done when* checks below confirm this.
 4. Configure pytest in `pyproject.toml`:
    ```toml
    [tool.pytest.ini_options]

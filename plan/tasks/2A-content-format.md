@@ -76,12 +76,12 @@ Collect every error rather than stopping at the first one.
 - A YAML value that isn't a string, such as `text: No` (read as false) or `text: 42`, is an error. Pydantic v2 already refuses to turn those into `str`. The error message tells the author to quote the value.
 
 ## Steps
-1. `uv add pyyaml` and `uv add --dev types-PyYAML` (PyYAML ships no types of its own, and Pyrefly needs them).
+1. `uv add pydantic pyyaml` and `uv add --dev types-PyYAML` (PyYAML ships no types of its own, and Pyrefly needs them). Pydantic may already be installed through `pydantic-settings`, but this slice uses it directly, so it's listed itself.
 2. In `features/import_questions/`:
    - `schema.py`: Pydantic models for the two file formats, all with `extra="forbid"`. Use one question model with a validator for each type: its messages are clearer than a discriminated union's.
    - `handler.py`:
      - `validate_content(outline_yaml: str, question_files: dict[str, str]) -> Result[Bank, list[ContentError]]`. The inputs are raw YAML text, and the keys of `question_files` are paths relative to `content/questions/`, with `/` separators. The function is pure: it reads no files, because the CLI in 2B does that. Parse with `yaml.safe_load`.
-     - `ContentError(file, question_id, message)`. Use the question's position, such as `questions[3]`, when it has no valid `id`.
+     - `ContentError(file, question_id, message)`. `file` is the path from the content folder, so authors can find it: `topics.yaml`, or `questions/` followed by the `question_files` key. `question_id` is `None` when the error isn't about one question. Use the question's position, such as `questions[3]`, when it has no valid `id`.
      - The normalized result types, as frozen dataclasses:
        - `Bank(topics, questions)`
        - `Topic(path: tuple[str, ...], position: int)`: every outline node, numbered depth-first from 0
