@@ -6,26 +6,33 @@
 
 Build a free online practice quiz that prepares people for the LangChain Academy certification exam.
 
-LangChain Academy offers a 20-question practice quiz. This project goes further. It has a bank of **hundreds of questions**, written to be **harder than the real exam**. Someone who passes this quiz consistently can be confident of passing the official 40-question certification.
+LangChain Academy offers a 20-question practice quiz. This project goes further. It has a bank of **hundreds of questions**, written to be **harder than the real exam**. It has two modes:
+- **Exam Mode** presents every question, in the same four sections as the real exam: Build, Test, Deploy and Monitor.
+- **Practice Mode** lets users choose which topics to work on.
+
+Someone who passes this quiz consistently can be confident of passing the official 40-question certification.
 
 The project is also a learning exercise for its owner. It gives hands-on experience with:
 - running a website for outside users and monitoring it with **OpenTelemetry tracing in Honeycomb**
+- being **on call** for that website with **PagerDuty**: getting paged when it breaks, responding to the incident and writing up what happened
 - adding sign-in with **WorkOS**
 - building a **LangChain deep agent** into a real product
 
 ### What success looks like
 - Moving between questions is instant, with no loading and no network request for each question.
 - Questions can be added, changed or removed without touching application code.
-- The whole quiz works without signing in. Signing in adds saved history.
+- The whole quiz works without signing in, in both modes. Signing in adds saved history.
 - Any user action can be followed from start to finish in Honeycomb, from the click in the browser to the database query.
+- When the live site breaks, the person on call is paged. The page links to a runbook and to the Honeycomb data needed to find the cause.
 
 ## 2. Users
 
 | User | What they do |
 |---|---|
-| Visitor | Takes quizzes without an account. Their history stays in their browser. |
+| Visitor | Takes quizzes in either mode without an account. Their history stays in their browser. |
 | Signed-in learner | Takes quizzes too. Their history is saved to their account and is available on any device. |
 | Content author | Writes and edits questions in content files (section 4.2). |
+| On-call responder | The project owner. Gets paged through PagerDuty when the live site has a problem, fixes it and writes up what happened (section 3.6). |
 
 ## 3. Features
 
@@ -44,19 +51,38 @@ The project is also a learning exercise for its owner. It gives hands-on experie
   - Multiple-select questions give no partial credit.
 - **Accuracy:** every correct answer is checked against official LangChain course material and docs, not just the notes.
 - Every question has a **topic path** that follows the headings in the notes: Course → Module → Topic → Subtopic. Example: *Building and Deploying Managed Agents → Module 1 → Tools and Middleware → MCP*.
+- Every question also belongs to one **exam section**: Build, Test, Deploy or Monitor. These are the four sections of the real certification exam, and Exam Mode groups questions by them. The section is set separately from the topic path, because the notes are not organized by section. For example, Module 1 covers both building and deploying agents.
 
-### 3.2 Taking a quiz
+### 3.2 Quiz modes
+Every quiz runs in one of two modes. The user picks the mode before starting.
+
+| | Exam Mode | Practice Mode |
+|---|---|---|
+| Questions | Every published question | Only questions from the chosen topics |
+| Order | Grouped into the four exam sections, in order: Build, Test, Deploy, Monitor | Shuffled, or grouped by topic |
+| Length | All questions | All matching questions, or a set number |
+| Right/wrong feedback | At the end, in the results | After each answer |
+| Results | Overall score, score per section and score per topic | Overall score and score per topic |
+
+#### Exam Mode
+- Follows the layout of the real certification exam. Every published question appears, grouped into four sections in the exam's order: Build, Test, Deploy, Monitor.
+- Questions are shuffled within each section.
+- There are no filters. The point is to test everything.
+- Like the real exam, it gives no right/wrong feedback along the way. At the end, the results show the score for each section, so the user can see which part of the exam needs work. They also show every question with its correct answer.
+
+#### Practice Mode
 - **Filter by topic:** pick one or more topics at any level, from a whole course down to a single subtopic.
 - **Choose the order:**
   - *Shuffled*: questions from all the chosen topics are mixed together.
   - *By topic*: questions are grouped by topic, and topics appear in course order.
-- Answer choices are shuffled every time (except true/false), so users can't memorize where the right answer sits.
 - **Choose the length:** all matching questions, or a set number of them.
 - After each answer, the user sees whether they were right and what the correct answer is.
-- At the end, a results summary shows the overall score and the score for each topic.
-- A quiz in progress survives a page refresh or a closed tab.
+- **Retry:** start a quiz made only of flagged questions, or only of questions answered wrong before. Wrong answers in either mode count, so an Exam Mode run can be followed by a Practice Mode retry of just the misses.
+
+#### Both modes
+- Answer choices are shuffled every time (except true/false), so users can't memorize where the right answer sits.
+- A quiz in progress survives a page refresh or a closed tab. This matters most in Exam Mode, which runs to hundreds of questions.
 - **Flag questions** to come back to later.
-- **Retry:** start a quiz made only of flagged questions, or only of questions answered wrong before.
 
 ### 3.3 Attempt history
 Users never have to sign in.
@@ -69,7 +95,7 @@ Users never have to sign in.
 
 - Each attempt records:
   - the date and time
-  - the quiz settings (topics, order and length)
+  - the mode, and for Practice Mode the quiz settings (topics, order and length)
   - every question shown and the answer or answers chosen
   - whether each answer was right
   - the final score
@@ -86,7 +112,7 @@ Users never have to sign in.
 - The browser and the backend both send OpenTelemetry traces to Honeycomb.
 - Each user action produces one trace across the browser, the API and the database. W3C trace context headers link the parts together.
 - Spans carry custom attributes:
-  - the quiz settings and the number of questions
+  - the quiz mode, the quiz settings and the number of questions
   - the score
   - the question bank version
   - whether the user is signed in
@@ -94,12 +120,29 @@ Users never have to sign in.
 - Telemetry contains no personal data such as names or emails. Signed-in users are identified only by an internal user ID.
 - Honeycomb boards, SLOs and alerts (triggers) cover the main user journeys:
   - loading the question bank
-  - finishing a quiz
+  - finishing a quiz, in either mode
   - saving an attempt
   - signing in
+- Production alerts page the person on call through PagerDuty (section 3.6).
 - Development and production use separate Honeycomb environments.
 
-### 3.6 Study coach agent (future)
+### 3.6 On-call and incident response
+The owner is on call for the live site, the way a developer on a software team would be. PagerDuty handles the on-call side (section 4.7).
+
+- When a production alert fires, PagerDuty pages the person on call.
+- The responder handles each incident in these steps:
+  1. **Acknowledge** the page in PagerDuty, so it stops escalating.
+  2. **Investigate:** open the alert's runbook and the linked Honeycomb board, and follow the failing traces to the cause.
+  3. **Mitigate:** stop the harm to users first, for example by rolling back a deploy. A full fix can come later.
+  4. **Resolve** the incident in PagerDuty once users are no longer affected.
+  5. **Write a postmortem:** a short, blameless write-up of what happened, how it was found, how it was fixed and what will stop it happening again.
+- Every alert that can page has a **runbook** in `docs/runbooks/`: what the alert means, what to check first and how to fix the usual causes. Postmortems go in `docs/postmortems/`. Both are tracked in git.
+- **Game days:** a small site may rarely break on its own, so the owner also breaks it on purpose and responds as if it were real.
+  - A fault-injection setting, off by default, can make chosen endpoints slow or return errors.
+  - Other drills include stopping the database or deploying a broken build.
+  - Each game day ends with a postmortem, like a real incident.
+
+### 3.7 Study coach agent (future)
 - A LangChain deep agent that reviews a signed-in user's attempt history and finds their weak topics. It then suggests what to study next and exercises to try.
 - It is built as a managed deep agent and deployed to LangSmith, which also practices the skills the certification covers.
 - It reads data only through tools that call this project's API, and only for the user who asked.
@@ -115,7 +158,7 @@ Users never have to sign in.
   - The app starts right away from the stored copy.
   - In the background, it asks the server whether a newer version exists, using an HTTP `ETag`. The server answers `304 Not Modified` if nothing changed.
   - A newer version downloads without interrupting the user. A quiz in progress keeps the version it started with.
-- Everything else runs in the browser: filtering, shuffling, moving between questions and right/wrong feedback. The server is needed only to load the bank, save history for signed-in users, and handle sign-in.
+- Everything else runs in the browser: building the question list for either mode, filtering, shuffling, moving between questions and right/wrong feedback. The server is needed only to load the bank, save history for signed-in users, and handle sign-in.
 - **Accepted trade-off:** the downloaded file includes the correct answers, so a determined user could find them with the browser's developer tools. That is acceptable for a practice quiz, and the server still grades saved history itself.
 
 ### 4.2 Questions are content, not code
@@ -135,6 +178,7 @@ topic: [Building and Deploying Managed Agents, Module 1, Tools and Middleware, M
 questions:
   - id: mcp-tool-name-prefix
     type: single_choice
+    section: build   # build, test, deploy or monitor
     prompt: >
       Your agent connects to two MCP servers that both offer a tool called `search`.
       How does a managed deep agent keep the two tools apart?
@@ -178,12 +222,12 @@ backend/
     complete_sign_in/         # handle the WorkOS callback and start a session
     sign_out/
     get_current_user/
-  shared/                     # database models and session, grading rules, telemetry, session check, Result type
+  shared/                     # database models and session, grading rules, telemetry, session check, fault injection, Result type
   hosts/                      # FastAPI web app and CLI; they only register slices
   bootstrap/                  # settings from the environment → dependencies → host
 frontend/src/
   features/                   # the same idea: one folder per user action
-    configure_quiz/           # topic filter, order, length, "flagged/missed only"
+    configure_quiz/           # pick Exam or Practice Mode; for Practice: topics, order, length, "flagged/missed only"
     take_quiz/
     review_results/
     view_history/
@@ -191,6 +235,9 @@ frontend/src/
   shared/                     # question bank cache (IndexedDB), API client, telemetry, UI building blocks
   app/                        # router and providers; they only register features
 content/questions/            # the question bank (YAML)
+docs/
+  runbooks/                   # one per alert that can page
+  postmortems/                # one per incident or game day
 ```
 
 - Each backend slice contains three files:
@@ -212,6 +259,18 @@ content/questions/            # the question bank (YAML)
 - **Frontend:** Honeycomb's OpenTelemetry Web SDK (`@honeycombio/opentelemetry-web`) traces page loads, fetch calls, user interactions and Core Web Vitals, and passes trace context to the backend.
 - Keys come from environment variables and are never committed. The browser uses a write-only ingest key. An OpenTelemetry Collector can be added in front later.
 
+### 4.7 On-call with PagerDuty
+- **Honeycomb detects, PagerDuty notifies.** Honeycomb triggers and SLO burn alerts are the only source of pages. They reach PagerDuty through Honeycomb's built-in PagerDuty integration. PagerDuty decides who is paged, how, and who is next if nobody answers.
+- **Page on symptoms, not causes.** Pages come from what users feel: errors and slowness on the main journeys, and SLOs burning their error budget. Causes such as high CPU may show on boards, but they do not page on their own.
+- **Two levels of urgency:**
+  - *High:* the site or a main journey is broken, or an SLO is burning its budget fast. PagerDuty pages right away, at any hour, by push notification and phone call.
+  - *Low:* an SLO is burning slowly, or something is wrong that does not stop users. PagerDuty opens an incident to handle during the day, without waking anyone.
+- **Set up as a team would be.** There is one PagerDuty service for the production app, with an escalation policy and an on-call schedule. The owner is the only person on the schedule at first, but others can join the rotation later without other changes.
+- **Only production pages.** Only the production Honeycomb environment is connected to PagerDuty. Development alerts never page anyone.
+- **Every page carries its context.** Each alert links to its runbook and to the Honeycomb board or query to start from.
+- **Deploys are visible.** Each production deploy sends a PagerDuty change event and adds a Honeycomb marker, so a responder can quickly see whether a recent deploy lines up with the problem.
+- PagerDuty keys are secrets, like the Honeycomb keys, and are never committed.
+
 ## 5. Technology stack
 
 | Area | Choice |
@@ -226,13 +285,14 @@ content/questions/            # the question bank (YAML)
 | Question content | YAML files, validated with Pydantic |
 | Authentication | WorkOS AuthKit with the WorkOS Python SDK |
 | Observability | OpenTelemetry → Honeycomb (OTLP) |
+| On-call and incidents | PagerDuty, paged by Honeycomb triggers and SLO burn alerts |
 | Study coach (future) | LangChain deep agents (managed deep agents, `mda` CLI) on LangSmith |
 | Frontend tests | Vitest + React Testing Library; Playwright for end-to-end tests |
 | Local development | Docker Compose (Postgres) |
 | Hosting | Not decided yet |
 
 ## 6. Not planned for now
-- A timed exam-simulation mode
+- A time limit for Exam Mode
 - A written explanation for each answer
 - A web screen for editing questions (content files are used instead)
 - Stopping users from looking up answers (see 4.1)
@@ -241,8 +301,9 @@ content/questions/            # the question bank (YAML)
 
 ## 7. Open questions
 - Where to host the frontend, the backend and the database.
-- Whether to show a passing score, i.e. a "ready for the exam" mark.
+- Whether to show a passing score, i.e. a "ready for the exam" mark, overall or for each exam section.
 - Whether browser telemetry goes straight to Honeycomb or through an OpenTelemetry Collector.
+- How to keep alerts reliable on a site with little traffic. Real traffic may be too sparse for SLOs to mean much, so a scheduled synthetic check that runs the main journeys may be needed.
 - How the study coach appears in the app (chat, a report after each attempt, or both), and how its usage is limited.
 - The visual design and the styling library.
 
@@ -251,5 +312,15 @@ content/questions/            # the question bank (YAML)
 - **Bank version**: a hash that identifies one exact state of the question bank.
 - **Revision**: one version of one question. Editing a question creates a new revision.
 - **Topic path**: where a question belongs: Course → Module → Topic → Subtopic.
-- **Attempt**: one run through a quiz: its settings, questions, answers and score.
+- **Exam section**: one of the four parts of the real exam: Build, Test, Deploy or Monitor. Every question belongs to one.
+- **Exam Mode**: a quiz of every published question, grouped into the four exam sections, with feedback only at the end.
+- **Practice Mode**: a quiz of questions the user chooses by topic, in the order and length they choose, with feedback after each answer.
+- **Attempt**: one run through a quiz: its mode, settings, questions, answers and score.
 - **Slice**: one feature folder (see VERTICAL-SLICE-ARCHITECTURE.md).
+- **On call**: being the person who responds when the live site breaks.
+- **Page**: an urgent alert that PagerDuty sends to the person on call.
+- **Incident**: a production problem someone must respond to. PagerDuty tracks it from the first page until it is resolved.
+- **Escalation policy**: PagerDuty's rule for who is paged, and who is paged next if nobody acknowledges in time.
+- **Runbook**: instructions for responding to one specific alert.
+- **Postmortem**: a blameless write-up after an incident: what happened, why, and what will prevent it next time.
+- **Game day**: a planned exercise that breaks the site on purpose to practice incident response.
