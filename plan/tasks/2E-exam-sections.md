@@ -1,7 +1,7 @@
 # 2E: Describe the four exam sections
 
 **Needs:** nothing
-**Implements:** PLAN.md §3.1 (exam section), §3.2 (Exam Mode)
+**Implements:** plan/spec/question-bank.md (exam section), plan/spec/quiz-modes.md (Exam Mode)
 **Who:** agent; the owner confirms the result
 
 ## Goal

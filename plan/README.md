@@ -1,6 +1,14 @@
 # Build plan
 
-This folder breaks [PLAN.md](../PLAN.md) into small tasks. Each task is one commit that an agent can finish in one session. Read this file first, then only your own task's file.
+This folder holds the product spec, and the build plan that breaks it into small tasks. Each task is one commit that an agent can finish in one session. Read this file first, then only your own task's file.
+
+| Path | What it is | Who reads it |
+|---|---|---|
+| `README.md` | This file: the product in brief, how to do a task, and the task index | Every agent |
+| `tasks/` | One file per task | The agent doing that task |
+| `CONVENTIONS.md` | Code architecture (vertical slices), layout, commands and rules | Agents whose task touches code |
+| `spec/` | What we're building and why, one file per area | Only the file a task's *Implements* line names, when the task file leaves a question open |
+| `TEMPLATE.md` | How to write a task file | Agents writing a task file |
 
 ## The product in brief
 
@@ -10,7 +18,7 @@ A free practice quiz for the LangChain Academy certification exam, written to be
 
 1. **Pick one.** If the owner gave a key (e.g. `3B`), do that task. If any task it needs is not ticked, say so and stop. Otherwise, take the first unticked task in the index below whose needed tasks are all ticked. Skip phase 8: its tasks are only done when the owner asks for them by key.
 2. **Find its file:** `plan/tasks/<KEY>-*.md`. Task files are written just in time. If the file doesn't exist yet, write it by following [TEMPLATE.md](TEMPLATE.md), show it to the owner and stop. Someone does the task itself in a later session.
-3. **Read** the task file, the *Completion notes* of every task it needs, and [CONVENTIONS.md](CONVENTIONS.md) if the task touches code. You don't need PLAN.md unless the task file sends you there.
+3. **Read** the task file, the *Completion notes* of every task it needs, and [CONVENTIONS.md](CONVENTIONS.md) if the task touches code. The task file should have everything else you need. If it leaves a question open, read the spec file its *Implements* line names, and only that file. Never read all of `spec/`.
 4. **For tasks marked [you],** the work needs the owner's accounts or decisions. Guide the owner one step at a time, and check what you can yourself, for example that a key works. Never ask the owner to paste a secret into the chat.
 5. **Do the steps.** Stay inside the task: anything under *Out of scope* belongs to another task.
 6. **Check your work.** Every item under *Done when* must pass, and so must `make check` once it exists. Fix anything you broke.
@@ -19,7 +27,7 @@ A free practice quiz for the LangChain Academy certification exam, written to be
 9. **Commit** only the files this task changed: stage them by name, never with `git add -A`, and leave the owner's unrelated changes alone. Use the message `<KEY>: <task title>`. Don't push unless the task says to.
 10. **Report** to the owner: what changed, what to review, and anything surprising. Then stop. Do one task per session.
 
-**When something is wrong,** stop and ask the owner instead of guessing. For example, the task file may be unclear, or it may contradict the code or PLAN.md. If you find needed work that no task covers, add a line for it to the index, using the next free letter in the right phase and ending the line with "(added during <KEY>)". Mention it to the owner, but don't do the work.
+**When something is wrong,** stop and ask the owner instead of guessing. For example, the task file may be unclear, or it may contradict the code or the spec. If you find needed work that no task covers, add a line for it to the index, using the next free letter in the right phase and ending the line with "(added during <KEY>)". Mention it to the owner, but don't do the work.
 
 ## Index
 
@@ -55,7 +63,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **3H** Playwright end-to-end test of the skeleton, run in CI (needs 1I, 3F)
 
 ### Phase 4: Go live and on call
-- [ ] **4A** [you] Choose where to host the app and the database, and record the choice in PLAN.md
+- [ ] **4A** [you] Choose where to host the app and the database, and record the choice in `spec/architecture.md` and `spec/scope.md`
 - [ ] **4B** Production container image: one server for the built frontend and the API under `/api` (needs 1H)
 - [ ] **4C** [you] Create the production app, database and secrets on the chosen host (needs 4A)
 - [ ] **4D** Deploy `main` automatically after CI passes, running migrations first (needs 4B, 4C, 1I)
@@ -95,7 +103,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **7B** Burn alerts on each SLO, sent to PagerDuty as high or low urgency (needs 7A, 4F)
 - [ ] **7C** A Honeycomb board for each main journey (needs 7A)
 - [ ] **7D** A runbook for every alert that can page (needs 7B)
-- [ ] **7E** Scheduled synthetic check that runs the main journeys against production, which settles a PLAN §7 question (needs 4D)
+- [ ] **7E** Scheduled synthetic check that runs the main journeys against production, which settles an open question in `spec/scope.md` (needs 4D)
 - [ ] **7F** [you] Game day: database outage (needs 7D)
 - [ ] **7G** [you] Game day: a bad deploy, fixed by rolling back (needs 7D)
 

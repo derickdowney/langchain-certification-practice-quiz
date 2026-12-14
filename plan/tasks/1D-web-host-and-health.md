@@ -1,7 +1,7 @@
 # 1D: FastAPI app and the health check slice
 
 **Needs:** 1C
-**Implements:** PLAN.md §4.4; groundwork for §3.6 (on call)
+**Implements:** plan/spec/architecture.md; groundwork for plan/spec/on-call.md
 **Who:** agent
 
 ## Goal
@@ -9,7 +9,7 @@ Start the FastAPI app with the wiring pattern every later slice follows: setting
 
 ## Read first
 - Completion notes of 1C
-- VERTICAL-SLICE-ARCHITECTURE.md; plan/CONVENTIONS.md "Backend"
+- plan/CONVENTIONS.md: "Architecture: vertical slices" and "Backend"
 
 ## Steps
 1. `uv add "fastapi[standard]"`.

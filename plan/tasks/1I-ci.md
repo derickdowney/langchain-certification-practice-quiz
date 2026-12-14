@@ -1,7 +1,7 @@
 # 1I: Continuous integration on GitHub Actions
 
 **Needs:** 1D, 1G
-**Implements:** PLAN.md §5 (tooling); groundwork for deploys (4D)
+**Implements:** plan/spec/architecture.md (technology stack); groundwork for deploys (4D)
 **Who:** agent, with one step for the owner
 
 ## Goal

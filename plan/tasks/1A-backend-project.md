@@ -1,15 +1,14 @@
 # 1A: Backend project
 
 **Needs:** nothing
-**Implements:** PLAN.md §4.4, §5
+**Implements:** plan/spec/architecture.md
 **Who:** agent
 
 ## Goal
 Create the Python backend project that every later backend task builds on. It needs the vertical-slice folder layout, the tooling (uv, Ruff, pytest) and the `Result` type that handlers return. When this task is done, `make check` exists and passes.
 
 ## Read first
-- plan/CONVENTIONS.md: "Repository layout", "Commands" and "Backend"
-- VERTICAL-SLICE-ARCHITECTURE.md
+- plan/CONVENTIONS.md: "Architecture: vertical slices", "Repository layout", "Commands" and "Backend"
 
 ## Steps
 1. Create `backend/` as a uv project for an application, not a library:

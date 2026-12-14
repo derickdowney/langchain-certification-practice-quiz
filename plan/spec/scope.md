@@ -1,0 +1,17 @@
+# Scope
+
+## Not planned for now
+- A time limit for Exam Mode
+- A written explanation for each answer
+- A web screen for editing questions (content files are used instead)
+- Stopping users from looking up answers (see [bank-loading.md](bank-loading.md))
+- Native mobile apps (the site should work in a phone's browser)
+- Leaderboards, payments or social features
+
+## Open questions
+- Where to host the frontend, the backend and the database.
+- Whether to show a passing score, i.e. a "ready for the exam" mark, overall or for each exam section.
+- Whether browser telemetry goes straight to Honeycomb or through an OpenTelemetry Collector.
+- How to keep alerts reliable on a site with little traffic. Real traffic may be too sparse for SLOs to mean much, so a scheduled synthetic check that runs the main journeys may be needed.
+- How the study coach appears in the app (chat, a report after each attempt, or both), and how its usage is limited.
+- The visual design and the styling library.

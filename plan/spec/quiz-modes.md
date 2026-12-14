@@ -1,0 +1,31 @@
+# Quiz modes
+
+Every quiz runs in one of two modes. The user picks the mode before starting.
+
+| | Exam Mode | Practice Mode |
+|---|---|---|
+| Questions | Every published question | Only questions from the chosen topics |
+| Order | Grouped into the four exam sections, in order: Build, Test, Deploy, Monitor | Shuffled, or grouped by topic |
+| Length | All questions | All matching questions, or a set number |
+| Right/wrong feedback | At the end, in the results | After each answer |
+| Results | Overall score, score per section and score per topic | Overall score and score per topic |
+
+## Exam Mode
+- Follows the layout of the real certification exam. Every published question appears, grouped into four sections in the exam's order: Build, Test, Deploy, Monitor.
+- Questions are shuffled within each section.
+- There are no filters. The point is to test everything.
+- Like the real exam, it gives no right/wrong feedback along the way. At the end, the results show the score for each section, so the user can see which part of the exam needs work. They also show every question with its correct answer.
+
+## Practice Mode
+- **Filter by topic:** pick one or more topics at any level, from a whole course down to a single subtopic.
+- **Choose the order:**
+  - *Shuffled*: questions from all the chosen topics are mixed together.
+  - *By topic*: questions are grouped by topic, and topics appear in course order.
+- **Choose the length:** all matching questions, or a set number of them.
+- After each answer, the user sees whether they were right and what the correct answer is.
+- **Retry:** start a quiz made only of flagged questions, or only of questions answered wrong before. Wrong answers in either mode count, so an Exam Mode run can be followed by a Practice Mode retry of just the misses.
+
+## Both modes
+- Answer choices are shuffled every time (except true/false), so users can't memorize where the right answer sits.
+- A quiz in progress survives a page refresh or a closed tab. This matters most in Exam Mode, which runs to hundreds of questions.
+- **Flag questions** to come back to later.

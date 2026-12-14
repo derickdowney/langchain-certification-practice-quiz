@@ -1,7 +1,7 @@
 # 2D: Import questions into the database
 
 **Needs:** 2B, 2C
-**Implements:** PLAN.md §4.2, §4.1 (bank version)
+**Implements:** plan/spec/question-bank.md, plan/spec/bank-loading.md (bank version)
 **Who:** agent
 
 ## Goal
@@ -12,7 +12,7 @@ Make `import-questions` sync the validated content into the database:
 - questions that come back are restored
 - a new bank version is published whenever anything changed
 
-Running the command twice changes nothing the second time. Content changes need only this command, never a code change (PLAN §4.2).
+Running the command twice changes nothing the second time. Content changes need only this command, never a code change (plan/spec/question-bank.md).
 
 ## Read first
 - Completion notes of 2A, 2B and 2C

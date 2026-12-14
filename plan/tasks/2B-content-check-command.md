@@ -1,7 +1,7 @@
 # 2B: `import-questions --check`, the course outline and a CI check
 
 **Needs:** 2A, 1I
-**Implements:** PLAN.md §4.2
+**Implements:** plan/spec/question-bank.md
 **Who:** agent
 
 ## Goal

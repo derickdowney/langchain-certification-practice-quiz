@@ -2,13 +2,14 @@
 
 Write a task's file just before the task is done, so it matches the code as it is then. Read first:
 - the task's line in [README.md](README.md)
-- the parts of [PLAN.md](../PLAN.md) it implements
+- the spec files it implements, in [spec/](spec/README.md). Read only those, not the whole folder.
 - the *Completion notes* of the tasks it needs
 - the code it builds on
 
 ## Rules
 
-- **Self-contained.** The agent doing the task reads only this file, the completion notes of the tasks it needs, and CONVENTIONS.md. Copy in the decisions it needs from PLAN.md, rather than just linking to them.
+- **Self-contained.** The agent doing the task reads only this file, the completion notes of the tasks it needs, and CONVENTIONS.md. Copy in the decisions it needs from the spec, rather than just linking to them.
+- **Implements by path.** Name spec files by their full path (`plan/spec/quiz-modes.md`), so that `grep -l plan/spec/<file>.md plan/tasks/` finds every task a spec change affects.
 - **Real names.** Check the code for the files, functions, tables and routes the task builds on, and use their actual names.
 - **One commit.** If the steps won't fit in one reviewable commit, split the task and add the new keys to the index.
 - **Concrete checks.** Each item under *Done when* is a command to run or something to look at, with the result to expect.
@@ -22,7 +23,7 @@ Write a task's file just before the task is done, so it matches the code as it i
 # <KEY>: <Title>
 
 **Needs:** <keys, or "nothing">
-**Implements:** PLAN.md §<sections>
+**Implements:** plan/spec/<file>.md
 **Who:** agent | the owner, guided by an agent
 
 ## Goal

@@ -1,7 +1,7 @@
 # 2A: Question file format and validation
 
 **Needs:** 1A
-**Implements:** PLAN.md §3.1, §4.2
+**Implements:** plan/spec/question-bank.md
 **Who:** agent
 
 ## Goal
@@ -10,7 +10,7 @@ Define the YAML format for the course outline and the question files. Then write
 ## Read first
 - Completion notes of 1A
 - plan/CONVENTIONS.md "Backend"
-- PLAN.md §3.1 and §4.2: the requirements this format serves
+- plan/spec/question-bank.md: the requirements this format serves
 
 ## The format
 

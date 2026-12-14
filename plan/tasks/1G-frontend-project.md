@@ -1,7 +1,7 @@
 # 1G: Frontend project
 
 **Needs:** 1D
-**Implements:** PLAN.md §4.4, §5
+**Implements:** plan/spec/architecture.md
 **Who:** agent
 
 ## Goal
@@ -20,7 +20,7 @@ Create the React + TypeScript app with the tooling and folder layout that every 
    - Keep `src/main.tsx` as the entry point. It renders `<App />` from `src/app/App.tsx`.
    - `src/app/App.tsx` sets up `QueryClientProvider` and `RouterProvider`.
    - `src/app/routes.tsx` lists routes, one line per feature page.
-   - `src/app/global.css` holds minimal plain CSS: a readable font, a centered column and nothing more. The visual design is still open (PLAN §7).
+   - `src/app/global.css` holds minimal plain CSS: a readable font, a centered column and nothing more. The visual design is still an open question (plan/spec/scope.md).
    - Create empty `src/features/` and `src/shared/` folders.
 4. Add the `@/` alias for `src/` in `vite.config.ts` and in `tsconfig.app.json` (`paths`).
 5. In `vite.config.ts`:

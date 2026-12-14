@@ -1,6 +1,31 @@
 # Conventions
 
-This file says how code in this repo is laid out, run and checked. Phase 1 and 2 tasks set it all up, so until a task has run, the things it creates don't exist yet. If you change a convention, update this file in the same commit.
+This file says how code in this repo is organized, laid out, run and checked. Read it whenever a task touches code. Phase 1 and 2 tasks set most of it up, so until a task has run, the things it creates don't exist yet. If you change a convention, update this file in the same commit.
+
+## Architecture: vertical slices
+
+Organize code by **feature**, not by technical layer. Optimize for the fewest files an agent must read to make a change. These rules apply to the backend and the frontend alike. The planned slices are listed in [spec/architecture.md](spec/architecture.md).
+
+1. **A feature is a folder.** Adding one means adding a new `features/` folder plus one registration line per host. Don't edit other slices.
+2. **Handlers are pure.** No framework imports (HTTP, CLI, ORM sessions) in `handler.py`. Dependencies come in through the constructor.
+3. **Adapters are thin.** They parse input, call the handler and format output. No business logic.
+4. **Slices own their models.** Request, response and error types live in the slice. No global `dtos/`, `view_models/` or `presenters/`.
+5. **Prefer duplication over coupling.** Two similar slices may repeat code. Extract to `shared/` only when there are 3 or more real users and the concept is truly shared.
+6. **Keep `shared/` small.** Put core domain rules and invariants there (one source of truth), plus infrastructure every slice needs.
+7. **Add interfaces only when there are 2+ implementations.** No speculative ABCs, ports or factories.
+8. **Slices don't import each other.** If they need to, move the shared piece to `shared/` or let the host compose them.
+9. **Make dependencies explicit.** Pass dependencies in. Reach for global/app state only inside adapters.
+10. **Keep names predictable.** Every slice uses the same filenames, so paths can be guessed without searching.
+
+### When a slice grows
+
+If one slice gets large (a few hundred lines with real business rules), add internal structure *inside that slice only*, e.g. `domain.py` / `handler.py`. Never add app-wide layers.
+
+### Don't
+
+- Add app-wide layers (`domain/`, `application/`, `interfaces/`, `infrastructure/`)
+- Add controllers, presenters or mapping layers between handler and adapter
+- Put DI containers or registries in place of plain constructor wiring
 
 ## Repository layout
 
@@ -9,7 +34,7 @@ backend/        Python API and CLI (a uv project)
 frontend/       React app (an npm project)
 content/        the question bank: topics.yaml, questions/**/*.yaml, README.md (author guide), SECTIONS.md
 docs/           runbooks/ and postmortems/ (from phase 4)
-plan/           this plan
+plan/           the spec (spec/), the build plan and this file
 compose.yaml    local Postgres
 Makefile        every command below
 ```
@@ -38,19 +63,23 @@ Run these from the repo root.
 - Python 3.14, managed by uv. Add packages with `uv add <pkg>` (`uv add --dev <pkg>` for tools) and commit `uv.lock`.
 - Imports are absolute from `backend/`, e.g. `from shared.result import Ok`. Every folder of Python code has an `__init__.py`. Without them, pytest can't tell the many `test_handler.py` files apart.
 - Settings are read from the environment (and `backend/.env`) only in `bootstrap/settings.py`. Everything else gets the values passed in.
-- Layout, following [VERTICAL-SLICE-ARCHITECTURE.md](../VERTICAL-SLICE-ARCHITECTURE.md):
+- Layout:
 
 ```
-features/<verb_noun>/
-  handler.py         pure logic: a class named after the slice (e.g. GetHealth) that takes its dependencies in __init__
-  db.py              if needed: the slice's queries, as plain functions that take a Session
-  web.py             adapter: make_router(deps: AppDeps) -> APIRouter
-  cli.py             adapter: register(subparsers, deps: AppDeps)
-  test_handler.py    unit tests, with fakes for the dependencies
-  test_db.py         if db.py exists: tests against the test database
-shared/              result.py, db.py, models.py (every table), deps.py, telemetry.py, grading.py, ...
-hosts/               web.py (create_app) and cli.py (build_parser): one registration line per slice
-bootstrap/           settings.py; web.py (the `app` that uvicorn runs); cli.py (`python -m bootstrap.cli`)
+features/<verb_noun>/   one folder per user action
+  handler.py            pure logic, plus the slice's own request/response/error types:
+                        a class named after the slice (e.g. GetHealth) that takes its dependencies in __init__
+  db.py                 if needed: the slice's queries, as plain functions that take a Session
+  web.py                thin adapter: make_router(deps: AppDeps) -> APIRouter
+  cli.py                thin adapter: register(subparsers, deps: AppDeps)
+  test_handler.py       tests live with the slice: unit tests, with fakes for the dependencies
+  test_db.py            if db.py exists: tests against the test database
+shared/                 small kernel: core domain rules, persistence, telemetry, Result type
+                        (result.py, db.py, models.py with every table, deps.py, telemetry.py, grading.py, ...)
+hosts/                  app shells that only register slices, one line each:
+                        web.py (create_app) and cli.py (build_parser)
+bootstrap/              config and wiring: settings → dependencies → host.
+                        settings.py; web.py (the `app` that uvicorn runs); cli.py (`python -m bootstrap.cli`)
 ```
 
 - Handlers return `Ok(value)` or `Err(error)` (from `shared/result.py`) for outcomes they expect, such as a validation failure or something not found. Exceptions are only for bugs and outages. Adapters turn an `Err` into an HTTP status code or a CLI exit code.
@@ -76,16 +105,16 @@ src/
 ```
 
 - Data from the server goes through TanStack Query, and every call to the API goes through `shared/api.ts`.
-- The slice rules from the backend apply here too: features don't import each other, and `shared/` stays small.
+- The slice rules above apply here too: features don't import each other, and `shared/` stays small.
 - Unit tests use Vitest and React Testing Library and sit next to the code they test. Playwright end-to-end tests go in `frontend/e2e/` (from task 3H).
-- ESLint and Prettier. Styling is plain CSS for now, because the visual design is still an open question (PLAN §7).
+- ESLint and Prettier. Styling is plain CSS for now, because the visual design is still an open question ([spec/scope.md](spec/scope.md)).
 
 ## Telemetry
 
 - Backend requests, SQL queries and outgoing HTTP calls are traced automatically. So are page loads, clicks and fetch calls in the browser. Fetch calls to `/api` carry a `traceparent` header, so browser and backend spans join into one trace.
 - Add custom attributes with the telemetry helper in `shared/`. Every custom attribute name starts with `app.`, e.g. `app.quiz.mode`.
 - Telemetry never contains personal data: no names, no emails and no text that users typed. A signed-in user appears only as `app.user.id`, an internal ID.
-- A new user action isn't done until you can see it in Honeycomb with the attributes PLAN §3.5 lists.
+- A new user action isn't done until you can see it in Honeycomb with the attributes listed in [spec/observability.md](spec/observability.md).
 
 ## Secrets
 

@@ -1,7 +1,7 @@
 # 1C: Migrations and the test-database fixture
 
 **Needs:** 1B
-**Implements:** PLAN.md §4.3
+**Implements:** plan/spec/architecture.md (database)
 **Who:** agent
 
 ## Goal

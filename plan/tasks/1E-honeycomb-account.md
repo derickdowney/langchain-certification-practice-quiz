@@ -1,11 +1,11 @@
 # 1E: Create the Honeycomb account and environments [you]
 
 **Needs:** nothing
-**Implements:** PLAN.md §3.5, §4.6
+**Implements:** plan/spec/observability.md
 **Who:** the owner, guided by an agent
 
 ## Goal
-Give the app somewhere to send traces. Honeycomb keeps data apart by **environment**, and this project uses two: `development` and `production` (PLAN §3.5). Create both now, but only make keys for development. Production keys come in phase 4.
+Give the app somewhere to send traces. Honeycomb keeps data apart by **environment**, and this project uses two: `development` and `production` (plan/spec/observability.md). Create both now, but only make keys for development. Production keys come in phase 4.
 
 ## Steps
 The owner does these steps in the browser. The agent explains each one, waits for the owner and checks what it can. The owner never pastes a key into the chat.

@@ -1,7 +1,7 @@
 # 1B: Local Postgres, settings and database sessions
 
 **Needs:** 1A
-**Implements:** PLAN.md §4.3, §4.4 (bootstrap)
+**Implements:** plan/spec/architecture.md (database; bootstrap)
 **Who:** agent
 
 ## Goal

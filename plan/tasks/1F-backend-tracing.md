@@ -1,7 +1,7 @@
 # 1F: Backend tracing to Honeycomb
 
 **Needs:** 1D, 1E
-**Implements:** PLAN.md §3.5, §4.6
+**Implements:** plan/spec/observability.md
 **Who:** agent
 
 ## Goal

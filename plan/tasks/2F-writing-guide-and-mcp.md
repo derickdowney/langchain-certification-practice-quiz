@@ -1,7 +1,7 @@
 # 2F: Guide for writing questions, and the first topic file (MCP)
 
 **Needs:** 2D, 2E
-**Implements:** PLAN.md §3.1
+**Implements:** plan/spec/question-bank.md
 **Who:** agent; the owner reviews the questions
 
 ## Goal
@@ -13,7 +13,7 @@ Write the guide for writing hard, accurate questions, then use it to write the f
 - The `#### MCP` part of `quiz-Q&A.md`, which has 11 notes
 
 ## Steps
-1. Replace the "Writing questions" placeholder in `content/README.md` with these rules, which come from PLAN §3.1:
+1. Replace the "Writing questions" placeholder in `content/README.md` with these rules, which come from plan/spec/question-bank.md:
    - **Coverage:** every note in `quiz-Q&A.md` becomes at least one question, and every note in the topic is covered.
    - **Mix of types:** roughly 60% single choice, 25% multiple select and 15% true/false.
    - **Believable wrong choices:** take them from related concepts. Examples: skill metadata vs. skill instructions, `.env` vs. `instructions.md`, `include_tools` vs. `interrupt_on`. Make them the same length and style as the right answer, because a longer, more careful choice gives the answer away.

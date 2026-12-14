@@ -1,7 +1,7 @@
 # 2C: Database tables for the question bank
 
 **Needs:** 1C
-**Implements:** PLAN.md §3.3 (history linked to revisions), §4.2, §4.3
+**Implements:** plan/spec/history.md (history linked to revisions), plan/spec/question-bank.md, plan/spec/architecture.md (database)
 **Who:** agent
 
 ## Goal

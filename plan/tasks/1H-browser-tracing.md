@@ -1,7 +1,7 @@
 # 1H: Browser tracing, joined to backend traces
 
 **Needs:** 1F, 1G
-**Implements:** PLAN.md §3.5, §4.6; the "follow any action from click to database" success criterion in §1
+**Implements:** plan/spec/observability.md; the "follow any action from click to database" success criterion in plan/spec/README.md
 **Who:** agent, with one step for the owner
 
 ## Goal
@@ -30,7 +30,7 @@ Page loads, clicks and fetch calls in the browser create traces in Honeycomb. A 
      - `instrumentations: [getWebAutoInstrumentations()]`
 
      This gives page-load, fetch and user-interaction spans. The Honeycomb SDK also records Core Web Vitals.
-   - Fetches to the same origin (`/api/...`) get a `traceparent` header by default. No CORS settings are needed, because the frontend and the API share one site (PLAN §4.5).
+   - Fetches to the same origin (`/api/...`) get a `traceparent` header by default. No CORS settings are needed, because the frontend and the API share one site (plan/spec/sign-in.md).
    - The SDK's `debug: true` option prints spans to the console, which helps while checking. Don't commit it switched on.
 5. Call `startTelemetry()` in `src/main.tsx` before rendering.
 6. The backend should need no change, because its FastAPI instrumentation already reads `traceparent`. If it doesn't, fix that in `backend/shared/telemetry.py`.
@@ -38,7 +38,7 @@ Page loads, clicks and fetch calls in the browser create traces in Honeycomb. A 
 
 ## Out of scope
 - Custom quiz spans and attributes, and a helper for them (3G)
-- Sending browser telemetry through an OpenTelemetry Collector (open question in PLAN §7)
+- Sending browser telemetry through an OpenTelemetry Collector (an open question in plan/spec/scope.md)
 
 ## Done when
 - `make check` passes. Tests run without a key and send nothing.

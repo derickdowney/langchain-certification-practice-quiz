@@ -1,0 +1,47 @@
+# Question bank
+
+## What the questions are like
+- Questions come from the study notes in [quiz-Q&A.md](../../quiz-Q&A.md). The notes are flashcards, each with a question and a written answer. Each note becomes one or more exam-style questions.
+- Question types:
+  - **Single choice**: exactly one correct answer among several choices.
+  - **Multiple select**: "select all that apply". The answer counts as correct only if the user picks exactly the right set.
+  - **True / false**.
+  - **Code**: any of the types above where the question or the choices contain code, e.g. "Which `define_deep_agent` call is valid?"
+- Questions and choices are written in Markdown, so code blocks are shown with syntax highlighting.
+- **Hard on purpose:**
+  - Wrong choices are believable. They come from related concepts, such as skill metadata vs. skill instructions, or `.env` vs. `instructions.md`.
+  - Exact details matter: file names, argument names such as `interrupt_on`, and default values such as the 85% summarization threshold.
+  - Some questions describe a scenario ("Your agent does X. Why?"). Others ask "Which of these is NOT true?"
+  - Multiple-select questions give no partial credit.
+- **Accuracy:** every correct answer is checked against official LangChain course material and docs, not just the notes.
+- Every question has a **topic path** that follows the headings in the notes: Course → Module → Topic → Subtopic. Example: *Building and Deploying Managed Agents → Module 1 → Tools and Middleware → MCP*.
+- Every question also belongs to one **exam section**: Build, Test, Deploy or Monitor. These are the four sections of the real certification exam, and Exam Mode groups questions by them. The section is set separately from the topic path, because the notes are not organized by section. For example, Module 1 covers both building and deploying agents.
+
+## Questions are content, not code
+- Questions live in YAML files under `content/questions/`, one file per topic. The files are tracked in git, so every change has a history and can be reviewed.
+- An **import command** checks every file against the question schema and syncs the questions into the database. The app serves whatever is in the database.
+- To change questions, edit the YAML and run the import. No code change or redeploy is needed.
+- Each question has a permanent ID:
+  - Editing a question creates a new revision.
+  - Removing it from the YAML retires it. A retired question is left out of new quizzes but kept for history.
+- A web screen for editing questions may come later. It would write to the same tables.
+
+Example (illustrative only; the import command defines the final schema):
+
+```yaml
+# content/questions/building-and-deploying-managed-agents/module-1/tools-and-middleware/mcp.yaml
+topic: [Building and Deploying Managed Agents, Module 1, Tools and Middleware, MCP]
+questions:
+  - id: mcp-tool-name-prefix
+    type: single_choice
+    section: build   # build, test, deploy or monitor
+    prompt: >
+      Your agent connects to two MCP servers that both offer a tool called `search`.
+      How does a managed deep agent keep the two tools apart?
+    choices:
+      - text: Each tool's name gets its server's name as a prefix
+        correct: true
+      - text: The second server's `search` tool is skipped
+      - text: You must rename one of the tools with `include_tools`
+      - text: The tool from the server defined first in `tools/mcp.py` wins
+```
