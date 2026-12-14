@@ -37,7 +37,7 @@ A free practice quiz for the LangChain Academy certification exam, written to be
 Each line has the task's key, [you] if the owner must do it, a one-line summary and the tasks it needs. Keys never change. A new task gets the next free letter in its phase.
 
 ### Phase 1: Foundations
-- [ ] **1A** Backend project: uv, Ruff, pytest, the slice folders and the `Result` type
+- [x] **1A** Backend project: uv, Ruff, pytest, the slice folders and the `Result` type
 - [ ] **1B** Local Postgres in Docker Compose, settings from the environment, database sessions (needs 1A)
 - [ ] **1C** Alembic migrations and a test-database fixture (needs 1B)
 - [ ] **1D** FastAPI app and the first slice: `GET /api/health` (needs 1C)

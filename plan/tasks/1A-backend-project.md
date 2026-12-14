@@ -66,4 +66,9 @@ Create the Python backend project that every later backend task builds on. It ne
 - `git status` shows no `.venv/` and no cache folders.
 
 ## Completion notes
-_Not started._
+- Tool versions locked: uv 0.13.6, Python 3.14.7 (Homebrew), pytest 9.2.0, Ruff 0.17.7, Pyrefly 1.5.3.
+- `pyrefly init` wrote only `project-includes = ["**/*.py*", "**/*.ipynb"]`; kept as is. It already skips `.venv/` and resolves `from shared.result import Ok` from `backend/`.
+- Replaced uv's placeholder `description` in `pyproject.toml` with a one-line one.
+- `shared/test_result.py` has 6 tests: building `Ok`/`Err`, matching through a small `divide`/`describe` pair, and equality (including `Ok(x) != Err(x)`).
+- Added on the owner's request: the dev dependency `pytest-randomly` (5.1.0). `check-backend` runs `uv run pytest -p randomly`, so tests always run in random order, and the run fails if the plugin is missing. Noted under "Backend" in plan/CONVENTIONS.md.
+- Checked: a deliberate `x: int = "a"` in `shared/result.py` makes `make check` exit 2 on Pyrefly's `bad-assignment`.

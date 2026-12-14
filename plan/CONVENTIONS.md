@@ -101,7 +101,7 @@ bootstrap/              config and wiring: settings → dependencies → host.
 - Handlers return `Ok(value)` or `Err(error)` (from `shared/result.py`) for outcomes they expect, such as a validation failure or something not found. Exceptions are only for bugs and outages. Adapters turn an `Err` into an HTTP status code or a CLI exit code.
 - Every API route is under `/api`. The host adds the prefix, so a slice's router declares `/health`, not `/api/health`.
 - Tables are SQLAlchemy 2.x models in `shared/models.py`. Every schema change is an Alembic migration in `backend/migrations/`: generate it, then read it and fix it. A test fails if the models and the migrations disagree.
-- Tests use pytest. The `db_session` fixture (`backend/conftest.py`) gives each test a session on the test database. The database is rebuilt from the migrations once per run, and each test's changes are rolled back.
+- Tests use pytest, in random order: `make check` loads pytest-randomly (`pytest -p randomly`), so every test must pass on its own, without relying on another test running first. Each run prints its seed. To repeat a failing order, run `(cd backend && uv run pytest -p randomly --randomly-seed=<seed>)`. The `db_session` fixture (`backend/conftest.py`) gives each test a session on the test database. The database is rebuilt from the migrations once per run, and each test's changes are rolled back.
 - Ruff does linting and formatting. Its config is in `backend/pyproject.toml`.
 
 ## Frontend (`frontend/`)
