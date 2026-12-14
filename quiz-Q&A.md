@@ -60,6 +60,9 @@ agent = define_deep_agent(
 Q: How do managed agents pass your .env values to deployment?
 A: As secrets
 
+Q: What's another term for "adding an argument into the `define_deep_agent` function"?
+A: "Wiring in" or "wired in" (e.g., "wiring in middleware")
+
 ### Context
 
 Q: Beyond the managed deep agent's "agent.py" file, what does every other file do?
@@ -391,5 +394,67 @@ A: The agent stops running completely
 
 Q: When running LangSmith Studio locally via `mda dev`, are you able to see and respond to interrupted "human in the loop" calls?
 A: Yes
+
+
+#### Middleware
+
+Q: What's the difference between "tools" and "middleware"?
+A: An agent decides when a "tool" is called, whereas the developer decides when "middleware" is called
+
+Q: What are all of the hook locations for middleware within the Deep Agents harness?
+A: @before_agent, @before_model, @wrap_tool_call, @after_model, @after_agent
+
+Q: Does middleware get called conditionally or unconditionally?
+A: Unconditionally
+
+Q: What directory does custom middleware live within?
+A: middleware/
+
+Q: How do you declare when some middleware's function should fire?
+A: With a decorator that describes the hook location
+
+Q: What must a developer do to add middleware to a deep agent?
+A: Within the `agent.py` file, they must import all middleware functions and pass a list of the functions into the `define_deep_agents` `middleware` parameter.
+
+Q: What is contained within the `langchain.agents.middleware` module?
+A: Pre-built middleware
+
+Q: What does the pre-built `ModelCallLimitMiddleware` do?
+A: Stops a model call after a specified `run_limit` is reached
+
+Q: What's an example of something the pre-built `PIIMiddleware` can do?
+A: Redacts email addresses before they reach the model
+
+Q: What are the two type of middleware you can use?
+A: Pre-built and custom
+
+Q: Which of the following are middleware that are already included in the Deep Agents harness?
+A: SummarizationMiddleware, FilesystemMiddleware
+
+Q: Imagine you want to automatically retry a failed model call or tool call. What Deep Agents feature should you utilize?
+A: Middleware
+
+Q: Imagine you want to record every tool call and its result. What Deep Agents feature should you utilize?
+A: Middleware
+
+Q: Should middleware functions always be synchronous, asynchronous, both, or neither?
+A: Asynchronous
+
+Q: Where can you find all of LangChain's pre-built middleware?
+A: https://docs.langchain.com/oss/python/langchain/middleware/built-in
+
+
+#### Subagents
+
+Q: What is a subagent?
+A: A specialized agent that your main agent can hand work off to.
+
+Q: Each subagent has what?
+A: Its own prompt, context window, model, and tools
+
+Q: What are benefits of subagents?
+A: The main agent gets a subagent's result without every step it took to get there.
+A: A subagent can have a focused prompt, and the model and tools that suit its job.
+A: Some subagents can run while the main agent keeps talking to the user.
 
 
