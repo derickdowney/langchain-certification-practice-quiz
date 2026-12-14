@@ -1,4 +1,4 @@
-.PHONY: check check-backend fmt db-up db-down db-reset
+.PHONY: check check-backend fmt db-up db-down db-reset migrate migration
 
 check: check-backend
 
@@ -22,3 +22,10 @@ db-down:
 db-reset:
 	docker compose down -v
 	$(MAKE) db-up
+
+migrate:
+	cd backend && uv run alembic upgrade head
+
+# Usage: make migration name="add questions table"
+migration:
+	cd backend && uv run alembic revision --autogenerate -m "$(name)"
