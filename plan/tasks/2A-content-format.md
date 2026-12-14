@@ -101,13 +101,13 @@ Collect every error rather than stopping at the first one.
    - both formats, each with a full example
    - every rule, in plain words
    - YAML tips: use `|` blocks for prompts that contain code, and quote text that starts with a special character or looks like `yes`, `no`, `true`, `false`, a number or `null`
-   - a placeholder heading, "Writing questions", saying that task 2F adds that section
+   - a placeholder heading, "Writing questions", saying that task 8C adds that section
 
 ## Out of scope
 - Reading files and the CLI (2B)
 - The database (2C, 2D)
-- Real content (2B creates the outline; 2F writes the first questions)
-- What each exam section covers (2E)
+- Content: the placeholder outline (2B) and placeholder questions (2E); real questions (phase 8)
+- What each exam section covers (8A)
 
 ## Done when
 - `make check` passes, with a test for every rule.

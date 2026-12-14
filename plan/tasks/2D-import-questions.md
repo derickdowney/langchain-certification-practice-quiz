@@ -58,7 +58,7 @@ Running the command twice changes nothing the second time. Content changes need 
 ## Out of scope
 - Serving the bank to the browser (3A)
 - Importing into production (4E)
-- Writing questions (2F)
+- The placeholder questions (2E)
 
 ## Done when
 - `make check` passes.

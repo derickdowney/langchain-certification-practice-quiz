@@ -32,7 +32,8 @@ If one slice gets large (a few hundred lines with real business rules), add inte
 ```
 backend/        Python API and CLI (a uv project)
 frontend/       React app (an npm project)
-content/        the question bank: topics.yaml, questions/**/*.yaml, README.md (author guide), SECTIONS.md
+content/        the question bank (placeholder questions until phase 8): topics.yaml, questions/**/*.yaml,
+                README.md (author guide), SECTIONS.md (from phase 8)
 docs/           runbooks/ and postmortems/ (from phase 4)
 plan/           the spec (spec/), the build plan and this file
 compose.yaml    local Postgres
@@ -108,6 +109,11 @@ src/
 - The slice rules above apply here too: features don't import each other, and `shared/` stays small.
 - Unit tests use Vitest and React Testing Library and sit next to the code they test. Playwright end-to-end tests go in `frontend/e2e/` (from task 3H).
 - ESLint and Prettier. Styling is plain CSS for now, because the visual design is still an open question ([spec/scope.md](spec/scope.md)).
+
+## Tests and content
+
+- Unit tests never read `content/`: they build their own fixtures, such as inline YAML. The content will change from placeholders to real questions, and tests must not break when it does.
+- End-to-end tests may rely on the placeholder questions in `content/` (IDs starting with `placeholder-`). Task 8L moves a copy of them into the tests' fixtures before the real questions replace them.
 
 ## Telemetry
 

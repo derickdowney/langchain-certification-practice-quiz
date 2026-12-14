@@ -6,5 +6,6 @@
 
 ## Rules
 - `quiz-Q&A.md` holds the owner's study notes. Read it, but never edit or commit it.
+- Until the owner finishes the course, the question bank holds about 10 placeholder questions. Don't write real questions except in phase 8 tasks.
 - Never commit secrets. Keys go in git-ignored `.env` files. The `.env.example` files list only the variable names.
 - Run the checks in plan/CONVENTIONS.md before calling a code change done.

@@ -1,6 +1,7 @@
 # Glossary
 
 - **Question bank**: all published questions.
+- **Placeholder question**: a stand-in question, not about LangChain, used to build and test the app until the real questions are written. Its ID starts with `placeholder-`.
 - **Bank version**: a hash that identifies one exact state of the question bank.
 - **Revision**: one version of one question. Editing a question creates a new revision.
 - **Topic path**: where a question belongs: Course → Module → Topic → Subtopic.

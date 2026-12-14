@@ -1,11 +1,11 @@
-# 2B: `import-questions --check`, the course outline and a CI check
+# 2B: `import-questions --check`, the placeholder outline and a CI check
 
 **Needs:** 2A, 1I
 **Implements:** plan/spec/question-bank.md
 **Who:** agent
 
 ## Goal
-Give authors, and CI, one command that reads every content file and reports any problems, with no database needed. This task also creates the CLI host that 2D extends, and the real course outline built from the notes' headings.
+Give authors, and CI, one command that reads every content file and reports any problems, with no database needed. This task also creates the CLI host that 2D extends, and the placeholder course outline that the app is built against until the owner finishes the course (see "Placeholder questions" in plan/spec/question-bank.md).
 
 ## Read first
 - Completion notes of 2A and 1I
@@ -26,11 +26,30 @@ Give authors, and CI, one command that reads every content file and reports any 
    - `build_parser(deps) -> argparse.ArgumentParser`, with one `register(...)` line per slice
    - `main(argv, deps) -> int`
 4. Create `bootstrap/cli.py`. It reads `Settings()`, builds `AppDeps` (creating the engine doesn't connect to the database, so `--check` works without one) and runs `sys.exit(main(sys.argv[1:], deps))` under `if __name__ == "__main__":`.
-5. Write `content/topics.yaml` from the headings in `quiz-Q&A.md`:
-   - `#` is a course, `##` a module, `###` a topic and `####` a subtopic.
-   - Ignore `#` lines inside code blocks: those are sample files, not headings.
-   - Today's outline is: Building and Deploying Managed Agents → Module 1 → Managed Agents Overview, Context, Context Hub, Tools and Middleware (→ Tools, MCP, Human in the Loop, Middleware).
-   - Create an empty `content/questions/` folder with a `.gitkeep` file. No questions yet: 2F writes the first ones.
+5. Write the placeholder outline in `content/topics.yaml`, exactly as below. It isn't about LangChain. Its shape is what matters, because it exercises the topic filter: two courses, a module name that appears in both, leaf topics at depths 3 and 4, and one topic with no questions.
+   ```yaml
+   # Placeholder outline. Real topics are added next to it in task 8B,
+   # and it is removed in task 8L.
+   - name: Placeholder Course A
+     children:
+       - name: Module 1
+         children:
+           - name: Topic One
+           - name: Topic Two
+             children:
+               - name: Subtopic Alpha
+               - name: Subtopic Beta
+       - name: Module 2
+         children:
+           - name: Topic Three
+   - name: Placeholder Course B
+     children:
+       - name: Module 1
+         children:
+           - name: Topic Four
+           - name: Topic Five   # no questions, on purpose
+   ```
+   Create an empty `content/questions/` folder with a `.gitkeep` file. No questions yet: 2E writes them.
 6. Add a Makefile target `check-content`: `cd backend && uv run python -m bootstrap.cli import-questions --check`. Add it to `make check`.
 7. In `.github/workflows/ci.yml`, add a `make check-content` step to the backend job.
 8. Write `features/import_questions/test_cli.py`. Use `tmp_path` content folders to cover three cases:
@@ -40,11 +59,11 @@ Give authors, and CI, one command that reads every content file and reports any 
 
 ## Out of scope
 - Syncing to the database (2D)
-- Writing questions (2F)
-- What each exam section covers (2E)
+- The placeholder questions (2E)
+- The real course outline (8B)
 
 ## Done when
-- `make check-content` prints the summary for the real `content/` folder (0 questions, plus the topics) and exits with 0.
+- `make check-content` prints the summary for the real `content/` folder (0 questions and 12 topics, counting every node in the outline) and exits with 0.
 - `make check` passes, and CI passes once the owner pushes.
 
 ## Completion notes

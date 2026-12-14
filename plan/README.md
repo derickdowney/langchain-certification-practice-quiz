@@ -14,6 +14,8 @@ This folder holds the product spec, and the build plan that breaks it into small
 
 A free practice quiz for the LangChain Academy certification exam, written to be harder than the real thing. The browser downloads the whole question bank once and runs quizzes locally. **Exam Mode** presents every question in the exam's four sections: Build, Test, Deploy and Monitor. **Practice Mode** lets the user filter questions by topic. Signing in with WorkOS is optional and saves history to a FastAPI + PostgreSQL backend. Every user action is traced in Honeycomb, and production alerts page the owner through PagerDuty. Questions live in YAML files under `content/` and are imported into the database.
 
+**Placeholder questions for now.** The owner is still working through the LangChain Academy course. Until it's done, the app is built and tested against 10 placeholder questions that aren't about LangChain (task 2E). Real questions replace them in phase 8. Don't write real questions in any other task.
+
 ## How to do a task
 
 1. **Pick one.** If the owner gave a key (e.g. `3B`), do that task. If any task it needs is not ticked, say so and stop. Otherwise, take the first unticked task in the index below whose needed tasks are all ticked. Skip phase 8: its tasks are only done when the owner asks for them by key.
@@ -46,21 +48,20 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 
 ### Phase 2: Question content pipeline
 - [ ] **2A** YAML format for the course outline and question files, and its validation (needs 1A)
-- [ ] **2B** `import-questions --check` command, the course outline from the notes, and a content check in CI (needs 2A, 1I)
+- [ ] **2B** `import-questions --check` command, the placeholder course outline, and a content check in CI (needs 2A, 1I)
 - [ ] **2C** Database tables for topics, questions, revisions and bank versions (needs 1C)
 - [ ] **2D** Import questions into the database: add, revise, retire, and publish a new bank version (needs 2B, 2C)
-- [ ] **2E** Describe what belongs in each exam section: Build, Test, Deploy, Monitor
-- [ ] **2F** A guide for writing questions, and the first topic file: MCP (needs 2D, 2E)
+- [ ] **2E** 10 placeholder questions that exercise every question type, exam section and topic depth (needs 2D)
 
 ### Phase 3: Walking skeleton
-- [ ] **3A** Serve the published bank at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 2D)
+- [ ] **3A** Serve the published bank at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 2D, 2E)
 - [ ] **3B** Grading rule in the backend and frontend `shared/` folders, both tested against one shared set of cases (needs 1A, 1G)
 - [ ] **3C** Cache the bank in IndexedDB, start from it, and refresh it in the background (needs 3A)
 - [ ] **3D** Markdown and code display component (needs 1G)
 - [ ] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer (needs 3B, 3C, 3D)
 - [ ] **3F** Results summary: overall score and score per topic (needs 3E)
 - [ ] **3G** Custom spans and attributes for starting, answering and finishing a quiz (needs 1H, 3F)
-- [ ] **3H** Playwright end-to-end test of the skeleton, run in CI (needs 1I, 3F)
+- [ ] **3H** Playwright end-to-end test of the skeleton, using the placeholder questions, run in CI (needs 1I, 3F)
 
 ### Phase 4: Go live and on call
 - [ ] **4A** [you] Choose where to host the app and the database, and record the choice in `spec/architecture.md` and `spec/scope.md`
@@ -107,13 +108,17 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **7F** [you] Game day: database outage (needs 7D)
 - [ ] **7G** [you] Game day: a bad deploy, fixed by rolling back (needs 7D)
 
-### Phase 8: Question content (runs alongside phases 3–7)
-Pick these tasks by key whenever you like. Add a task here for each new topic as the notes grow.
-- [ ] **8A** Questions for Managed Agents Overview (needs 2F)
-- [ ] **8B** Questions for Context, part 1: context, context windows and `instructions.md` (needs 2F)
-- [ ] **8C** Questions for Context, part 2: skills (needs 8B)
-- [ ] **8D** Questions for Context Hub (needs 2F)
-- [ ] **8E** Questions for Tools (needs 2F)
-- [ ] **8F** Questions for Human in the Loop (needs 2F)
-- [ ] **8G** Questions for Middleware, once its notes are written (needs 2F)
-- [ ] **8H** Bank coverage report: questions per section and per topic, and the gaps (needs 2D)
+### Phase 8: Real questions (once the owner has finished the course)
+Only the owner starts these, by key, when they're ready. Until then the app runs on the placeholder questions. Add a task here for each new topic as the notes grow.
+- [ ] **8A** Describe what belongs in each exam section: Build, Test, Deploy, Monitor
+- [ ] **8B** Add the real course outline from the notes, next to the placeholder outline (needs 2B)
+- [ ] **8C** A guide for writing questions, and the first real topic file: MCP (needs 8A, 8B, 2D)
+- [ ] **8D** Questions for Managed Agents Overview (needs 8C)
+- [ ] **8E** Questions for Context, part 1: context, context windows and `instructions.md` (needs 8C)
+- [ ] **8F** Questions for Context, part 2: skills (needs 8E)
+- [ ] **8G** Questions for Context Hub (needs 8C)
+- [ ] **8H** Questions for Tools (needs 8C)
+- [ ] **8I** Questions for Human in the Loop (needs 8C)
+- [ ] **8J** Questions for Middleware, once its notes are written (needs 8C)
+- [ ] **8K** Bank coverage report: questions per section and per topic, and the gaps (needs 2D)
+- [ ] **8L** Remove the placeholder questions and outline, first giving the end-to-end tests their own copy of the placeholders (needs 8K)

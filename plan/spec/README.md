@@ -42,7 +42,7 @@ The project is also a learning exercise for its owner. It gives hands-on experie
 
 | File | What it covers |
 |---|---|
-| [question-bank.md](question-bank.md) | Question types, difficulty, accuracy, topic paths and exam sections; questions as YAML content, and the import |
+| [question-bank.md](question-bank.md) | Question types, difficulty, accuracy, topic paths and exam sections; questions as YAML content, and the import; the placeholder questions used for now |
 | [quiz-modes.md](quiz-modes.md) | Exam Mode, Practice Mode, and what both modes share |
 | [history.md](history.md) | Attempt history when signed in or not, and grading on the server |
 | [sign-in.md](sign-in.md) | Optional sign-in with WorkOS, and the session cookie |

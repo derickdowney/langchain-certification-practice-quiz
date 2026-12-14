@@ -1,14 +1,14 @@
-# 2F: Guide for writing questions, and the first topic file (MCP)
+# 8C: Guide for writing questions, and the first real topic file (MCP)
 
-**Needs:** 2D, 2E
+**Needs:** 8A, 8B, 2D
 **Implements:** plan/spec/question-bank.md
 **Who:** agent; the owner reviews the questions
 
 ## Goal
-Write the guide for writing hard, accurate questions, then use it to write the first real topic file: MCP. Every later content task copies this file as its example, so quality matters more than speed. It also gives phases 3–5 real questions to work with.
+Write the guide for writing hard, accurate questions, then use it to write the first real topic file: MCP. Every later content task copies this file as its example, so quality matters more than speed. The placeholder questions stay in `content/` alongside it until task 8L removes them.
 
 ## Read first
-- Completion notes of 2A, 2D and 2E
+- Completion notes of 2A, 2D, 8A and 8B
 - `content/README.md`, `content/SECTIONS.md`, `content/topics.yaml`
 - The `#### MCP` part of `quiz-Q&A.md`, which has 11 notes
 
@@ -40,8 +40,8 @@ Write the guide for writing hard, accurate questions, then use it to write the f
    - any question you left out because you couldn't verify it
 
 ## Out of scope
-- Other topics (phase 8)
-- Any UI (phase 3)
+- Other topics (8D–8J)
+- Removing the placeholder questions (8L)
 
 ## Done when
 - `make check` passes, and `make import-questions` reports the new questions.
