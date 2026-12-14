@@ -2,7 +2,7 @@
 
 > **What this folder is.** It explains what the project is for, what it does and what it is built with, in one file per area. It does not list build steps: those are the tasks in [plan/README.md](../README.md). The rules for organizing code are in [plan/CONVENTIONS.md](../CONVENTIONS.md).
 >
-> **Agents:** don't read this whole folder. Read a spec file only when your task file leaves a question open, and then only the files its *Implements* line names. **People:** start here and follow the map at the bottom.
+> **Agents:** don't read this whole folder. When writing a task file, read the one or two files the map at the bottom points to. When doing a task, read a spec file only when your task file leaves a question open, and then only the files its *Implements* line names. **People:** start here and follow the map at the bottom.
 >
 > **When you change a spec file,** update the task files not yet done that implement it. `grep -l plan/spec/<file>.md plan/tasks/` lists them.
 

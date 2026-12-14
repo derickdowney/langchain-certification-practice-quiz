@@ -32,7 +32,7 @@ Every API request produces a trace in Honeycomb, with its database queries as ch
 5. In `features/get_health/web.py`, call `set_attributes({"health.database_ok": report.database_ok})`. This is the first example of a custom attribute.
 6. Write `shared/test_telemetry.py`. Use a `TracerProvider` with an `InMemorySpanExporter` and a `SimpleSpanProcessor`, passed in explicitly rather than set globally, because the global provider can only be set once per process. Instrument a `create_app(...)` app and a fresh engine on the test database URL, then call `GET /api/health` through `TestClient`. Don't instrument the shared `db_engine`: `SQLAlchemyInstrumentor` is a process-wide singleton, so its listeners would stay on for every later test. Call its `uninstrument()` when the test ends. Check that:
    - there is a server span for `GET /api/health`
-   - there is a span with `db.system` = `postgresql`
+   - there is a span with `db.system` = `postgresql` (newer instrumentation versions name the attribute `db.system.name`; accept either)
    - the server span has `app.health.database_ok` = `True`
 
 ## Out of scope

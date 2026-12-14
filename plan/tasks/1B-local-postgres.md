@@ -50,7 +50,7 @@ Run PostgreSQL locally in Docker Compose, read settings from the environment, an
 
 ## Done when
 - `make db-up` returns once Postgres is healthy, and `docker compose ps` shows `healthy`.
-- `docker compose exec db psql -U quiz -d quiz_test -c 'select 1'` works, which shows the test database was created.
+- `docker compose exec -T db psql -U quiz -d quiz_test -c 'select 1'` works, which shows the test database was created. (`-T` turns off the terminal that `exec` would otherwise ask for, which the agent's shell doesn't have.)
 - `make check` passes, including the new database test.
 - `git status` does not show `backend/.env`.
 

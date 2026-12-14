@@ -13,7 +13,8 @@ Write a task's file just before the task is done, so it matches the code as it i
 - **Implements by path.** Name spec files by their full path (`plan/spec/quiz-modes.md`), so that `grep -l plan/spec/<file>.md plan/tasks/` finds every task a spec change affects.
 - **Needs and Read first.** *Needs* lists the tasks this one builds on directly. A task can't be ticked before its own needs are, so a task needed only through another listed task can be left out. *Read first* lists the completion notes of every task in *Needs*, plus those of any other task whose decisions this one uses (for example, 1H reads 1E's notes to learn the Honeycomb region). If the index line's needs differ from *Needs*, fix the index too.
 - **Real names.** Check the code for the files, functions, tables and routes the task builds on, and use their actual names.
-- **Nothing interactive.** The agent's shell can't answer prompts, and a server started in the foreground never returns. Give commands with the flags that skip prompts, say to run servers in the background, and say to stop them afterwards.
+- **Nothing interactive.** The agent's shell can't answer prompts, and a server started in the foreground never returns. Give commands with the flags that skip prompts (e.g. `docker compose exec -T`), say to run servers in the background, and say to stop them afterwards.
+- **Safe to deploy.** From task 4D on, a push to `main` deploys. If the task adds a setting the backend needs at startup, include the step from "Deploys" in CONVENTIONS.md.
 - **One commit.** If the steps won't fit in one reviewable commit, split the task and add the new keys to the index.
 - **Concrete checks.** Each item under *Done when* is a command to run or something to look at, with the result to expect. If only the owner can check it (a page in a browser, the Honeycomb UI, a CI run on GitHub), say so.
 - **Clear edges.** *Out of scope* names the task that does each excluded piece of work.

@@ -7,7 +7,7 @@ This folder holds the product spec, and the build plan that breaks it into small
 | `README.md` | This file: the product in brief, how to do a task, and the task index | Every agent |
 | `tasks/` | One file per task | The agent doing that task |
 | `CONVENTIONS.md` | Code architecture (vertical slices), layout, commands and rules | Agents whose task touches code |
-| `spec/` | What we're building and why, one file per area | Only the files a task's *Implements* line names, and only when the task file leaves a question open |
+| `spec/` | What we're building and why, one file per area | Agents writing a task file (TEMPLATE.md says which files). Agents doing a task: only the files its *Implements* line names, and only when the task file leaves a question open |
 | `TEMPLATE.md` | How to write a task file | Agents writing a task file |
 
 ## The product in brief
@@ -21,13 +21,13 @@ A free practice quiz for the LangChain Academy certification exam, written to be
 1. **Pick one.** If the owner gave a key (e.g. `3B`), do that task. If any task it needs is not ticked, say so and stop. Otherwise, take the first unticked task in the index below whose needed tasks are all ticked. Skip phase 8: its tasks are only done when the owner asks for them by key. If no task is left, say so and stop.
 2. **Find its file:** `plan/tasks/<KEY>-*.md`. Task files are written just in time. If the file doesn't exist yet, write it by following [TEMPLATE.md](TEMPLATE.md), show it to the owner and stop. Don't commit it: the session that does the task commits it along with the work, so each task stays one commit. Someone does the task itself in a later session.
 3. **Read** the task file, then everything its *Read first* section lists, which always includes the *Completion notes* of the tasks it needs. If the task touches code, read all of [CONVENTIONS.md](CONVENTIONS.md) too. The task file should have everything else you need. If it leaves a question open, read the spec files its *Implements* line names, and only those. Never read all of `spec/`.
-   Then run `git status`. `quiz-Q&A.md` is often modified: that's the owner's, so leave it alone. So is this task's own file if step 2 wrote it in an earlier session. If anything else is changed or new, it may be the owner's work or an unfinished earlier try at this task: ask the owner which before you touch it.
+   Then run `git status`. `quiz-Q&A.md` is often modified: that's the owner's, so leave it alone. If step 2 wrote this task's file in an earlier session, that file is new and uncommitted, which is expected. So are any edits to `plan/README.md` that only touch this task's index line, because writing the file may correct its needs (`git diff plan/README.md` shows them). If anything else is changed or new, it may be the owner's work or an unfinished earlier try at this task: ask the owner which before you touch it.
 4. **For tasks marked [you],** the work needs the owner's accounts or decisions. Guide the owner one step at a time, and check what you can yourself, for example that a key works. Never ask the owner to paste a secret into the chat.
 5. **Do the steps.** Stay inside the task: anything under *Out of scope* belongs to another task.
 6. **Check your work.** Every item under *Done when* must pass, and so must `make check` once it exists. Fix anything you broke. If an item needs the owner, such as looking at a page in a browser or at Honeycomb, ask them and wait for the answer.
 7. **Write the Completion notes** in the task file. Include the decisions you made, names you chose, anything that differs from the file, and what later tasks should know. A few lines is enough.
 8. **Tick the task** in the index below: change `- [ ]` to `- [x]`.
-9. **Commit** only the files this task changed: stage them by name, never with `git add -A`, and leave the owner's unrelated changes alone. Use the message `<KEY>: <title>`, taking the title from the task file's first heading, without `[you]`. Don't push unless the task says to.
+9. **Commit** only the files this task changed: stage them by path (a folder the task created, such as `frontend/`, can be staged whole), never with `git add -A` or `git add .`, and leave the owner's unrelated changes alone. Use the message `<KEY>: <title>`, taking the title from the task file's first heading, without `[you]`. Don't push unless the task says to.
 10. **Report** to the owner: what changed, what to review, and anything surprising. Then stop. Do one task per session.
 
 **When something is wrong,** stop and ask the owner instead of guessing. For example, the task file may be unclear, or it may contradict the code or the spec. If you find needed work that no task covers, add a line for it to the index, using the next free letter in the right phase and ending the line with "(added during <KEY>)". Mention it to the owner, but don't do the work.
@@ -59,14 +59,14 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **3B** Grading rule in the backend and frontend `shared/` folders, both tested against one shared set of cases (needs 1G, 2A)
 - [ ] **3C** Cache the bank in IndexedDB, start from it, and refresh it in the background (needs 1G, 3A)
 - [ ] **3D** Markdown and code display component (needs 1G)
-- [ ] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer (needs 3B, 3C, 3D)
+- [ ] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer. Each question's choices are shuffled too, except true/false (needs 3B, 3C, 3D)
 - [ ] **3F** Results summary: overall score and score per topic (needs 3E)
 - [ ] **3G** Custom spans and attributes for starting, answering and finishing a quiz (needs 1H, 3F)
 - [ ] **3H** Playwright end-to-end test of the skeleton, run in CI. It uses its own copy of the placeholder content (`frontend/e2e/content/`) in its own database, `quiz_e2e` (needs 1I, 3F)
 
 ### Phase 4: Go live and on call
 - [ ] **4A** [you] Choose where to host the app and the database, and whether the live site is hidden or marked as a preview while it serves placeholder questions. Record both answers in `spec/architecture.md` and `spec/scope.md`
-- [ ] **4B** Production container image: one server for the built frontend and the API under `/api`, with no `.env` files in the image (needs 1H)
+- [ ] **4B** Production container image: one server for the built frontend and the API under `/api`, with no `.env` files in the image. The browser's `VITE_*` settings are build arguments, because Vite builds them into the JavaScript (needs 1H)
 - [ ] **4C** [you] Create the production app, database and secrets on the chosen host, including the production Honeycomb ingest keys (needs 4A)
 - [ ] **4D** Deploy `main` automatically after CI passes, running migrations first, with the commit SHA as the app version (needs 4B, 4C, 1I)
 - [ ] **4E** Import `content/` into production once for the first deploy, then whenever it changes on `main`, without a redeploy (needs 4D, 2D)
@@ -89,7 +89,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **5J** Playwright tests for both modes, flags and retry (needs 3H, 5E, 5I)
 
 ### Phase 6: Accounts and saved history
-- [ ] **6A** [you] Create the WorkOS account and AuthKit setup, and add its keys for development
+- [ ] **6A** [you] Create the WorkOS account and AuthKit setup. Choose the sign-in callback path under `/api`, which 6B then uses. Add the keys and a cookie password for development to `backend/.env`, and the production ones to the host's secret store. Every push to `main` deploys, so production must have them before 6B's code arrives (needs 4C)
 - [ ] **6B** Sign-in: `sign_in` and `complete_sign_in` slices, users table, sealed session cookie (needs 6A, 1F)
 - [ ] **6C** `sign_out` and `get_current_user` slices, and the shared session check (needs 6B)
 - [ ] **6D** Frontend sign-in and sign-out, and the "signed in" telemetry attribute (needs 6C, 1H)
@@ -98,7 +98,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **6G** Signed-in users save attempts to the server, and their history and the "missed only" retry come from it (needs 6D, 6F, 5G, 5I)
 - [ ] **6H** Flags on the server: `flag_question` and `list_flagged_questions`, used when signed in (needs 6C, 5H)
 - [ ] **6I** After sign-in, offer to move browser history into the account (`import_local_history`) (needs 6G, 6H)
-- [ ] **6J** End-to-end tests for the signed-in flows, which settles how they sign in (an open question in `spec/scope.md`) (needs 6I, 3H)
+- [ ] **6J** End-to-end tests for the signed-in flows, which settles how they sign in (an open question in `spec/scope.md`). The method must also work against production, because 7E's synthetic check signs in the same way, so a sign-in shortcut that exists only in development or tests won't do (needs 6I, 3H)
 
 ### Phase 7: Reliability
 7H comes first: the SLOs and alerts below don't fit Honeycomb's Free plan (see `spec/observability.md`).

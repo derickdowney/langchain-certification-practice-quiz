@@ -69,7 +69,7 @@ Running the command twice changes nothing the second time. Content changes need 
 ## Done when
 - `make check` passes.
 - Do these on a development database that has never been imported into. If an import has already run, start fresh with `make db-reset && make migrate`: so far the development database holds nothing but imported content. At this point `content/` has the 12 placeholder topics from 2B and no questions.
-  1. `cd backend && uv run python -m bootstrap.cli import-questions --dry-run` prints a plan that adds 12 topics, and `docker compose exec db psql -U quiz -c 'select count(*) from bank_publications'` still shows 0.
+  1. `cd backend && uv run python -m bootstrap.cli import-questions --dry-run` prints a plan that adds 12 topics, and `docker compose exec -T db psql -U quiz -c 'select count(*) from bank_publications'` still shows 0.
   2. `make import-questions` reports 12 topics added and a new bank version. The same `psql` count shows 1.
   3. `make import-questions` again reports no changes and the same version.
 

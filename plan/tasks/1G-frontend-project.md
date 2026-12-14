@@ -28,7 +28,7 @@ Create the React + TypeScript app with the tooling and folder layout that every 
    - Create empty `src/features/` and `src/shared/` folders.
 4. Add the `@/` alias for `src/` in `vite.config.ts` and in `tsconfig.app.json` (`paths`).
 5. In `vite.config.ts`:
-   - add a dev server proxy sending `/api` to `http://localhost:8000`
+   - add a dev server proxy sending `/api` to `http://127.0.0.1:8000`. Use the IP address, not `localhost`: `fastapi dev` listens only on 127.0.0.1, and Node may resolve `localhost` to the IPv6 address `::1` first.
    - add Vitest settings under `test`: `environment: "jsdom"` and `setupFiles: "src/test-setup.ts"`, which imports `@testing-library/jest-dom/vitest`. Import `defineConfig` from `"vitest/config"` instead of `"vite"`, so the `test` key type-checks.
 6. Set up the `package.json` scripts: `dev`, `build` (`tsc -b && vite build`), `typecheck` (`tsc -b`), `lint` (`eslint .`), `test` (`vitest run`), `format` (`prettier --write .`) and `format:check` (`prettier --check .`). Add `eslint-config-prettier` to the ESLint flat config (`eslint.config.js`). Add a `.prettierignore` listing `dist/` and `package-lock.json`: npm writes the lock file in a layout Prettier would reformat, so `format:check` would fail on it. Then run `npm run format` once: the template's files use single quotes and no semicolons, which Prettier's defaults change.
 7. Create `src/shared/api.ts` with `apiGet<T>(path: string): Promise<T>`. It fetches `/api${path}`, parses the JSON and, on a non-2xx response, throws an `ApiError` that carries the status. Test it with a stubbed `fetch` (`vi.stubGlobal`).

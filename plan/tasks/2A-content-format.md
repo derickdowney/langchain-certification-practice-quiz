@@ -54,7 +54,7 @@ questions:
 Collect every error rather than stopping at the first one.
 - **Outline:**
   - Each topic has a non-empty `name` and optional `children`.
-  - Sibling names are unique.
+  - Sibling names are unique, and so are their slugs (see *File path* below). Otherwise two topics, such as `C++` and `C`, would share one question file.
   - The outline is at most 4 levels deep.
   - Questions can only belong to leaf topics, which are topics with no children.
 - **Question file:** exactly the keys `topic` and `questions`.

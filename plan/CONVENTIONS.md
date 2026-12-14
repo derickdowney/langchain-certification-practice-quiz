@@ -44,7 +44,7 @@ Makefile        every command below
 
 ## Commands
 
-Run these from the repo root.
+Run `make` from the repo root. Run `uv` commands (`uv add`, `uv run`) in `backend/` and `npm` commands in `frontend/`. From the repo root they fail, or change the wrong project.
 
 | Command | What it does |
 |---|---|
@@ -56,8 +56,8 @@ Run these from the repo root.
 | `make dev-frontend` | Run the app on http://localhost:5173, passing `/api` calls to the API |
 | `make check-content` | Validate `content/` without a database |
 | `make import-questions` | Validate `content/` and sync it into the development database |
-| `make check` | Everything CI runs: lint, formatting, type checks (backend and frontend), tests, build and the content check |
-| `make check-backend` / `make check-frontend` | One half of `make check`. CI runs each as its own job |
+| `make check` | Everything CI runs: lint, formatting, type checks (backend and frontend), tests, build and the content check. It runs the three targets below |
+| `make check-backend` / `make check-frontend` / `make check-content` | One part of `make check` each. In CI, the backend and frontend run as separate jobs, and the content check is a step in the backend job |
 | `make fmt` | Fix formatting and lint problems automatically where possible |
 
 `make check` needs Postgres running (`make db-up`), and it must pass before a task is done. If Docker isn't running, ask the owner to start Docker Desktop.
@@ -137,6 +137,12 @@ src/
 - Real keys go only in git-ignored places: `backend/.env`, `frontend/.env.local` and the host's secret store. The `.env.example` files list the variable names, with values left empty or set to local-only defaults.
 - Never print, log or commit a key, or ask for one in the chat. When a command needs a key, read it from the env file inside the command.
 - Browser code may contain only write-only keys, such as the Honeycomb ingest key, because anything in the browser is public.
+
+## Deploys
+
+From task 4D on, every push to `main` deploys to production. The owner usually pushes later, so every commit must be safe to deploy as soon as it is pushed:
+- A new setting that the backend needs in order to start must already be in the host's secret store before the push. Otherwise, give it a default that is safe in production. If your task adds such a setting, ask the owner to add the production value. Say in your report that the value must be there before the next push.
+- The deploy runs migrations while the old code is still serving. Adding tables and columns is safe. To rename or drop one, stop the code from using it in one deploy, and change the schema in a later one.
 
 ## Commits
 

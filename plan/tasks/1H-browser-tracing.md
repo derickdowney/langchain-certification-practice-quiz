@@ -14,16 +14,17 @@ Page loads, clicks and fetch calls in the browser create traces in Honeycomb. A 
 - `backend/shared/telemetry.py`, for the attribute naming to mirror
 
 ## Steps
-1. **Owner:** create `frontend/.env.local` (git-ignored) containing `VITE_HONEYCOMB_API_KEY=<browser-dev key from 1E>`. The agent asks for this and never handles the key itself.
-2. Create `frontend/.env.example` with the variable names:
+1. Create `frontend/.env.example` with the variable names:
    - `VITE_HONEYCOMB_API_KEY=`
    - `VITE_APP_VERSION=dev`
    - `VITE_APP_ENV=development`
 
-   Vite builds every `VITE_` value into the public JavaScript, which is why the key must be a write-only ingest key.
+   Vite builds every `VITE_` value into the public JavaScript, which is why the key must be a write-only ingest key. Vite never reads `.env.example` itself.
+2. **Owner:** copy `frontend/.env.example` to `frontend/.env.local` (git-ignored), then fill in `VITE_HONEYCOMB_API_KEY` with the `browser-dev` key from 1E. The agent asks for this and never handles the key itself.
 3. Add packages: `@honeycombio/opentelemetry-web`, `@opentelemetry/auto-instrumentations-web` and `@opentelemetry/api`.
 4. Create `src/shared/telemetry.ts` with `startTelemetry()`:
-   - If `VITE_HONEYCOMB_API_KEY` is empty, do nothing. This covers tests, CI and machines without a key.
+   - Read `import.meta.env` inside the function, not when the module loads, so tests can change the values (step 7). If `VITE_APP_VERSION` or `VITE_APP_ENV` is missing, use `dev` and `development`.
+   - If `VITE_HONEYCOMB_API_KEY` is empty or missing, do nothing. This covers tests, CI and machines without a key.
    - Otherwise, start `new HoneycombWebSDK({...})` with:
      - `apiKey`
      - `serviceName: "langchain-quiz-web"`
