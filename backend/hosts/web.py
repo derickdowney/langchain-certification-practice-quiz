@@ -7,6 +7,8 @@ from shared.deps import AppDeps
 
 
 def create_app(deps: AppDeps) -> FastAPI:
-    app = FastAPI(title="LangChain Certification Practice Quiz", version=deps.app_version)
+    app = FastAPI(
+        title="Unofficial LangChain Certification Practice Quiz", version=deps.app_version
+    )
     app.include_router(get_health_web.make_router(deps), prefix="/api")
     return app

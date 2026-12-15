@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { HomePage } from "@/features/home/HomePage";
+import { SITE_NAME } from "@/shared/disclaimer";
 
 function renderPage() {
   // retry: false, because the default retries would outlast the test's timeout.
@@ -22,9 +23,7 @@ test("shows that the API is ok", async () => {
   );
   renderPage();
 
-  expect(
-    screen.getByRole("heading", { name: "LangChain Certification Quiz" }),
-  ).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: SITE_NAME })).toBeInTheDocument();
   expect(screen.getByText("API: checking…")).toBeInTheDocument();
   expect(await screen.findByText("API: ok")).toBeInTheDocument();
 });

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "@/shared/api";
+import { SITE_NAME } from "@/shared/disclaimer";
 
 // Placeholder: task 5C replaces this page with the quiz setup screen.
 export function HomePage() {
@@ -16,7 +17,7 @@ export function HomePage() {
 
   return (
     <main>
-      <h1>LangChain Certification Quiz</h1>
+      <h1>{SITE_NAME}</h1>
       <p>API: {status}</p>
     </main>
   );

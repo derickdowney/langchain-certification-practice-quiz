@@ -9,3 +9,56 @@ body {
   margin: 0 auto;
   padding: 1rem;
 }
+
+.disclaimer-banner {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  color: #1a1a1a;
+  background: #ffd84d;
+}
+
+.disclaimer-banner button {
+  padding: 0.25rem 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.disclaimer-dialog {
+  box-sizing: border-box;
+  width: min(36rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  font-size: 1.25rem;
+  color: #1a1a1a;
+  background: #fff;
+  border: 0.5rem solid #ffd84d;
+}
+
+.disclaimer-dialog::backdrop {
+  background: rgb(0 0 0 / 80%);
+}
+
+.disclaimer-dialog h2 {
+  margin-top: 0;
+  line-height: 1.25;
+}
+
+.disclaimer-dialog button {
+  width: 100%;
+  padding: 0.75rem;
+  font: inherit;
+  font-weight: bold;
+  color: #fff;
+  cursor: pointer;
+  background: #1a1a1a;
+  border: none;
+}
