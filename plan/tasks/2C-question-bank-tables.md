@@ -67,4 +67,9 @@ Store topics, questions, question revisions and bank publications. With these ta
 - `make check` passes.
 
 ## Completion notes
-_Not started._
+- The models are `Topic`, `Question`, `QuestionRevision` and `BankPublication` in `shared/models.py`. They have no `relationship()`s: queries join on the ids.
+- `Base.type_annotation_map` makes `Mapped[str]` a `text`, `Mapped[list[str]]` a `text[]` and `Mapped[datetime]` a `timestamptz`. JSONB columns name their type themselves.
+- `question_id` has no index of its own. The unique constraint on (`question_id`, `number`) already has one that starts with `question_id`.
+- The database doesn't enforce "append-only". That is a rule for the code that writes revisions (2D).
+- The first migration is `20261215_3defdfd4767b_question_bank_tables.py`. It needed no edits.
+- `make migration` can print "Line too long" errors. They come from its lint step, which runs before its formatting step fixes them, and they are harmless.
