@@ -5,6 +5,7 @@
 - A written explanation for each answer
 - A web screen for editing questions (content files are used instead)
 - Stopping users from looking up answers (see [bank-loading.md](bank-loading.md))
+- Free-text search of the questions (Practice Mode filters by topic and tag instead)
 - Native mobile apps (the site should work in a phone's browser)
 - Leaderboards, payments or social features
 

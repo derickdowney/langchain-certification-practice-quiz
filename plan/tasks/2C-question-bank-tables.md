@@ -20,6 +20,7 @@ Store topics, questions, question revisions and bank publications. With these ta
      - `retired_at`: timestamptz, nullable
    - **`questions`**
      - `id`: text primary key. This is the permanent ID from the YAML.
+     - `tags`: `ARRAY(Text)`, not null, with the server default `'{}'`. These are the question's current tags. They are here and not on the revision, because changing them doesn't create a revision.
      - `created_at`: timestamptz, not null, defaults to `now()`
      - `retired_at`: timestamptz, nullable
    - **`question_revisions`**
@@ -47,9 +48,11 @@ Store topics, questions, question revisions and bank publications. With these ta
    - A question is published while `retired_at` is null.
    - The live bank version is the `bank_publications` row with the highest `id`.
    - Revisions are append-only.
+   - A question's tags belong to the question, not to a revision, and can change at any time.
 3. Run `make migration name="question bank tables"`. Read the generated file and fix it if needed, checking the `ARRAY`/JSONB types, the check constraints and the identity columns. Then run `make migrate` on the development database.
 4. Write `shared/test_models.py`, using `db_session`:
    - inserting a topic, a question and a revision works
+   - a question inserted without tags has an empty list, and one inserted with tags keeps them
    - a revision with `type="essay"` is rejected
    - a duplicate (`question_id`, `number`) is rejected
    - the drift test from 1C still passes

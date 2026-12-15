@@ -4,7 +4,7 @@ Every quiz runs in one of two modes. The user picks the mode before starting.
 
 | | Exam Mode | Practice Mode |
 |---|---|---|
-| Questions | Every published question | Only questions from the chosen topics |
+| Questions | Every published question | Only questions that match the chosen topics and tags |
 | Order | Grouped into the four exam sections, in order: Build, Test, Deploy, Monitor | Shuffled, or grouped by topic |
 | Length | All questions | All matching questions, or a set number |
 | Right/wrong feedback | At the end, in the results | After each answer |
@@ -18,8 +18,9 @@ Every quiz runs in one of two modes. The user picks the mode before starting.
 
 ## Practice Mode
 - **Filter by topic:** pick one or more topics at any level, from a whole course down to a single subtopic.
+- **Filter by tag:** pick one or more tags to get the questions that have at least one of them. With both filters set, a question must match both: one of the chosen topics and one of the chosen tags. Only tags that a published question uses are offered.
 - **Choose the order:**
-  - *Shuffled*: questions from all the chosen topics are mixed together.
+  - *Shuffled*: all the matching questions are mixed together.
   - *By topic*: questions are grouped by topic, and topics appear in course order. Questions are shuffled within each topic.
 - **Choose the length:** all matching questions, or a set number of them. A set number is picked at random from the matching questions, then put in the chosen order.
 - After each answer, the user sees whether they were right and what the correct answer is.

@@ -45,7 +45,7 @@ frontend/src/
     sign_in/
   shared/                     # question bank cache (IndexedDB), API client, telemetry, UI building blocks
   app/                        # router and providers; they only register features
-content/                      # the question bank: topics.yaml (the course outline) and questions/ (YAML)
+content/                      # the question bank: topics.yaml (the course outline), tags.yaml (the approved tags) and questions/ (YAML)
 docs/
   runbooks/                   # one per alert that can page
   postmortems/                # one per incident or game day

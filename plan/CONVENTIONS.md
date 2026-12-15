@@ -32,7 +32,7 @@ If one slice gets large (a few hundred lines with real business rules), add inte
 ```
 backend/        Python API and CLI (a uv project)
 frontend/       React app (an npm project)
-content/        the question bank (placeholder questions until phase 8): topics.yaml, questions/**/*.yaml,
+content/        the question bank (placeholder questions until phase 8): topics.yaml, tags.yaml, questions/**/*.yaml,
                 README.md (author guide), SECTIONS.md (from phase 8)
 docs/           runbooks/ and postmortems/ (from phase 4)
 plan/           the spec (spec/), the build plan and this file

@@ -5,7 +5,7 @@
 **Who:** agent; the owner confirms the result
 
 ## Goal
-This is the first task for real questions, done once the owner has finished the course. Every question is tagged with one of the four sections of the real certification exam: Build, Test, Deploy or Monitor. Exam Mode groups questions by these sections. Authors need a short, reliable description of what belongs in each section, so that they tag questions the same way. Write it in `content/SECTIONS.md`.
+This is the first task for real questions, done once the owner has finished the course. Every question belongs to one of the four sections of the real certification exam: Build, Test, Deploy or Monitor. Exam Mode groups questions by these sections. Authors need a short, reliable description of what belongs in each section, so that they all choose sections the same way. Write it in `content/SECTIONS.md`.
 
 ## Read first
 - `quiz-Q&A.md`, to see which subjects the notes cover so far
@@ -25,7 +25,7 @@ This is the first task for real questions, done once the owner has finished the 
 3. If you can't find an official description, write the best draft you can from the course material. Start the file with "Draft: needs the owner's confirmation", and ask the owner to confirm before you tick the task.
 
 ## Out of scope
-- Tagging questions (8C and later)
+- Choosing questions' sections (8C and later)
 - Code changes
 
 ## Done when

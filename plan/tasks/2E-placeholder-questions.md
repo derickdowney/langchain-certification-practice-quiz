@@ -10,18 +10,20 @@ The owner is still working through the LangChain Academy course, so the app is b
 - all four exam sections
 - code in prompts and in choices, and other Markdown
 - topics at depths 3 and 4, across two courses
+- questions with no tags, one tag and several tags
 
 Real questions arrive in phase 8, and task 8L removes these.
 
 ## Read first
 - Completion notes of 2A, 2B and 2D
-- `content/README.md` (the file format and its rules) and `content/topics.yaml` (the placeholder outline from 2B)
+- `content/README.md` (the file format and its rules), `content/topics.yaml` and `content/tags.yaml` (the placeholder outline and tags from 2B)
 
 ## Rules for every placeholder
 - Its `id` starts with `placeholder-`.
 - Its answer is obvious (simple arithmetic, colors, days of the week), so whoever is testing can answer right or wrong on purpose.
 - It has `sources: [placeholder]`. The schema requires at least one source, and this one marks the question as not real.
 - Its wording is short, except where the table asks for a long prompt.
+- It has the tags listed under "Tags" below, and no others.
 
 ## The questions
 Write one file per leaf topic, at the path the rules in `content/README.md` require, e.g. `content/questions/placeholder-course-a/module-1/topic-two/subtopic-alpha.yaml`. Topic Five gets no file, on purpose.
@@ -40,6 +42,13 @@ Write one file per leaf topic, at the path the rules in `content/README.md` requ
 | 10 | B › Module 1 › Topic Four | `placeholder-weekend-days` | multiple_select | monitor | A second course, for filtering by course | Select all the weekend days. (Saturday, Sunday; not Monday, Wednesday, Friday) |
 
 The totals are 5 single choice, 3 multiple select and 2 true/false, with Build 3, Test 2, Deploy 3 and Monitor 2. Every section has at least two questions, so Exam Mode shows all four.
+
+**Tags:** questions with no line here have no `tags` key.
+- `placeholder-python-print` (3): `placeholder-code` and `placeholder-numbers`. It has two tags.
+- `placeholder-python-dict` (5): `placeholder-code`
+- `placeholder-even-numbers` (2), `placeholder-greater-than-ten` (7) and `placeholder-apples-left` (8): `placeholder-numbers`
+
+Both tags cover questions in more than one topic, so filtering by tag gives a different result from filtering by topic. `placeholder-unused` stays unused, to show that the app doesn't offer it.
 
 In YAML, a choice text that starts with a backtick must be quoted, e.g. ``text: "`5`"``. When the text also contains double quotes, as in question 5, use single quotes: ``text: '`{"a": 1}`'``.
 

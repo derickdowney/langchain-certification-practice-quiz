@@ -12,7 +12,7 @@ This folder holds the product spec, and the build plan that breaks it into small
 
 ## The product in brief
 
-A free practice quiz for the LangChain Academy certification exam, written to be harder than the real thing. The browser downloads the whole question bank once and runs quizzes locally. **Exam Mode** presents every question in the exam's four sections: Build, Test, Deploy and Monitor. **Practice Mode** lets the user filter questions by topic. Signing in with WorkOS is optional and saves history to a FastAPI + PostgreSQL backend. Every user action is traced in Honeycomb, and production alerts page the owner through PagerDuty. Questions live in YAML files under `content/` and are imported into the database.
+A free practice quiz for the LangChain Academy certification exam, written to be harder than the real thing. The browser downloads the whole question bank once and runs quizzes locally. **Exam Mode** presents every question in the exam's four sections: Build, Test, Deploy and Monitor. **Practice Mode** lets the user filter questions by topic and tag. Signing in with WorkOS is optional and saves history to a FastAPI + PostgreSQL backend. Every user action is traced in Honeycomb, and production alerts page the owner through PagerDuty. Questions live in YAML files under `content/` and are imported into the database.
 
 **Placeholder questions for now.** The owner is still working through the LangChain Academy course. Until it's done, the app is built and tested against 10 placeholder questions that aren't about LangChain (task 2E). Real questions replace them in phase 8. Don't write real questions in any other task.
 
@@ -48,14 +48,14 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [x] **1I** CI on GitHub Actions running `make check` against a real Postgres (needs 1D, 1G)
 
 ### Phase 2: Question content pipeline
-- [ ] **2A** YAML format for the course outline and question files, and its validation (needs 1A)
-- [ ] **2B** `import-questions --check` command, the placeholder course outline, and a content check in CI (needs 2A, 1I)
+- [x] **2A** YAML format for the course outline, the approved tags and the question files, and its validation (needs 1A)
+- [ ] **2B** `import-questions --check` command, the placeholder course outline and tags, and a content check in CI (needs 2A, 1I)
 - [ ] **2C** Database tables for topics, questions, revisions and bank versions (needs 1C)
-- [ ] **2D** Import questions into the database: add, revise, retire, and publish a new bank version (needs 2B, 2C)
-- [ ] **2E** 10 placeholder questions that exercise every question type, exam section and topic depth (needs 2D)
+- [ ] **2D** Import questions into the database: add, revise, retag, retire, and publish a new bank version (needs 2B, 2C)
+- [ ] **2E** 10 placeholder questions that exercise every question type, exam section and topic depth, some with tags (needs 2D)
 
 ### Phase 3: Walking skeleton
-- [ ] **3A** Serve the published bank at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 1F, 2D, 2E)
+- [ ] **3A** Serve the published bank, including each question's tags, at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 1F, 2D, 2E)
 - [ ] **3B** Grading rule in the backend and frontend `shared/` folders, both tested against one shared set of cases (needs 1G, 2A)
 - [ ] **3C** Cache the bank in IndexedDB, start from it, and refresh it in the background (needs 1G, 3A)
 - [ ] **3D** Markdown and code display component (needs 1G)
@@ -81,13 +81,14 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **5A** A quiz in progress survives a refresh and keeps the bank version it started with (needs 3E)
 - [ ] **5B** Practice Mode question selection: topic filter, order and length (pure logic) (needs 3C)
 - [ ] **5C** Quiz setup screen: choose Exam or Practice Mode, and the Practice options (needs 5B)
+- [ ] **5K** Filter Practice Mode by tag, next to the topic filter: the selection logic, and a control that offers only the tags published questions use (needs 5C) (added during 2A)
 - [ ] **5D** Exam Mode: every question in Build, Test, Deploy, Monitor order, with no feedback until the end (needs 5C)
 - [ ] **5E** Exam results: score per section, and a review of every question with its correct answer (needs 3F, 5D)
 - [ ] **5F** Save finished attempts in the browser, in the structured attempt format that phase 6 also sends to the server, with each question's revision ID (needs 5A, 5D)
 - [ ] **5G** History screen: past attempts and the details of each (needs 5F)
 - [ ] **5H** Flag questions during a quiz and in the results (needs 3E)
 - [ ] **5I** Retry: Practice Mode options for flagged questions only and missed questions only (needs 5B, 5F, 5H)
-- [ ] **5J** Playwright tests for both modes, flags and retry (needs 3H, 5E, 5I)
+- [ ] **5J** Playwright tests for both modes, the topic and tag filters, flags and retry (needs 3H, 5E, 5I, 5K)
 
 ### Phase 6: Accounts and saved history
 - [ ] **6A** [you] Create the WorkOS account and AuthKit setup. Choose the sign-in callback path under `/api`, which 6B then uses. Add the keys and a cookie password for development to `backend/.env`, and the production ones to the host's secret store. Every push to `main` deploys, so production must have them before 6B's code arrives (needs 4C)
@@ -125,5 +126,6 @@ Only the owner starts these, by key, when they're ready. Until then the app runs
 - [ ] **8I** Questions for Human in the Loop (needs 8C)
 - [ ] **8J** Questions for Middleware (needs 8C)
 - [ ] **8K** Bank coverage report: questions per section and per topic, and the gaps (needs 2D)
-- [ ] **8L** Remove the placeholder questions and outline from `content/`. The end-to-end tests keep their own copy from 3H (needs 8K, 3H)
+- [ ] **8L** Remove the placeholder questions, outline and tags from `content/`. The end-to-end tests keep their own copy from 3H (needs 8K, 3H)
 - [ ] **8M** Questions for Subagents (needs 8C)
+- [ ] **8N** Tag the real questions: propose the approved tags for `content/tags.yaml`, then have an LLM suggest each question's tags from that list. The owner reviews both. Do it once most topics are written, and again as topics are added (needs 8C) (added during 2A)

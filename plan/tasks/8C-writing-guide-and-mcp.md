@@ -25,6 +25,7 @@ Write the guide for writing hard, accurate questions, then use it to write the f
    - **Code:** use fenced code blocks with a language, e.g. ```` ```python ````.
    - **IDs:** kebab-case, naming the fact being tested (`mcp-tool-name-prefix`). Never reuse an ID, even after deleting its question.
    - **Section:** follow `content/SECTIONS.md`.
+   - **Tags:** leave `tags` out when writing a question. Task 8N adds them to the whole bank at once, so that every topic uses the same tags for the same ideas.
    - **Accuracy:**
      - Check every correct answer against official LangChain docs or course material, not just the notes, and put the link in `sources`.
      - If the notes and the docs disagree, follow the docs and tell the owner.
@@ -42,6 +43,7 @@ Write the guide for writing hard, accurate questions, then use it to write the f
 ## Out of scope
 - Other topics (8D–8J, 8M and any added later)
 - Removing the placeholder questions (8L)
+- Tags (8N)
 
 ## Done when
 - `make check` passes, and `make import-questions` reports the new questions.
