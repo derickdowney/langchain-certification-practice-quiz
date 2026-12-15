@@ -11,6 +11,7 @@
   - JSONB columns suit question choices and the answers users select.
   - SQLAlchemy and OpenTelemetry both support it well.
   - Cheap managed hosting is widely available.
+- In production it runs on Neon (see "Hosting" below).
 - Code accesses it through SQLAlchemy 2.x. Schema changes use Alembic migrations.
 - In local development, Postgres runs in Docker Compose.
 
@@ -58,6 +59,36 @@ docs/
 - The slice list above is a starting point. To add a feature, add a folder and one registration line.
 - Grading rules are a core domain rule, so they live in one place: `backend/shared/`. The frontend repeats the same small rule so it can give instant feedback, but the backend's result is the one that is saved.
 
+## Hosting
+
+Chosen in December 2026. It costs about $1 a month and still gives the owner experience with AWS.
+
+```
+Browser ─► Route 53 ─► API Gateway (HTTPS) ─► Lambda (React + API) ─► Neon Postgres
+GitHub Actions ─► ECR ─► Lambda
+```
+
+| Part | Choice |
+|---|---|
+| App | One container image on AWS Lambda, in `us-east-1`. It serves the built frontend, and the API under `/api`. The Lambda Web Adapter lets the normal web server run there |
+| Front door | An API Gateway HTTP API, with an HTTPS certificate from ACM |
+| Domain | `langchain-quiz.com`, with its DNS in Route 53 |
+| Database | Neon Postgres 18 on the Free plan, in the same region |
+| Secrets | AWS Systems Manager Parameter Store, as encrypted values |
+| Infrastructure | Terraform, in `infra/`. Secrets never go in its files or its state |
+| Deploys | GitHub Actions, with temporary AWS credentials through OIDC, so no AWS key is stored in GitHub |
+
+What this means for the app:
+- **Slow first visit:** after a quiet spell, Lambda and Neon both have to start up, so the first page can take a few seconds. Returning visitors notice it less, because the question bank is stored in their browser.
+- **Traces:** Lambda pauses the app between requests, so traces must be sent before each response ends. Otherwise some are lost.
+- **Database hours:** the Free plan allows 100 compute-hours a month, which is about 400 hours awake at the smallest size (a month has about 730). The database sleeps after 5 minutes without queries. Anything that queries it on a schedule, such as an uptime check, must run sparingly: if the hours run out, the site could lose its database until the next month. Neon's pay-as-you-go plan has no monthly minimum, so it is the way out.
+- **Waking the database:** the connection timeout must allow for Neon starting up.
+- **Migrations and imports** run from GitHub Actions, which can reach Neon directly.
+- **Rolling back** means pointing Lambda at the previous version of the app, which is kept.
+- **Costs stay bounded:** a budget alert at $5 a month is set up before anything else. It warns but doesn't stop spending, so API Gateway also limits how many requests it accepts.
+
+The same image also runs outside Lambda, so the app isn't tied to it. [ecs-fargate.md](ecs-fargate.md) describes a bigger AWS setup as a possible future step.
+
 ## Technology stack
 
 | Area | Choice |
@@ -76,4 +107,4 @@ docs/
 | Study coach (future) | LangChain deep agents (managed deep agents, `mda` CLI) on LangSmith |
 | Frontend tests | Vitest + React Testing Library; Playwright for end-to-end tests |
 | Local development | Docker Compose (Postgres) |
-| Hosting | Not decided yet |
+| Hosting | AWS Lambda and API Gateway, Neon Postgres, Terraform |

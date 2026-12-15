@@ -14,6 +14,7 @@
   - Some questions describe a scenario ("Your agent does X. Why?"). Others ask "Which of these is NOT true?"
   - Multiple-select questions give no partial credit.
 - **Accuracy:** every correct answer is checked against official LangChain course material and docs, not just the notes.
+- **Never from the real exam:** no question is copied from the certification exam or written from anyone's memory of it. The site's [disclaimer](disclaimer.md) promises this to visitors.
 - Every question has a **topic path** that follows the headings in the notes: Course → Module → Topic → Subtopic. Example: *Building and Deploying Managed Agents → Module 1 → Tools and Middleware → MCP*.
 - Every question also belongs to one **exam section**: Build, Test, Deploy or Monitor. These are the four sections of the real certification exam, and Exam Mode groups questions by them. The section is set separately from the topic path, because the notes are not organized by section. For example, Module 1 covers both building and deploying agents.
 - A question can also have **tags**: zero or more short names for the concepts it touches besides its topic, such as `mcp` on a Human in the Loop question. Practice Mode can filter by them.

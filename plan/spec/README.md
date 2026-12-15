@@ -8,7 +8,7 @@
 
 ## Goal
 
-Build a free online practice quiz that prepares people for the LangChain Academy certification exam.
+Build a free, unofficial online practice quiz that prepares people for the LangChain Academy certification exam.
 
 LangChain Academy offers a 20-question practice quiz. This project goes further. It has a bank of **hundreds of questions**, written to be **harder than the real exam**. It has two modes:
 - **Exam Mode** presents every question, in the same four sections as the real exam: Build, Test, Deploy and Monitor.
@@ -19,10 +19,12 @@ Someone who passes this quiz consistently can be confident of passing the offici
 The project is also a learning exercise for its owner. It gives hands-on experience with:
 - running a website for outside users and monitoring it with **OpenTelemetry tracing in Honeycomb**
 - being **on call** for that website with **PagerDuty**: getting paged when it breaks, responding to the incident and writing up what happened
+- hosting a website on **AWS**, with its setup written as code in **Terraform**
 - adding sign-in with **WorkOS**
 - building a **LangChain deep agent** into a real product
 
 ### What success looks like
+- Nobody mistakes the site for an official LangChain one: it says it is unofficial as soon as a visitor arrives, and on every page.
 - Moving between questions is instant, with no loading and no network request for each question.
 - Questions can be added, changed or removed without touching application code.
 - The whole quiz works without signing in, in both modes. Signing in adds saved history.
@@ -42,6 +44,7 @@ The project is also a learning exercise for its owner. It gives hands-on experie
 
 | File | What it covers |
 |---|---|
+| [disclaimer.md](disclaimer.md) | The "unofficial" wording, where it appears, and asking LangChain for their blessing |
 | [question-bank.md](question-bank.md) | Question types, difficulty, accuracy, topic paths and exam sections; questions as YAML content, and the import; the placeholder questions used for now |
 | [quiz-modes.md](quiz-modes.md) | Exam Mode, Practice Mode, and what both modes share |
 | [history.md](history.md) | Attempt history when signed in or not, and grading on the server |
@@ -50,6 +53,7 @@ The project is also a learning exercise for its owner. It gives hands-on experie
 | [on-call.md](on-call.md) | PagerDuty, incident response, runbooks and game days |
 | [study-coach.md](study-coach.md) | The future study coach agent |
 | [bank-loading.md](bank-loading.md) | Loading the bank once, IndexedDB and background refresh |
-| [architecture.md](architecture.md) | Database, code organization and technology stack |
+| [architecture.md](architecture.md) | Database, code organization, hosting and technology stack |
+| [ecs-fargate.md](ecs-fargate.md) | A possible future move to a bigger AWS setup. Not planned |
 | [scope.md](scope.md) | What's not planned, and the open questions |
 | [glossary.md](glossary.md) | Terms used across the project |

@@ -36,6 +36,7 @@ content/        the question bank (placeholder questions until phase 8): topics.
                 README.md (author guide), SECTIONS.md (from phase 8)
 docs/           runbooks/ and postmortems/ (from phase 4)
 plan/           the spec (spec/), the build plan and this file
+infra/          Terraform for the AWS setup (from task 4L)
 docker/         local Postgres setup, e.g. the script that creates the test database
 .github/        CI workflows (from task 1I)
 compose.yaml    local Postgres
@@ -123,6 +124,7 @@ src/
 - Data from the server goes through TanStack Query, and every call to the API goes through `shared/api.ts`.
 - The slice rules above apply here too: features don't import each other, and `shared/` stays small.
 - Unit tests use Vitest and React Testing Library and sit next to the code they test. Playwright end-to-end tests go in `frontend/e2e/` (from task 3H).
+- The site is unofficial. Every page shows the banner from [spec/disclaimer.md](spec/disclaimer.md) (from task 3I), and no text may suggest a connection with LangChain or the real exam.
 - ESLint and Prettier. Styling is plain CSS for now, because the visual design is still an open question ([spec/scope.md](spec/scope.md)).
 
 ## Tests and content
@@ -140,14 +142,14 @@ src/
 
 ## Secrets
 
-- Real keys go only in git-ignored places: `backend/.env`, `frontend/.env.local` and the host's secret store. The `.env.example` files list the variable names, with values left empty or set to local-only defaults.
+- Real keys go only in git-ignored places: `backend/.env`, `frontend/.env.local` and, for production, AWS Systems Manager Parameter Store. They never go in Terraform files or variables, because Terraform would save them in its state. The `.env.example` files list the variable names, with values left empty or set to local-only defaults.
 - Never print, log or commit a key, or ask for one in the chat. When a command needs a key, read it from the env file inside the command.
 - Browser code may contain only write-only keys, such as the Honeycomb ingest key, because anything in the browser is public.
 
 ## Deploys
 
 From task 4D on, every push to `main` deploys to production. The owner usually pushes later, so every commit must be safe to deploy as soon as it is pushed:
-- A new setting that the backend needs in order to start must already be in the host's secret store before the push. Otherwise, give it a default that is safe in production. If your task adds such a setting, ask the owner to add the production value. Say in your report that the value must be there before the next push.
+- A new setting that the backend needs in order to start must already be in Parameter Store before the push. Otherwise, give it a default that is safe in production. If your task adds such a setting, ask the owner to add the production value. Say in your report that the value must be there before the next push.
 - The deploy runs migrations while the old code is still serving. Adding tables and columns is safe. To rename or drop one, stop the code from using it in one deploy, and change the schema in a later one.
 
 ## Commits

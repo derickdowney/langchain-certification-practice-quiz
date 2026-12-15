@@ -25,6 +25,6 @@ Checked in December 2026 on honeycomb.io/pricing:
 The project uses the Free plan through phase 6. Phase 4's first paging alert uses one of its two triggers. The four SLOs listed above don't fit the Free plan, and only two fit Pro, so the owner chooses the plan at the start of phase 7 (task 7H) and the phase 7 tasks are fitted to it.
 
 ## Telemetry setup
-- **Backend:** the OpenTelemetry Python SDK automatically instruments FastAPI, SQLAlchemy and outgoing HTTP calls. Custom spans and attributes come from a small helper in `shared/`. Data goes to Honeycomb over OTLP.
+- **Backend:** the OpenTelemetry Python SDK automatically instruments FastAPI, SQLAlchemy and outgoing HTTP calls. Custom spans and attributes come from a small helper in `shared/`. Data goes to Honeycomb over OTLP. In production the backend runs on Lambda, which pauses it between requests, so it must send its traces before each response ends (task 4M).
 - **Frontend:** Honeycomb's OpenTelemetry Web SDK (`@honeycombio/opentelemetry-web`) traces page loads, fetch calls, user interactions and Core Web Vitals, and passes trace context to the backend.
 - Keys come from environment variables and are never committed. The browser uses a write-only ingest key. An OpenTelemetry Collector can be added in front later.

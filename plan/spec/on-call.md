@@ -12,7 +12,7 @@ The owner is on call for the live site, the way a developer on a software team w
 - Every alert that can page has a **runbook** in `docs/runbooks/`: what the alert means, what to check first and how to fix the usual causes. Postmortems go in `docs/postmortems/`. Both are tracked in git.
 - **Game days:** a small site may rarely break on its own, so the owner also breaks it on purpose and responds as if it were real.
   - A fault-injection setting, off by default, can make chosen endpoints slow or return errors.
-  - Other drills include stopping the database or deploying a broken build.
+  - Other drills include cutting the app off from its database or deploying a broken build.
   - Each game day ends with a postmortem, like a real incident.
 
 ## On-call with PagerDuty

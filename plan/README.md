@@ -12,7 +12,7 @@ This folder holds the product spec, and the build plan that breaks it into small
 
 ## The product in brief
 
-A free practice quiz for the LangChain Academy certification exam, written to be harder than the real thing. The browser downloads the whole question bank once and runs quizzes locally. **Exam Mode** presents every question in the exam's four sections: Build, Test, Deploy and Monitor. **Practice Mode** lets the user filter questions by topic and tag. Signing in with WorkOS is optional and saves history to a FastAPI + PostgreSQL backend. Every user action is traced in Honeycomb, and production alerts page the owner through PagerDuty. Questions live in YAML files under `content/` and are imported into the database.
+A free, unofficial practice quiz for the LangChain Academy certification exam, written to be harder than the real thing. It has no affiliation with LangChain, and says so on every page. The browser downloads the whole question bank once and runs quizzes locally. **Exam Mode** presents every question in the exam's four sections: Build, Test, Deploy and Monitor. **Practice Mode** lets the user filter questions by topic and tag. Signing in with WorkOS is optional and saves history to a FastAPI + PostgreSQL backend. Every user action is traced in Honeycomb, and production alerts page the owner through PagerDuty. Questions live in YAML files under `content/` and are imported into the database. The site runs on AWS Lambda, with a Neon Postgres database.
 
 **Placeholder questions for now.** The owner is still working through the LangChain Academy course. Until it's done, the app is built and tested against 10 placeholder questions that aren't about LangChain (task 2E). Real questions replace them in phase 8. Don't write real questions in any other task.
 
@@ -62,14 +62,18 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer. Each question's choices are shuffled too, except true/false (needs 3B, 3C, 3D)
 - [ ] **3F** Results summary: overall score and score per topic (needs 3E)
 - [ ] **3G** Custom spans and attributes for starting, answering and finishing a quiz (needs 1H, 3F)
-- [ ] **3H** Playwright end-to-end test of the skeleton, run in CI. It uses its own copy of the placeholder content (`frontend/e2e/content/`) in its own database, `quiz_e2e`. Create that database both in the local init script and in a way that works on an existing volume (init scripts run only on an empty one), and in CI (needs 1I, 3F)
+- [ ] **3I** Say clearly that the site is unofficial, as described in `spec/disclaimer.md`: the dialog on landing, the banner on every page, the titles, the link previews and a root `README.md` (needs 1G) (added after 2A)
+- [ ] **3H** Playwright end-to-end test of the skeleton, run in CI, starting with the disclaimer dialog. It uses its own copy of the placeholder content (`frontend/e2e/content/`) in its own database, `quiz_e2e`. Create that database both in the local init script and in a way that works on an existing volume (init scripts run only on an empty one), and in CI (needs 1I, 3F, 3I)
 
 ### Phase 4: Go live and on call
-- [ ] **4A** [you] Choose where to host the app and the database, and whether the live site is hidden or marked as a preview while it serves placeholder questions. Record both answers in `spec/architecture.md` and `spec/scope.md`
-- [ ] **4B** Production container image: one server for the built frontend and the API under `/api`, with no `.env` files in the image. The browser's `VITE_*` settings are build arguments, because Vite builds them into the JavaScript (needs 1H)
-- [ ] **4C** [you] Create the production app, database and secrets on the chosen host, including the production Honeycomb ingest keys (needs 4A)
-- [ ] **4D** Deploy `main` automatically after CI passes, running migrations first, with the commit SHA as the app version (needs 4B, 4C, 1I)
-- [ ] **4E** Import `content/` into production once for the first deploy, then whenever it changes on `main`, without a redeploy (needs 4D, 2D)
+Hosting is chosen: AWS Lambda and Neon, for about $1 a month. Read "Hosting" in `spec/architecture.md` before writing a task file for this phase.
+- [ ] **4A** [you] Decide whether the live site is hidden, or marked as a preview, while it serves placeholder questions, and what the disclaimer says until then. Record the answer in `spec/disclaimer.md` and `spec/scope.md`
+- [ ] **4B** Production container image that runs on Lambda (through the Lambda Web Adapter) and anywhere else: one server for the built frontend and the API under `/api`, with no `.env` files in the image. The browser's `VITE_*` settings are build arguments, because Vite builds them into the JavaScript (needs 1H)
+- [ ] **4M** Make the backend work well on Lambda: read production secrets from Parameter Store at startup, send traces before each response ends, and allow for Neon waking up (the 3-second connection timeout in `shared/db.py` may be too short) (needs 1F) (added after 2A)
+- [ ] **4C** [you] Create the production accounts and secrets. In AWS, turn on MFA and a $5 budget alert before anything else. Create the Neon database (Free plan, `us-east-1`) and the production Honeycomb ingest keys, and put the secrets in Parameter Store. Check what Neon does when the Free plan's hours run out, and record it (needs 1E)
+- [ ] **4L** Terraform in `infra/` for the AWS setup: ECR, Lambda, API Gateway with a request limit, the HTTPS certificate, DNS, how long logs are kept, and the role GitHub deploys with. The domain name is a single variable. The owner points `langchain-quiz.com` at Route 53 (needs 4B, 4C, 4M) (added after 2A)
+- [ ] **4D** Deploy `main` automatically after CI passes: run migrations on Neon first, then release a new Lambda version, with the commit SHA as the app version. Keep the previous version, so that rolling back is one quick step (needs 1I, 3I, 4A, 4L)
+- [ ] **4E** Import `content/` into production once for the first deploy, then whenever it changes on `main`, without a redeploy. GitHub Actions runs the import straight against Neon (needs 4D, 2D)
 - [ ] **4F** [you] Set up PagerDuty: account, phone app, notification rules, service, escalation policy, on-call schedule, and the connection from Honeycomb's production environment. Check whether the free plan includes change events and low-urgency incidents, and record the answer
 - [ ] **4G** Fault-injection setting for game days, off by default (needs 1D)
 - [ ] **4K** [you] Connect Honeycomb to Claude Code (the Honeycomb MCP server), so agents can check traces themselves. It requires Honeycomb Intelligence, which the owner couldn't turn on during 1E. Optional: if it still isn't available, record why and tick this anyway (needs 1E) (added during 1E)
@@ -89,9 +93,10 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **5H** Flag questions during a quiz and in the results (needs 3E)
 - [ ] **5I** Retry: Practice Mode options for flagged questions only and missed questions only (needs 5B, 5F, 5H)
 - [ ] **5J** Playwright tests for both modes, the topic and tag filters, flags and retry (needs 3H, 5E, 5I, 5K)
+- [ ] **5L** [you] Email LangChain a link to the site and ask for their blessing, as described in `spec/disclaimer.md`. The agent drafts the email and the owner sends it, before sharing the site widely. Record the answer (needs 3I, 4D, 5E) (added after 2A)
 
 ### Phase 6: Accounts and saved history
-- [ ] **6A** [you] Create the WorkOS account and AuthKit setup. Choose the sign-in callback path under `/api`, which 6B then uses. Add the keys and a cookie password for development to `backend/.env`, and the production ones to the host's secret store. Every push to `main` deploys, so production must have them before 6B's code arrives (needs 4C)
+- [ ] **6A** [you] Create the WorkOS account and AuthKit setup. Choose the sign-in callback path under `/api`, which 6B then uses. Add the keys and a cookie password for development to `backend/.env`, and the production ones to Parameter Store. The app's name on the sign-in page says "unofficial" (`spec/disclaimer.md`). Every push to `main` deploys, so production must have them before 6B's code arrives (needs 4C)
 - [ ] **6B** Sign-in: `sign_in` and `complete_sign_in` slices, users table, sealed session cookie (needs 6A, 1F)
 - [ ] **6C** `sign_out` and `get_current_user` slices, and the shared session check (needs 6B)
 - [ ] **6D** Frontend sign-in and sign-out, and the "signed in" telemetry attribute (needs 6C, 1H)
@@ -104,13 +109,13 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 
 ### Phase 7: Reliability
 7H comes first: the SLOs and alerts below don't fit Honeycomb's Free plan (see `spec/observability.md`).
-- [ ] **7H** [you] Choose the Honeycomb plan for alerting (Free: 2 triggers, no SLOs; Pro: 100 triggers, 2 SLOs), record it in `spec/observability.md`, and rewrite 7A–7D to fit its limits (needs 4H)
+- [ ] **7H** [you] Choose the Honeycomb plan for alerting (Free: 2 triggers, no SLOs; Pro: 100 triggers, 2 SLOs, from $150 a month). The budget is tight, so expect to stay on Free. Record the choice in `spec/observability.md`, and rewrite 7A–7D to fit its limits (needs 4H)
 - [ ] **7A** Honeycomb SLOs for loading the bank, finishing a quiz, saving an attempt and signing in (needs 4D, 6G, 7H)
 - [ ] **7B** Burn alerts on each SLO, sent to PagerDuty as high or low urgency (needs 7A, 7E, 4F)
 - [ ] **7C** A Honeycomb board for each main journey (needs 7A)
 - [ ] **7D** A runbook for every alert that can page (needs 7B)
-- [ ] **7E** Scheduled synthetic check that runs the main journeys against production, so alerts have steady traffic to judge. It signs in the way 6J's tests do, and settles an open question in `spec/scope.md` (needs 4D, 6J)
-- [ ] **7F** [you] Game day: database outage (needs 7D)
+- [ ] **7E** Scheduled synthetic check that runs the main journeys against production, so alerts have steady traffic to judge. It signs in the way 6J's tests do, and settles an open question in `spec/scope.md`. Each run wakes the database, so run it sparingly to stay within Neon's free hours (about every 30 minutes at most). It must also report when the site doesn't answer at all, because the app sends no traces then (needs 4D, 6J)
+- [ ] **7F** [you] Game day: database outage, by cutting the app off from Neon (needs 7D)
 - [ ] **7G** [you] Game day: a bad deploy, fixed by rolling back (needs 7D)
 
 ### Phase 8: Real questions (once the owner has finished the course)
