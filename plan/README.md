@@ -45,7 +45,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [x] **1F** Backend tracing to Honeycomb, with a helper for custom attributes (needs 1D, 1E)
 - [x] **1G** Frontend project: Vite, React, TypeScript, tests, lint, and a page that calls the API (needs 1D)
 - [x] **1H** Browser tracing, joined to backend traces through `traceparent` (needs 1F, 1G)
-- [ ] **1I** CI on GitHub Actions running `make check` against a real Postgres (needs 1D, 1G)
+- [x] **1I** CI on GitHub Actions running `make check` against a real Postgres (needs 1D, 1G)
 
 ### Phase 2: Question content pipeline
 - [ ] **2A** YAML format for the course outline and question files, and its validation (needs 1A)

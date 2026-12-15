@@ -1,0 +1,56 @@
+# Runs the same Makefile targets as `make check`, so CI and local checks can't drift apart.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://quiz:quiz@localhost:5432/quiz_test
+      TEST_DATABASE_URL: postgresql+psycopg://quiz:quiz@localhost:5432/quiz_test
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: quiz
+          POSTGRES_PASSWORD: quiz
+          POSTGRES_DB: quiz_test
+        ports:
+          - 5432:5432
+        # -h: without it, the check can pass on the temporary server used during first start.
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U quiz -d quiz_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      # An exact version: since v8, setup-uv has no major-version tags such as v10.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: backend
+          enable-cache: true
+      # --locked fails if uv.lock is out of date. `uv run` alone would update it and carry on.
+      - run: uv sync --locked
+        working-directory: backend
+      - run: make check-backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: make check-frontend

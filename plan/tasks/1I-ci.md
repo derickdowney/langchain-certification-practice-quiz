@@ -36,4 +36,7 @@ Every push and pull request runs the same checks as `make check`, against a real
 - After the push, both CI jobs pass on GitHub, as confirmed by the owner.
 
 ## Completion notes
-_Not started._
+- `.github/workflows/ci.yml` has two jobs, `backend` and `frontend`, with read-only access to the repository.
+- Actions: `actions/checkout@v7`, `actions/setup-node@v7` and `astral-sh/setup-uv@v10.4.2`. `setup-uv` is pinned to an exact release because it has had no major-version tags since v8: its highest `vN` tag is the old `v7`, so step 2's rule doesn't work for it. Check for exact tags too when adding an action.
+- The Postgres health check uses `-h 127.0.0.1`, for the same reason as in `compose.yaml` (1B).
+- Before the push, both jobs' commands passed in clean Linux containers, with only the files git tracks and no `.env` files. The actions themselves and the service container run only on GitHub.
