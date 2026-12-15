@@ -1,6 +1,6 @@
-.PHONY: check check-backend fmt db-up db-down db-reset migrate migration dev-backend
+.PHONY: check check-backend fmt db-up db-down db-reset migrate migration dev-backend check-frontend dev-frontend
 
-check: check-backend
+check: check-backend check-frontend
 
 check-backend:
 	cd backend && uv run ruff check .
@@ -8,9 +8,18 @@ check-backend:
 	cd backend && uv run pyrefly check
 	cd backend && uv run pytest -p randomly
 
+check-frontend:
+	cd frontend && npm run lint
+	cd frontend && npm run format:check
+	cd frontend && npm run typecheck
+	cd frontend && npm test
+	cd frontend && npm run build
+
 fmt:
 	cd backend && uv run ruff check --fix .
 	cd backend && uv run ruff format .
+	cd frontend && npm run lint -- --fix
+	cd frontend && npm run format
 
 db-up:
 	docker compose up -d --wait db
@@ -33,3 +42,7 @@ migration:
 # Runs the API on http://localhost:8000 and reloads on change. Start it in the background.
 dev-backend:
 	cd backend && uv run fastapi dev bootstrap/web.py --port 8000
+
+# Runs the app on http://localhost:5173 and passes /api calls to the API. Start it in the background.
+dev-frontend:
+	cd frontend && npm run dev

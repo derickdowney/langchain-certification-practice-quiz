@@ -54,4 +54,10 @@ Create the React + TypeScript app with the tooling and folder layout that every 
 - None of the template's demo files are left.
 
 ## Completion notes
-_Not started._
+- Main versions: Vite 8.4, Vitest 5.1, React 19.3, React Router 8.5, TanStack Query 5.108, TypeScript 6.0, ESLint 10. Exact versions are in `package-lock.json`.
+- `src/app/App.tsx` creates the `QueryClient` and the browser router. `src/app/routes.tsx` exports the `routes` array, one line per page.
+- `src/test-setup.ts` also runs React Testing Library's `cleanup` and `vi.unstubAllGlobals()` after each test, because Vitest's globals are off. Tests import `test`, `expect` and `vi` from `"vitest"`.
+- `apiGet` throws `ApiError` (with `status`) only when the API answers with a non-2xx status. If there is no answer at all, `fetch`'s own `TypeError` comes through.
+- The app uses TanStack Query's default retries, so the page shows "API: checking…" for about 7 seconds before "API: unreachable".
+- Kept the template's `frontend/.gitignore`, which also ignores `*.local`. `public/` is gone: create it again when there is a favicon.
+- Checked in headless Chrome: "API: ok" with the API running, "API: unreachable" with it stopped.
