@@ -41,6 +41,7 @@ jobs:
       - run: uv sync --locked
         working-directory: backend
       - run: make check-backend
+      - run: make check-content
 
   frontend:
     runs-on: ubuntu-latest

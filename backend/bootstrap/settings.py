@@ -10,7 +10,8 @@ from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BACKEND_DIR / ".env"
 
 
 class Settings(BaseSettings):
@@ -21,6 +22,7 @@ class Settings(BaseSettings):
     app_version: str = "dev"
     database_url: str
     test_database_url: str | None = None
+    content_dir: Path = BACKEND_DIR.parent / "content"
     # Telemetry is sent only when the endpoint is set. These aren't copied into os.environ,
     # so bootstrap passes them to the exporter.
     otel_exporter_otlp_endpoint: str | None = None

@@ -76,4 +76,10 @@ Give authors, and CI, one command that reads every content file and reports any 
 - `make check` passes. The new CI step can't be checked before the commit, because CI runs only on a push. Say in your report that it first runs on the owner's next push.
 
 ## Completion notes
-_Not started._
+- `features/import_questions/cli.py` reads the files in `_run`. 2D replaces the "not implemented yet" branch there, which returns 2. `register` doesn't give `_run` the `deps` yet, so 2D must pass them in.
+- `hosts/cli.py`: each command sets `run` with `parser.set_defaults(run=...)`, a function that takes the parsed arguments and returns the exit code. `main` calls it.
+- `AppDeps` and `Settings` have `content_dir`. Tests that don't use it pass `Path("unused")`.
+- Two errors added to the ones above: a missing `questions/` folder, and a file that isn't UTF-8. Without the first, 2D's import could take a misnamed folder for an empty bank and retire every question.
+- If `topics.yaml` or `tags.yaml` is missing, only problems with reading files are reported. The contents are checked once both exist.
+- The command reads `Settings`, so `DATABASE_URL` must be set, but nothing connects to it. Checked with an address that has no database.
+- It sends no telemetry.

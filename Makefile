@@ -1,6 +1,6 @@
-.PHONY: check check-backend fmt db-up db-down db-reset migrate migration dev-backend check-frontend dev-frontend
+.PHONY: check check-backend check-content fmt db-up db-down db-reset migrate migration dev-backend check-frontend dev-frontend
 
-check: check-backend check-frontend
+check: check-backend check-frontend check-content
 
 check-backend:
 	cd backend && uv run ruff check .
@@ -14,6 +14,10 @@ check-frontend:
 	cd frontend && npm run typecheck
 	cd frontend && npm test
 	cd frontend && npm run build
+
+# Checks the files in content/. Needs no database.
+check-content:
+	cd backend && uv run python -m bootstrap.cli import-questions --check
 
 fmt:
 	cd backend && uv run ruff check --fix .

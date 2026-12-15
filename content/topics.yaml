@@ -1,0 +1,20 @@
+# Placeholder outline. Real topics are added next to it in task 8B,
+# and it is removed in task 8L.
+- name: Placeholder Course A
+  children:
+    - name: Module 1
+      children:
+        - name: Topic One
+        - name: Topic Two
+          children:
+            - name: Subtopic Alpha
+            - name: Subtopic Beta
+    - name: Module 2
+      children:
+        - name: Topic Three
+- name: Placeholder Course B
+  children:
+    - name: Module 1
+      children:
+        - name: Topic Four
+        - name: Topic Five   # no questions, on purpose

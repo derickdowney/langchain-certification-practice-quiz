@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -32,7 +33,12 @@ def test_health_request_is_traced(traced_engine: tuple[Engine, TracerProvider]) 
     exporter = InMemorySpanExporter()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     app = create_app(
-        AppDeps(session_factory=make_session_factory(engine), app_env="test", app_version="test")
+        AppDeps(
+            session_factory=make_session_factory(engine),
+            app_env="test",
+            app_version="test",
+            content_dir=Path("unused"),
+        )
     )
     instrument_app(app, provider)
 

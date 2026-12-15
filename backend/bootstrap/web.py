@@ -32,6 +32,7 @@ deps = AppDeps(
     session_factory=make_session_factory(engine),
     app_env=settings.app_env,
     app_version=settings.app_version,
+    content_dir=settings.content_dir,
 )
 app = create_app(deps)
 instrument_app(app, tracer_provider)
