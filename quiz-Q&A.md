@@ -1,3 +1,6 @@
+# NOTES
+- Revise all of these questions so that it consistently uses the term "Deep Agents harness" with that specific capitalization and such
+
 # Building and Deploying Managed Agents
 
 ## Module 1
@@ -457,4 +460,37 @@ A: The main agent gets a subagent's result without every step it took to get the
 A: A subagent can have a focused prompt, and the model and tools that suit its job.
 A: Some subagents can run while the main agent keeps talking to the user.
 
+Q: How does a main agent hand off work to a subagent?
+A: Using a built-in tool called `task`
 
+Q: How does a main agent decide which subagent to use for a given task?
+A: It reads the description of all available subagents
+
+Q: Do main agent's see subagents as "just another tool"?
+A: Yes
+
+Q: Does a subagent see the main agent's conversation?
+A: No. It only sees the task description that the main agent wrote for the subagent.
+
+Q: Can subagents ask the main agent follow-up questions?
+A: No
+
+Q: Do subagents share the main agent's filesystem?
+A: Yes
+
+Q: Can subagents have tools available to them that are not available to the main agent?
+A: Yes
+
+Q: Can a main agent run multiple subagents in parallel?
+A: Yes
+
+Q: What must a developer do to declare a subagent within the Deep Agents harness?
+A: Within the `agent.py` file, they must pass a list of the dictionaries into the `define_deep_agents` `subagents` parameter.
+
+Q: What dictionary contents are the minimum required to create a subagent?
+A: A `name` and a `description`
+
+Q: Which of the following are good practices when declaring subagents?
+A: Tell it exactly what to return to the main agent.
+A: Use one subagent for many assignments. (e.g., one "researcher" subagent used to research 5 different competitors)
+A: Match the model to the job.
