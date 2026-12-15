@@ -59,4 +59,9 @@ Page loads, clicks and fetch calls in the browser create traces in Honeycomb. A 
 - The `/api/health` request carries a `traceparent` header, as seen in the browser's devtools (by you with browser tools, or by the owner).
 
 ## Completion notes
-_Not started._
+- Versions: `@honeycombio/opentelemetry-web` 1.5.1, with `@opentelemetry/api` `~1.9.1` and `@opentelemetry/auto-instrumentations-web` `^0.65.0`, as that SDK declares. `npm ls @opentelemetry/api` shows only 1.9.1.
+- The owner confirmed in Honeycomb (`development`) that the checks under *Done when* work.
+- The `traceparent` header on `/api/health` was checked in headless Chrome against a stand-in API that printed it. The backend needed no change.
+- `src/vite-env.d.ts` declares the three `VITE_` variables as optional strings, so add new ones there.
+- Tests mock both SDK modules. One covers no key (nothing starts), the other the options passed to the SDK.
+- Tracing adds about 22 kB (gzipped) to the JavaScript.
