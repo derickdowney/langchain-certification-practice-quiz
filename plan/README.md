@@ -41,7 +41,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [x] **1B** Local Postgres in Docker Compose, settings from the environment, database sessions (needs 1A)
 - [x] **1C** Alembic migrations and a test-database fixture (needs 1B)
 - [x] **1D** FastAPI app and the first slice: `GET /api/health` (needs 1C)
-- [ ] **1E** [you] Create the Honeycomb account, its development and production environments, and the development keys (needs 1B)
+- [x] **1E** [you] Create the Honeycomb account, its development and production environments, and the development keys (needs 1B)
 - [ ] **1F** Backend tracing to Honeycomb, with a helper for custom attributes (needs 1D, 1E)
 - [ ] **1G** Frontend project: Vite, React, TypeScript, tests, lint, and a page that calls the API (needs 1D)
 - [ ] **1H** Browser tracing, joined to backend traces through `traceparent` (needs 1F, 1G)
@@ -72,6 +72,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [ ] **4E** Import `content/` into production once for the first deploy, then whenever it changes on `main`, without a redeploy (needs 4D, 2D)
 - [ ] **4F** [you] Set up PagerDuty: account, phone app, notification rules, service, escalation policy, on-call schedule, and the connection from Honeycomb's production environment. Check whether the free plan includes change events and low-urgency incidents, and record the answer
 - [ ] **4G** Fault-injection setting for game days, off by default (needs 1D)
+- [ ] **4K** [you] Connect Honeycomb to Claude Code (the Honeycomb MCP server), so agents can check traces themselves. It requires Honeycomb Intelligence, which the owner couldn't turn on during 1E. Optional: if it still isn't available, record why and tick this anyway (needs 1E) (added during 1E)
 - [ ] **4H** First paging alert: a Honeycomb trigger on errors from `GET /api/question-bank` that pages through PagerDuty, with a runbook (needs 3A, 4D, 4F)
 - [ ] **4I** Each deploy adds a Honeycomb marker and sends a PagerDuty change event (needs 4D, 4F)
 - [ ] **4J** [you] First drill: break the question bank on purpose, handle the page, and write the first postmortem (needs 4G, 4H)

@@ -48,4 +48,9 @@ The owner does these steps in the browser. The agent explains each one, waits fo
 - The completion notes say which region the account is in (US or EU), because 1H needs it.
 
 ## Completion notes
-_Not started._
+- The account is in the **US** region, so the endpoint is `https://api.honeycomb.io`.
+- Environments: `development` and `production`. `production` has no keys yet (4C).
+- The owner created the ingest keys `backend-dev` (in `backend/.env`) and `browser-dev` (in the owner's password manager, for 1H).
+- A full ingest key is the Key ID followed directly by the Key Secret, 64 characters in all. The Honeycomb page shows them separately. 1H and 4C need this too.
+- The step 7 check passed: `/1/auth` accepts ingest keys, and replied with type `ingest`, environment `development` and `createDatasets: true`.
+- Step 8 was not done: the owner couldn't turn on Honeycomb Intelligence, which the Honeycomb MCP server requires. Task 4K tries again. Until then, the owner checks traces in the Honeycomb UI.
