@@ -1,5 +1,7 @@
 # Writing quiz content
 
+**For now, every question here is a placeholder.** They let us build and test the app until the owner finishes the LangChain Academy course. Real questions are added in phase 8 of the [plan](../plan/README.md).
+
 This folder holds the question bank. There are three kinds of files:
 
 | File | What it holds |

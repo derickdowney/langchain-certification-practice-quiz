@@ -52,7 +52,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [x] **2B** `import-questions --check` command, the placeholder course outline and tags, and a content check in CI (needs 2A, 1I)
 - [x] **2C** Database tables for topics, questions, revisions and bank versions (needs 1C)
 - [x] **2D** Import questions into the database: add, revise, retag, retire, and publish a new bank version (needs 2B, 2C)
-- [ ] **2E** 10 placeholder questions that exercise every question type, exam section and topic depth, some with tags (needs 2D)
+- [x] **2E** 10 placeholder questions that exercise every question type, exam section and topic depth, some with tags (needs 2D)
 
 ### Phase 3: Walking skeleton
 - [ ] **3A** Serve the published bank, including each question's tags, at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 1F, 2D, 2E)

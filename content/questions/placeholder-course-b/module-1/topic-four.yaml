@@ -1,0 +1,22 @@
+topic: [Placeholder Course B, Module 1, Topic Four]
+questions:
+  - id: placeholder-sun-is-cold
+    type: true_false
+    section: deploy
+    prompt: The sun is cold.
+    answer: false
+    sources: [placeholder]
+
+  - id: placeholder-weekend-days
+    type: multiple_select
+    section: monitor
+    prompt: Select all the weekend days.
+    choices:
+      - text: Monday
+      - text: Saturday
+        correct: true
+      - text: Wednesday
+      - text: Friday
+      - text: Sunday
+        correct: true
+    sources: [placeholder]

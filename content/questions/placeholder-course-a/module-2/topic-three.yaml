@@ -1,0 +1,38 @@
+topic: [Placeholder Course A, Module 2, Topic Three]
+questions:
+  - id: placeholder-greater-than-ten
+    type: multiple_select
+    section: test
+    tags: [placeholder-numbers]
+    prompt: Select all the numbers greater than 10.
+    choices:
+      - text: "3"
+      - text: "7"
+      - text: "9"
+      - text: "12"
+        correct: true
+    sources: [placeholder]
+
+  - id: placeholder-apples-left
+    type: single_choice
+    section: build
+    tags: [placeholder-numbers]
+    prompt: |
+      Sam is getting ready for a picnic and goes to the market in the morning. The fruit stand has just opened, and Sam buys **10 apples**, puts them in a basket and walks home.
+
+      During the day, the basket gets lighter:
+
+      - Sam eats **2 apples** for lunch.
+      - Sam gives **3 apples** to a neighbor.
+      - Nobody else takes any.
+
+      In the evening, Sam looks in the basket and counts what is there. No apples were added after the trip to the market.
+
+      How many apples are left?
+    choices:
+      - text: "3"
+      - text: "5"
+        correct: true
+      - text: "10"
+      - text: "15"
+    sources: [placeholder]

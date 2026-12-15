@@ -1,0 +1,26 @@
+topic: [Placeholder Course A, Module 1, Topic Two, Subtopic Alpha]
+questions:
+  - id: placeholder-python-print
+    type: single_choice
+    section: build
+    tags: [placeholder-code, placeholder-numbers]
+    prompt: |
+      What does this print?
+
+      ```python
+      print(2 + 3)
+      ```
+    choices:
+      - text: "`23`"
+      - text: "`2 + 3`"
+      - text: "`5`"
+        correct: true
+      - text: It raises an error
+    sources: [placeholder]
+
+  - id: placeholder-water-is-wet
+    type: true_false
+    section: deploy
+    prompt: Water is wet.
+    answer: true
+    sources: [placeholder]

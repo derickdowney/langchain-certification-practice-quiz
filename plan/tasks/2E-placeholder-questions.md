@@ -67,4 +67,8 @@ In YAML, a choice text that starts with a backtick must be quoted, e.g. ``text: 
 - The import in step 4 reported `added 10` and a new bank version, and running `make import-questions` again reports no changes.
 
 ## Completion notes
-_Not started._
+- The questions follow the table. The right answers sit in different places in the files, so an app that forgets to shuffle isn't obvious from the first question alone: compare with the files.
+- Questions 1, 4, 6, 9 and 10 have no tags. Number choices are quoted in the YAML, because they must be text.
+- `placeholder-apples-left` is the longest prompt: four paragraphs and a list. Its answer is 5.
+- `content/questions/.gitkeep` stays, so the folder still exists when 8L removes the placeholders.
+- The development database holds all 10 questions, each at revision 1, as bank version `fc7313207e5e7c39`.
