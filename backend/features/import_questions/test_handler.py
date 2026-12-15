@@ -1,5 +1,7 @@
 import hashlib
 import json
+from dataclasses import replace
+from typing import Any
 
 import pytest
 
@@ -7,7 +9,15 @@ from features.import_questions.handler import (
     Bank,
     Choice,
     ContentError,
+    CurrentQuestion,
+    CurrentState,
+    CurrentTopic,
+    ImportQuestions,
+    NewRevision,
+    SyncPlan,
     Topic,
+    bank_version,
+    plan_sync,
     slugify,
     validate_content,
 )
@@ -486,3 +496,148 @@ def test_an_unreadable_outline_does_not_hide_the_files_errors() -> None:
         ("topics.yaml", None),
         (SUMS_FILE, "q"),
     ]
+
+
+# --- Syncing into the database ---
+
+EMPTY = CurrentState(topics={}, questions={}, version=None)
+NO_CHANGES = SyncPlan((), (), (), (), (), (), (), (), (), None)
+FILES = {SUMS_PATH: SUMS, COLORS_PATH: COLORS}
+
+
+def state_of(bank: Bank, retired: tuple[str, ...] = ()) -> CurrentState:
+    """The database after a first import of `bank`, with some questions since retired."""
+    return CurrentState(
+        topics={topic.path: CurrentTopic(topic.position, retired=False) for topic in bank.topics},
+        questions={
+            q.id: CurrentQuestion(q.tags, q.id in retired, revision=1, content_hash=q.content_hash)
+            for q in bank.questions
+        },
+        version=bank_version(bank),
+    )
+
+
+def test_plan_for_an_empty_database_adds_everything() -> None:
+    bank = bank_of(OUTLINE, FILES)
+    assert plan_sync(bank, EMPTY) == replace(
+        NO_CHANGES,
+        add_topics=bank.topics,
+        add_questions=("two-plus-two", "sums-are-fun", "warm-colors"),
+        new_version=bank_version(bank),
+    )
+
+
+def test_plan_is_empty_when_nothing_changed() -> None:
+    bank = bank_of(OUTLINE, FILES)
+    assert plan_sync(bank, state_of(bank)) == NO_CHANGES
+
+
+@pytest.mark.parametrize(
+    ("edits", "expected"),
+    [
+        ({"1 + 1 is 2.": "2 is 1 + 1."}, {"add_revisions": (NewRevision("sums-are-fun", 2),)}),
+        ({"[easy, arithmetic]": "[easy]"}, {"retag_questions": ("sums-are-fun",)}),
+        (
+            {"1 + 1 is 2.": "2 is 1 + 1.", "[easy, arithmetic]": "[easy]"},
+            {
+                "add_revisions": (NewRevision("sums-are-fun", 2),),
+                "retag_questions": ("sums-are-fun",),
+            },
+        ),
+    ],
+    ids=["prompt", "tags", "both"],
+)
+def test_plan_for_an_edited_question(edits: dict[str, str], expected: dict[str, Any]) -> None:
+    sums = SUMS
+    for old, new in edits.items():
+        sums = edit(sums, old, new)
+    before, after = bank_of(OUTLINE, FILES), bank_of(OUTLINE, FILES | {SUMS_PATH: sums})
+
+    assert bank_version(after) != bank_version(before)
+    assert plan_sync(after, state_of(before)) == replace(
+        NO_CHANGES, **expected, new_version=bank_version(after)
+    )
+
+
+def test_plan_retires_a_removed_question_only_once() -> None:
+    before, after = bank_of(OUTLINE, FILES), bank_of(OUTLINE, {SUMS_PATH: SUMS})
+    plan = plan_sync(after, state_of(before))
+    assert plan == replace(
+        NO_CHANGES, retire_questions=("warm-colors",), new_version=bank_version(after)
+    )
+
+    already_retired = replace(
+        state_of(before, retired=("warm-colors",)), version=bank_version(after)
+    )
+    assert plan_sync(after, already_retired) == NO_CHANGES
+
+
+def test_plan_restores_a_question_that_came_back() -> None:
+    bank = bank_of(OUTLINE, FILES)
+    current = state_of(bank, retired=("warm-colors",))
+    assert plan_sync(bank, current) == replace(NO_CHANGES, restore_questions=("warm-colors",))
+
+    changed = bank_of(OUTLINE, FILES | {COLORS_PATH: edit(COLORS, "Which are", "Name the")})
+    assert plan_sync(changed, current) == replace(
+        NO_CHANGES,
+        restore_questions=("warm-colors",),
+        add_revisions=(NewRevision("warm-colors", 2),),
+        new_version=bank_version(changed),
+    )
+
+
+def test_plan_for_a_question_moved_to_another_topic() -> None:
+    moved = edit(COLORS, "[Course, Basics, Colors & Shapes]", "[Course, Extras]")
+    before = bank_of(OUTLINE, FILES)
+    after = bank_of(OUTLINE, {SUMS_PATH: SUMS, "course/extras.yaml": moved})
+    assert plan_sync(after, state_of(before)) == replace(
+        NO_CHANGES,
+        add_revisions=(NewRevision("warm-colors", 2),),
+        new_version=bank_version(after),
+    )
+
+
+def test_plan_for_a_changed_outline() -> None:
+    before = bank_of("[{name: A}, {name: B}, {name: C}]", {})
+    after = bank_of("[{name: B}, {name: A}, {name: D}]", {})
+    assert plan_sync(after, state_of(before)) == replace(
+        NO_CHANGES,
+        add_topics=(Topic(("D",), 2),),
+        reorder_topics=(Topic(("B",), 0), Topic(("A",), 1)),
+        retire_topics=(("C",),),
+        new_version=bank_version(after),
+    )
+
+
+def test_plan_restores_a_topic_that_came_back() -> None:
+    bank = bank_of("[{name: A}]", {})
+    current = replace(state_of(bank), topics={("A",): CurrentTopic(position=3, retired=True)})
+    assert plan_sync(bank, current) == replace(
+        NO_CHANGES, restore_topics=(("A",),), reorder_topics=(Topic(("A",), 0),)
+    )
+
+
+def test_bank_version_depends_only_on_the_content() -> None:
+    version = bank_version(bank_of(OUTLINE, FILES))
+    assert len(version) == 16
+    assert version == bank_version(bank_of(OUTLINE, dict(reversed(FILES.items()))))
+    # An approved tag that no question has changes nothing for browsers.
+    assert version == bank_version(bank_of(OUTLINE, FILES, "[arithmetic, colors, easy, new]"))
+
+
+def test_import_locks_before_it_loads_and_applies() -> None:
+    bank = bank_of(OUTLINE, FILES)
+    calls: list[object] = []
+
+    def load() -> CurrentState:
+        calls.append("load")
+        return EMPTY
+
+    plan = ImportQuestions(
+        lock=lambda: calls.append("lock"),
+        load_current_state=load,
+        apply_plan=lambda plan, bank: calls.append((plan, bank)),
+    )(bank)
+
+    assert plan == plan_sync(bank, EMPTY)
+    assert calls == ["lock", "load", (plan, bank)]

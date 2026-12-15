@@ -1,10 +1,12 @@
 from pathlib import Path
 
 import pytest
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, sessionmaker
 
 from hosts.cli import main
 from shared.deps import AppDeps
+from shared.models import BankPublication
 
 QUESTIONS = """
 topic: [Course, Sums]
@@ -30,7 +32,7 @@ def content(tmp_path: Path) -> Path:
 
 
 def run(content: Path, *options: str) -> int:
-    # The session factory has no database: these commands must not need one.
+    # The session factory has no database: checking the files must not need one.
     deps = AppDeps(
         session_factory=sessionmaker(), app_env="test", app_version="test", content_dir=content
     )
@@ -106,6 +108,43 @@ def test_hidden_files_are_skipped(content: Path) -> None:
     assert run(content, "--check") == 0
 
 
-def test_sync_is_not_available_yet(content: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert run(content) == 2
-    assert "Database sync is not implemented yet (task 2D)" in capsys.readouterr().err
+@pytest.fixture
+def deps_with_database(content: Path, db_session: Session) -> AppDeps:
+    """The command's own session joins the test's transaction, so its commit is rolled back too."""
+    factory = sessionmaker(bind=db_session.connection(), join_transaction_mode="create_savepoint")
+    return AppDeps(session_factory=factory, app_env="test", app_version="test", content_dir=content)
+
+
+def publications(session: Session) -> int:
+    return session.scalar(select(func.count()).select_from(BankPublication)) or 0
+
+
+def test_import_saves_the_bank_once(
+    deps_with_database: AppDeps, db_session: Session, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["import-questions"], deps_with_database) == 0
+    assert capsys.readouterr().out.startswith(
+        "questions: added 1, revised 0, retagged 0, retired 0, restored 0, unchanged 0; "
+        "topics: added 2, re-ordered 0, retired 0, restored 0; bank version "
+    )
+    assert publications(db_session) == 1
+
+    assert main(["import-questions"], deps_with_database) == 0
+    output = capsys.readouterr().out
+    assert output.startswith("questions: added 0, revised 0, retagged 0, retired 0, restored 0, ")
+    assert "unchanged 1; topics: added 0," in output
+    assert output.endswith("(unchanged)\n")
+    assert publications(db_session) == 1
+
+
+def test_dry_run_saves_nothing(
+    deps_with_database: AppDeps, db_session: Session, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["import-questions", "--dry-run"], deps_with_database) == 0
+    assert "questions: added 1," in capsys.readouterr().out
+    assert publications(db_session) == 0
+
+
+def test_import_with_errors_never_reaches_the_database(content: Path) -> None:
+    (content / "tags.yaml").write_text("[]")
+    assert run(content) == 1  # run's session factory has no database

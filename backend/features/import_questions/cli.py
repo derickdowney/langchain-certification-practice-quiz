@@ -1,4 +1,4 @@
-"""The `import-questions` command: reads the content folder and reports what's in it."""
+"""The `import-questions` command: checks the content folder and syncs it into the database."""
 
 import argparse
 import sys
@@ -6,11 +6,15 @@ from collections import Counter
 from pathlib import Path
 from typing import get_args
 
+from features.import_questions.db import apply_plan, load_current_state, lock_import
 from features.import_questions.handler import (
     OUTLINE_FILE,
     TAGS_FILE,
     Bank,
     ContentError,
+    ImportQuestions,
+    SyncPlan,
+    bank_version,
     validate_content,
 )
 from features.import_questions.schema import ExamSection, QuestionType
@@ -21,8 +25,16 @@ from shared.result import Err, Ok
 def register(
     subparsers: argparse._SubParsersAction[argparse.ArgumentParser], deps: AppDeps
 ) -> None:
-    parser = subparsers.add_parser("import-questions", help="check the question bank's files")
-    parser.add_argument("--check", action="store_true", help="only check the files")
+    parser = subparsers.add_parser(
+        "import-questions", help="load the question bank into the database"
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--check", action="store_true", help="only check the files, without a database"
+    )
+    mode.add_argument(
+        "--dry-run", action="store_true", help="show what would change, without saving it"
+    )
     parser.add_argument(
         "--content-dir",
         type=Path,
@@ -30,10 +42,10 @@ def register(
         metavar="PATH",
         help="the folder to read (default: %(default)s)",
     )
-    parser.set_defaults(run=_run)
+    parser.set_defaults(run=lambda args: _run(args, deps))
 
 
-def _run(args: argparse.Namespace) -> int:
+def _run(args: argparse.Namespace, deps: AppDeps) -> int:
     errors: list[ContentError] = []
     outline = _read(args.content_dir, OUTLINE_FILE, errors)
     tags = _read(args.content_dir, TAGS_FILE, errors)
@@ -49,11 +61,28 @@ def _run(args: argparse.Namespace) -> int:
         case Ok(bank):
             if errors:
                 return _report(errors)
-            if not args.check:
-                print("Database sync is not implemented yet (task 2D)", file=sys.stderr)
-                return 2
-            print(_summary(bank))
+            if args.check:
+                print(_summary(bank))
+                return 0
+            plan = _sync(bank, deps, save=not args.dry_run)
+            if args.dry_run:
+                print("Dry run: nothing was saved.")
+            print(_changes(plan, bank))
             return 0
+
+
+def _sync(bank: Bank, deps: AppDeps, save: bool) -> SyncPlan:
+    with deps.session_factory() as session:
+        plan = ImportQuestions(
+            lock=lambda: lock_import(session),
+            load_current_state=lambda: load_current_state(session),
+            apply_plan=lambda plan, bank: apply_plan(session, plan, bank),
+        )(bank)
+        if save:
+            session.commit()
+        else:
+            session.rollback()
+    return plan
 
 
 def _read_question_files(content_dir: Path, errors: list[ContentError]) -> dict[str, str]:
@@ -106,6 +135,20 @@ def _summary(bank: Bank) -> str:
             "  By type: " + _counts(types, get_args(QuestionType)),
             "  By section: " + _counts(sections, get_args(ExamSection)),
         ]
+    )
+
+
+def _changes(plan: SyncPlan, bank: Bank) -> str:
+    revised = {revision.question_id for revision in plan.add_revisions}
+    changed = revised.union(plan.add_questions, plan.retag_questions, plan.restore_questions)
+    return (
+        f"questions: added {len(plan.add_questions)}, revised {len(revised)}, "
+        f"retagged {len(plan.retag_questions)}, retired {len(plan.retire_questions)}, "
+        f"restored {len(plan.restore_questions)}, "
+        f"unchanged {len(bank.questions) - len(changed)}; "
+        f"topics: added {len(plan.add_topics)}, re-ordered {len(plan.reorder_topics)}, "
+        f"retired {len(plan.retire_topics)}, restored {len(plan.restore_topics)}; "
+        f"bank version {bank_version(bank)} ({'new' if plan.new_version else 'unchanged'})"
     )
 
 

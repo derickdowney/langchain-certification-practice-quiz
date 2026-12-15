@@ -79,4 +79,10 @@ Running the command twice changes nothing the second time. Content changes need 
   3. `make import-questions` again reports no changes and the same version.
 
 ## Completion notes
-_Not started._
+- `plan_sync`, `bank_version`, `ImportQuestions` and the plan's types are in `features/import_questions/handler.py`. `bank_version(bank)` is public, and the CLI uses it to print the version.
+- `CurrentTopic` has no `id`, unlike step 1: `apply_plan` reads the topic ids after it has added the new topics.
+- Adding or moving a topic changes the position of every topic after it, so all of those count as re-ordered.
+- Changing the format that `bank_version` hashes would give every environment a new version at its next import. That is harmless: browsers download the bank once more.
+- `--check` and `--dry-run` can't be combined. `--dry-run` applies the plan and rolls back, so it also shows errors that the database would raise. It leaves gaps in the topic ids, which is harmless.
+- To test a command that commits, `test_cli.py` builds a `sessionmaker` on `db_session.connection()` with `join_transaction_mode="create_savepoint"`. Its commits are then rolled back after the test.
+- The development database now holds the 12 placeholder topics and one publication.

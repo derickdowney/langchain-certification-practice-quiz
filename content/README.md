@@ -8,7 +8,7 @@ This folder holds the question bank. There are three kinds of files:
 | `tags.yaml` | Every tag that questions may use |
 | `questions/**/*.yaml` | The questions, one file per topic |
 
-To check the files, run `make check-content` from the root of the repository. It needs no database, and `make check` and CI run it too.
+To check the files, run `make check-content` from the root of the repository. It needs no database, and `make check` and CI run it too. To load the files into your local database, run `make import-questions`. It checks them first, and saves nothing if there is a problem.
 
 When something is wrong, the check lists every problem it finds, with the file and the question's `id`. If a question has no valid `id`, the check gives its position instead, counting from 0: `questions[0]` is the first question in the file.
 
