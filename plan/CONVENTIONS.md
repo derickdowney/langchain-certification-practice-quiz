@@ -135,7 +135,7 @@ src/
 - Backend requests, SQL queries and outgoing HTTP calls are traced automatically. So are page loads, clicks and fetch calls in the browser. Fetch calls to `/api` carry a `traceparent` header, so browser and backend spans join into one trace.
 - Add custom attributes with the telemetry helper in `shared/`. Every custom attribute name starts with `app.`, e.g. `app.quiz.mode`.
 - In the frontend, `npm ls @opentelemetry/api` must show a single version. Install `@opentelemetry/*` packages at the versions `@honeycombio/opentelemetry-web` depends on, not the latest. A second, newer copy makes the app's tracing silently do nothing: no custom spans, and no `traceparent` header on calls to `/api` (task 1H explains).
-- Telemetry never contains personal data: no names, no emails and no text that users typed. A signed-in user appears only as `app.user.id`, an internal ID.
+- Telemetry never contains personal data: no names, no emails, no IP addresses and no text that users typed. The tracing library records each caller's IP address, so `instrument_app` overwrites it with `redacted`. A signed-in user appears only as `app.user.id`, an internal ID.
 - A new user action isn't done until you can see it in Honeycomb with the attributes listed in [spec/observability.md](spec/observability.md). Check with the Honeycomb MCP tools if they're connected; otherwise ask the owner to look.
 
 ## Secrets

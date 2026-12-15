@@ -47,4 +47,10 @@ Every API request produces a trace in Honeycomb, with its database queries as ch
 - With telemetry switched off, the app still starts and serves requests. Don't edit `backend/.env` to test this, because it holds the owner's key. Override the value instead, since real environment variables win over the file. Stop the server from the previous check so that port 8000 is free, start `OTEL_EXPORTER_OTLP_ENDPOINT= make dev-backend` in the background, and check that `curl -s localhost:8000/api/health` returns the "ok" body. Then stop this server too.
 
 ## Completion notes
-_Not started._
+- Versions locked: OpenTelemetry SDK and OTLP exporter 1.46.1, instrumentation packages 0.67b1, greenlet 3.5.6.
+- The owner saw the trace in Honeycomb (`development`, dataset `langchain-quiz-api`) with the `SELECT quiz` child span and `app.health.database_ok = true`. With `OTEL_EXPORTER_OTLP_ENDPOINT=` the app still starts and serves requests.
+- Added at the owner's request: caller IP addresses are never sent. The instrumentation records them on the server span, and a span's attributes can't be removed, so a request hook in `instrument_app` overwrites them with `redacted`. It covers the current name (`net.peer.ip`) and the newer ones (`client.address`, `network.peer.address`). `shared/test_telemetry.py` fails if an IP reaches any span. plan/CONVENTIONS.md now lists IP addresses as personal data. Traces sent before this change hold only localhost addresses.
+- `parse_headers` is our own small parser, because OpenTelemetry's logs entries it can't read, which could log a key.
+- A trace also has a `connect` span (SQLAlchemy) and `http send` spans (ASGI). These are normal.
+- This version still uses the older attribute names, e.g. `http.status_code`, `http.route`, `db.system` and `db.statement`. Use these in Honeycomb queries and alerts (4H, 7A).
+- `http.url` and `http.target` can include the query string, so never put personal data or secrets in one. 6B must handle this for the sign-in callback, whose URL carries a one-time code.
