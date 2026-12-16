@@ -79,12 +79,12 @@ function renderQuiz() {
 }
 
 const button = (name: string) => screen.getByRole("button", { name });
-const choice = (name: RegExp) => screen.getByRole("radio", { name });
+// In single choice and true/false questions, each choice is a button.
+const choice = (name: RegExp) => screen.getByRole("button", { name });
 const status = () => screen.getByRole("status");
 
 async function answerSky(user: ReturnType<typeof userEvent.setup>) {
   await user.click(choice(/Blue/));
-  await user.click(button("Check answer"));
   await user.click(button("Next question"));
 }
 
@@ -123,10 +123,9 @@ test("a right answer is marked, and can't be changed", async () => {
     screen.getByRole("group", { name: "What color is the sky?" }),
   ).toBeInTheDocument();
   expect(status()).toBeEmptyDOMElement();
-  expect(button("Check answer")).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
 
   await user.click(choice(/Blue/));
-  await user.click(button("Check answer"));
 
   expect(status()).toHaveTextContent(/^Correct$/);
   expect(choice(/^Blue Correct answer ?Your answer$/)).toBeDisabled();
@@ -139,11 +138,10 @@ test("a wrong answer shows the correct one", async () => {
   renderQuiz();
 
   await user.click(choice(/Red/));
-  await user.click(button("Check answer"));
 
   expect(status()).toHaveTextContent("Incorrect");
-  expect(choice(/^Red Your answer$/)).toBeChecked();
-  expect(choice(/^Blue Correct answer$/)).not.toBeChecked();
+  expect(choice(/^Red Your answer$/)).toBeInTheDocument();
+  expect(choice(/^Blue Correct answer$/)).toBeInTheDocument();
   expect(choice(/^Green$/)).toBeInTheDocument();
 });
 
@@ -159,7 +157,7 @@ test("the next question gets the focus, with nothing selected", async () => {
   expect(
     screen.getByRole("heading", { name: "Question 2 of 3" }),
   ).toHaveFocus();
-  expect(button("Check answer")).toBeDisabled();
+  expect(button("Submit")).toBeDisabled();
 });
 
 test("a multiple select answer without every correct choice is wrong", async () => {
@@ -171,9 +169,10 @@ test("a multiple select answer without every correct choice is wrong", async () 
   const two = screen.getByRole("checkbox", { name: /Two/ });
   await user.click(two);
   await user.click(two);
-  expect(button("Check answer")).toBeDisabled();
+  expect(button("Submit")).toBeDisabled();
   await user.click(two);
-  await user.click(button("Check answer"));
+  expect(status()).toBeEmptyDOMElement(); // Ticking a box submits nothing.
+  await user.click(button("Submit"));
 
   expect(status()).toHaveTextContent("Incorrect");
   expect(
@@ -202,16 +201,35 @@ test("the last question leads to the end", async () => {
   await answerSky(user);
   await user.click(screen.getByRole("checkbox", { name: /Two/ }));
   await user.click(screen.getByRole("checkbox", { name: /Four/ }));
-  await user.click(button("Check answer"));
+  await user.click(button("Submit"));
   expect(status()).toHaveTextContent(/^Correct$/);
   await user.click(button("Next question"));
 
   await user.click(choice(/False/));
-  await user.click(button("Check answer"));
   await user.click(button("See results"));
 
   expect(
     screen.getByRole("heading", { name: "Quiz finished" }),
   ).toBeInTheDocument();
   expect(screen.getByRole("link")).toHaveAttribute("href", "/");
+});
+
+test("the arrow keys move between choices without submitting one", async () => {
+  const user = userEvent.setup();
+  renderQuiz();
+
+  await user.tab();
+  expect(choice(/Blue/)).toHaveFocus();
+  await user.keyboard("{ArrowDown}{ArrowDown}");
+  expect(choice(/Pink/)).toHaveFocus();
+  await user.keyboard("{ArrowDown}{ArrowDown}");
+  expect(choice(/Blue/)).toHaveFocus();
+  await user.keyboard("{ArrowUp}");
+  expect(choice(/Red/)).toHaveFocus();
+  expect(status()).toBeEmptyDOMElement();
+
+  await user.keyboard("{Enter}");
+  expect(status()).toHaveTextContent("Incorrect");
+  expect(choice(/^Red Your answer$/)).toBeInTheDocument();
+  expect(button("Next question")).toHaveFocus();
 });

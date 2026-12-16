@@ -15,3 +15,6 @@ HTMLDialogElement.prototype.showModal = function () {
 HTMLDialogElement.prototype.close = function () {
   this.open = false;
 };
+
+// jsdom has no layout, so it has no scrollIntoView either.
+Element.prototype.scrollIntoView = () => {};

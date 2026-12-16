@@ -150,15 +150,21 @@ body {
   align-items: flex-start;
   min-width: 0;
   padding: 0.75rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
+  background: none;
   border: 1px solid #767676;
   border-radius: 0.25rem;
 }
 
+.choice:focus-visible,
 .choice:has(:focus-visible) {
   outline: 3px solid #0550ae;
 }
 
+.choice.choice-chosen,
 .choice:has(:checked) {
   background: #eef4fb;
   border-color: #0550ae;
@@ -190,8 +196,12 @@ fieldset:disabled .choice {
   display: flex;
   flex-basis: 100%;
   gap: 0.75rem;
-  padding-left: 2rem;
   font-size: 0.875rem;
+}
+
+/* Lined up with the text, next to the checkbox. */
+.choice input ~ .choice-marks {
+  padding-left: 2rem;
 }
 
 .answer-status {
@@ -205,6 +215,7 @@ fieldset:disabled .choice {
 }
 
 .primary-button {
+  scroll-margin-bottom: 1rem;
   padding: 0.75rem 1.5rem;
   font: inherit;
   font-weight: bold;

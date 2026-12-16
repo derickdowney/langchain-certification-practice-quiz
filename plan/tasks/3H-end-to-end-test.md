@@ -1,6 +1,6 @@
 # 3H: End-to-end test of the skeleton
 
-**Needs:** 1I, 3F, 3I
+**Needs:** 1I, 3F, 3I, 3J
 **Implements:** plan/spec/architecture.md (technology stack), plan/spec/question-bank.md ("Placeholder questions"), plan/spec/disclaimer.md
 **Who:** agent, with one step for the owner
 
@@ -8,7 +8,7 @@
 One command takes a real browser through the whole app: the disclaimer, the quiz and the results, with the real API and a real database. CI runs it on every push. It covers what unit tests can't, such as IndexedDB, the `304` and the Escape key.
 
 ## Read first
-- Completion notes of 1B, 1I, 2D, 3A, 3C, 3E, 3F and 3I. This file was written before 3A, 3C, 3E and 3F were done. Where a name or a text here differs from their notes, use theirs.
+- Completion notes of 1B, 1I, 2D, 3A, 3C, 3E, 3F, 3I and 3J. This file was written before 3A, 3C, 3E and 3F were done. Where a name or a text here differs from their notes, use theirs.
 - `Makefile`, `compose.yaml`, `docker/postgres/init/create-test-db.sql`, `.github/workflows/ci.yml`
 - `frontend/vite.config.ts`, `frontend/tsconfig.node.json`
 - plan/CONVENTIONS.md: "Commands" and "Tests and content"
@@ -53,7 +53,7 @@ One command takes a real browser through the whole app: the disclaimer, the quiz
 
    `make check` doesn't run it, so that `make check` stays fast and needs no browser.
 8. Write `frontend/e2e/quiz.spec.ts`. Each test starts in a clean browser, so each must click "I understand" first. Find elements by role and text, as a visitor would.
-   - **The whole quiz:** the dialog covers the page, and pressing Escape twice doesn't close it. After "I understand", start the quiz and answer all 10 questions, two of them wrong on purpose. Check the feedback after each answer, then "You got 8 of 10 right (80%)." and the topic rows. The order is random, so keep a map from each prompt to its right choices, and look up the prompt on screen. Check that all 10 were seen.
+   - **The whole quiz:** the dialog covers the page, and pressing Escape twice doesn't close it. After "I understand", start the quiz and answer all 10 questions, two of them wrong on purpose. To answer, click the choice, which is a button, or for multiple select tick the boxes and click "Submit". Check the feedback after each answer, then "You got 8 of 10 right (80%)." and the topic rows. The order is random, so keep a map from each prompt to its right choices, and look up the prompt on screen. Check that all 10 were seen.
    - **A second visit:** after a reload there is no dialog, and `GET /api/question-bank` answers `304`.
    - **The API is down:** after a first visit, block `**/api/**` with `page.route`, reload, and start a quiz from the stored copy.
 9. In `.github/workflows/ci.yml`, add an `e2e` job on `ubuntu-latest`. It sets up uv and Node as the other two jobs do, then runs:

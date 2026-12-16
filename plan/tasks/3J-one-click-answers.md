@@ -72,4 +72,9 @@ These were tried out in Chrome before this file was written. The buttons were al
 - The owner has looked at one question of each type, on a wide window and a narrow one. On the narrow one, include `placeholder-apples-left` (a long prompt), where the page may move to show the result. Stop the servers you started.
 
 ## Completion notes
-_Not started._
+- The key handler is `moveWithArrowKeys`, at the end of `QuestionCard.tsx`.
+- Different from step 1: the effect calls `focus({ preventScroll: true })` and then `scrollIntoView({ block: "nearest" })`. `focus()` alone doesn't scroll when "Submit" was clicked and has the focus already, which left the result of a multiple select question below the screen on a phone.
+- `src/test-setup.ts` defines an empty `scrollIntoView`, because jsdom has none.
+- In tests, find a choice by its role: `button` in single choice and true/false questions, `checkbox` in multiple select. After the answer, its name includes the marks, e.g. "Blue Correct answer Your answer".
+- Checked in headless Chrome with whole quizzes, by mouse and by keyboard, at 375 × 667, 320 × 568, 1000 × 500 and 1000 × 800 px. The result was in view after every answer.
+- The owner tried it and approved it.

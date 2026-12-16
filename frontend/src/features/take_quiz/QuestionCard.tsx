@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type SubmitEvent,
+} from "react";
 import { isCorrect } from "@/shared/grading";
 import type { BankQuestion } from "@/shared/question_bank/bank";
 import { MarkdownText } from "@/shared/ui/MarkdownText";
@@ -22,6 +29,7 @@ export function QuestionCard({
   onAnswer,
   onNext,
 }: QuestionCardProps) {
+  // Only for multiple select: the choices ticked so far.
   const [selected, setSelected] = useState<number[]>([]);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -32,13 +40,18 @@ export function QuestionCard({
   // Otherwise the focus stays at the bottom, and screen readers don't notice the new question.
   useEffect(() => headingRef.current?.focus(), []);
 
-  function select(choiceId: number, checked: boolean) {
-    if (multiple) {
-      const others = selected.filter((other) => other !== choiceId);
-      setSelected(checked ? [...others, choiceId] : others);
-    } else {
-      setSelected([choiceId]);
+  // Answering disables the choices, which would lose the focus. Scrolling is separate, because
+  // focus() doesn't scroll to a "Submit" button that has the focus already.
+  useEffect(() => {
+    if (answered) {
+      buttonRef.current?.focus({ preventScroll: true });
+      buttonRef.current?.scrollIntoView({ block: "nearest" });
     }
+  }, [answered]);
+
+  function tick(choiceId: number, checked: boolean) {
+    const others = selected.filter((other) => other !== choiceId);
+    setSelected(checked ? [...others, choiceId] : others);
   }
 
   function submit(event: SubmitEvent) {
@@ -46,15 +59,13 @@ export function QuestionCard({
     if (answered) {
       onNext();
     } else {
-      // Enter also submits from a choice, which loses the focus once the choices are disabled.
-      buttonRef.current?.focus();
       onAnswer(selected);
     }
   }
 
   const right = answered && isCorrect(question.choices, answer);
   const buttonText = !answered
-    ? "Check answer"
+    ? "Submit"
     : number < total
       ? "Next question"
       : "See results";
@@ -68,29 +79,52 @@ export function QuestionCard({
         <MarkdownText>{question.prompt}</MarkdownText>
       </div>
       {multiple && <p>Select all that apply.</p>}
-      <fieldset aria-labelledby={`${id}-prompt`} disabled={answered}>
-        {question.choices.map((choice) => (
-          <label
-            key={choice.id}
-            className={
-              answered && choice.correct ? "choice choice-correct" : "choice"
-            }
-          >
-            <input
-              type={multiple ? "checkbox" : "radio"}
-              name={`${id}-choice`}
-              checked={selected.includes(choice.id)}
-              onChange={(event) => select(choice.id, event.target.checked)}
-            />
-            <MarkdownText>{choice.text}</MarkdownText>
-            {answered && (choice.correct || answer.includes(choice.id)) && (
-              <span className="choice-marks">
-                {choice.correct && <strong>Correct answer</strong>}
-                {answer.includes(choice.id) && <span>Your answer</span>}
-              </span>
-            )}
-          </label>
-        ))}
+      <fieldset
+        aria-labelledby={`${id}-prompt`}
+        disabled={answered}
+        onKeyDown={moveWithArrowKeys}
+      >
+        {question.choices.map((choice) => {
+          const chosen = answered && answer.includes(choice.id);
+          const correct = answered && choice.correct;
+          const className = [
+            "choice",
+            chosen && "choice-chosen",
+            correct && "choice-correct",
+          ]
+            .filter(Boolean)
+            .join(" ");
+          const content = (
+            <>
+              <MarkdownText>{choice.text}</MarkdownText>
+              {(chosen || correct) && (
+                <span className="choice-marks">
+                  {correct && <strong>Correct answer</strong>}
+                  {chosen && <span>Your answer</span>}
+                </span>
+              )}
+            </>
+          );
+          return multiple ? (
+            <label key={choice.id} className={className}>
+              <input
+                type="checkbox"
+                checked={selected.includes(choice.id)}
+                onChange={(event) => tick(choice.id, event.target.checked)}
+              />
+              {content}
+            </label>
+          ) : (
+            <button
+              key={choice.id}
+              type="button"
+              className={className}
+              onClick={() => onAnswer([choice.id])}
+            >
+              {content}
+            </button>
+          );
+        })}
       </fieldset>
       {/* Here from the start, so screen readers announce the text that appears in it. */}
       <p
@@ -103,10 +137,25 @@ export function QuestionCard({
         ref={buttonRef}
         type="submit"
         className="primary-button"
+        // Picking a choice submits it, so there is no Submit button. It still takes up its space,
+        // or the page would jump when "Next question" appears.
+        style={{ visibility: multiple || answered ? "visible" : "hidden" }}
         disabled={!answered && selected.length === 0}
       >
         {buttonText}
       </button>
     </form>
   );
+}
+
+/** Up and Down move between the choices. They never pick one, because that could submit it. */
+function moveWithArrowKeys(event: KeyboardEvent<HTMLFieldSetElement>) {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  const choices = [...event.currentTarget.elements] as HTMLElement[];
+  const current = choices.indexOf(event.target as HTMLElement);
+  if (step === undefined || current === -1) {
+    return;
+  }
+  event.preventDefault(); // Otherwise the page scrolls as well.
+  choices.at((current + step) % choices.length)?.focus();
 }

@@ -1,6 +1,6 @@
 # 3G: Trace starting, answering and finishing a quiz
 
-**Needs:** 1H, 3F
+**Needs:** 1H, 3F, 3J
 **Implements:** plan/spec/observability.md
 **Who:** agent; the owner checks the traces, unless the Honeycomb tools are connected
 
@@ -8,7 +8,7 @@
 Honeycomb shows how people use the quiz: how many start one, how many finish it, how they score, and which questions are answered wrong most often. The quiz runs in the browser without calling the API, so no existing trace shows any of this.
 
 ## Read first
-- Completion notes of 1F, 1H, 3E and 3F. This file was written before 3E and 3F were done. Where a name here differs from their notes, use theirs.
+- Completion notes of 1F, 1H, 3E, 3F and 3J. This file was written before 3E and 3F were done. Where a name here differs from their notes, use theirs.
 - `frontend/src/shared/telemetry.ts` and its test
 - `backend/shared/telemetry.py`: `set_attributes`, whose `app.` prefix the new helper copies
 - `frontend/src/features/take_quiz/`
@@ -20,10 +20,10 @@ Every span carries the first group of attributes. Names are shown as Honeycomb s
 |---|---|---|
 | all three | | `app.quiz.id`, `app.quiz.mode`, `app.quiz.order`, `app.quiz.question_count`, `app.bank.version` |
 | `quiz.start` | the first question appears | |
-| `quiz.answer` | "Check answer" | `app.question.id`, `app.question.revision_id`, `app.question.type`, `app.question.section`, `app.answer.correct` |
+| `quiz.answer` | an answer is submitted | `app.question.id`, `app.question.revision_id`, `app.question.type`, `app.question.section`, `app.answer.correct` |
 | `quiz.finish` | "See results" | `app.quiz.correct_count`, `app.quiz.score_percent` |
 
-- `app.quiz.id` is a random ID made for each quiz. **Each action is a separate trace,** and this ID is what ties them together. The spans aren't children of the browser's `click` span: the form's `submit` event comes after that span has ended. This was checked in a real browser, so don't try to fix it.
+- `app.quiz.id` is a random ID made for each quiz. **Only this ID ties a quiz's spans together,** so never rely on a span's parent. An answer given in one click is in the trace of the browser's `click` span, because it's recorded while that click is handled. A multiple select answer and `quiz.finish` come from the form's `submit` event, after the `click` span has ended, so each is a trace of its own. This was checked in a real browser, so don't try to fix it.
 - `app.quiz.mode` is `practice` and `app.quiz.order` is `shuffled` for now. 5C, 5D and 5K add the real settings.
 - `app.quiz.score_percent` is rounded down, as in 3F.
 - The app version is already on every span, as `service.version` (1H). "Signed in or not" comes with 6D.

@@ -8,7 +8,7 @@
 After the last question, the visitor sees their overall score and their score for each topic, so they know what to study next. Exam Mode's results (5E) and the history (5G) build on the same slice.
 
 ## Read first
-- Completion notes of 3B, 3C and 3E. This file was written before those tasks were done. Where a name here differs from their notes, use theirs.
+- Completion notes of 3B, 3C, 3E and 3J. This file was written before those tasks were done. Where a name here differs from their notes, use theirs.
 - `frontend/src/features/take_quiz/`, `frontend/src/app/routes.tsx`
 
 ## Decisions
