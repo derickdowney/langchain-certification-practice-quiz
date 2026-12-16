@@ -116,3 +116,105 @@ body {
 .hljs-comment {
   color: #59636e;
 }
+
+/* One question of a quiz (QuestionCard). */
+
+.question-card h1 {
+  font-size: 1.25rem;
+
+  /* Taller than the disclaimer banner, even when its text wraps on a phone. The banner sticks to
+     the top, and would otherwise cover the heading. */
+  scroll-margin-top: 8rem;
+}
+
+/* It only gets the focus so that screen readers announce it. */
+.question-card h1:focus {
+  outline: none;
+}
+
+.question-card fieldset {
+  display: grid;
+  gap: 0.5rem;
+
+  /* Here and on .markdown below, so long code scrolls in its own block, not the whole page. */
+  min-width: 0;
+  padding: 0;
+  margin: 1rem 0;
+  border: none;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 0.75rem;
+  cursor: pointer;
+  border: 1px solid #767676;
+  border-radius: 0.25rem;
+}
+
+.choice:has(:focus-visible) {
+  outline: 3px solid #0550ae;
+}
+
+.choice:has(:checked) {
+  background: #eef4fb;
+  border-color: #0550ae;
+}
+
+fieldset:disabled .choice {
+  cursor: default;
+}
+
+.choice.choice-correct {
+  background: #e9f7ec;
+  border-color: #116329;
+}
+
+.choice input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+}
+
+.choice .markdown {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.choice-marks {
+  display: flex;
+  flex-basis: 100%;
+  gap: 0.75rem;
+  padding-left: 2rem;
+  font-size: 0.875rem;
+}
+
+.answer-status {
+  min-height: 1.5em;
+  font-weight: bold;
+  color: #a0111f;
+}
+
+.answer-status.answer-right {
+  color: #116329;
+}
+
+.primary-button {
+  padding: 0.75rem 1.5rem;
+  font: inherit;
+  font-weight: bold;
+  color: #fff;
+  cursor: pointer;
+  background: #1a1a1a;
+  border: none;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  background: #6b6b6b;
+}

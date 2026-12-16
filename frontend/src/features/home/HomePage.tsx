@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { SITE_NAME } from "@/shared/disclaimer";
 import { useQuestionBank } from "@/shared/question_bank/useQuestionBank";
 
@@ -26,6 +27,11 @@ function BankStatus() {
         </>
       );
     case "ready":
-      return <p>{state.bank.questions.length} questions ready</p>;
+      return (
+        <>
+          <p>{state.bank.questions.length} questions ready</p>
+          <Link to="/quiz">Start quiz</Link>
+        </>
+      );
   }
 }

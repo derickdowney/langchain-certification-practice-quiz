@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { expect, test, vi } from "vitest";
 import { HomePage } from "@/features/home/HomePage";
 import { SITE_NAME } from "@/shared/disclaimer";
@@ -16,7 +17,9 @@ function renderPage() {
   });
   render(
     <QueryClientProvider client={client}>
-      <HomePage />
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -30,7 +33,12 @@ test("shows how many questions are ready", async () => {
 
   expect(screen.getByRole("heading", { name: SITE_NAME })).toBeInTheDocument();
   expect(screen.getByText("Loading the questions…")).toBeInTheDocument();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
   expect(await screen.findByText("2 questions ready")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Start quiz" })).toHaveAttribute(
+    "href",
+    "/quiz",
+  );
 });
 
 test("offers to try again when the questions can't be loaded", async () => {

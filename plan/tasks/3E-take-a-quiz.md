@@ -71,4 +71,11 @@ A visitor can take a quiz of every question in the bank: shuffled, one question 
 - The owner has looked at one question of each type, before and after answering, including `placeholder-python-print` (code) and `placeholder-apples-left` (a long prompt). Stop the servers you started.
 
 ## Completion notes
-_Not started._
+- `logic.ts` has the names from step 1, plus `isAnswered(quiz)` and `isFinished(quiz)`. The quiz itself lives in `QuizInProgress`, inside `TakeQuizPage.tsx`.
+- `QuestionCard` takes `question`, `number`, `total`, `answer` (`null` until the question is answered), `onAnswer(selected)` and `onNext()`. What is selected before that is the card's own state.
+- "Check answer" also moves the focus to the button. Enter submits from a choice too, and the focus would be lost when the choices are disabled.
+- The heading's `scroll-margin-top` is 8rem, because the banner is 100 px tall on a phone. 3F's heading gets the focus too, so it needs the same.
+- `.primary-button` in `global.css` is for the main button of any screen.
+- In the tests, `Math.random` always gives 0. A shuffle then moves the first item to the end, so the order is known.
+- Checked in headless Chrome, at 1000 px and 320 px wide: a whole quiz with the keyboard alone, another order each time, no calls to our API between questions, and nothing scrolls sideways. The requests to `api.honeycomb.io` are traces.
+- The owner tried the quiz and approved it, then asked for answers in one click. That is task 3J, which replaces "Check answer".
