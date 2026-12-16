@@ -10,11 +10,13 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +36 quiz-Q&A.md
-badd +0 term://~/projects/langchain-quiz//26005:/bin/bash
+badd +1 quiz-Q&A.md
+badd +1 term://~/projects/langchain-quiz//26005:/bin/bash
+badd +0 ./
+badd +0 term://~/projects/langchain-quiz//13418:/bin/bash
 argglobal
 %argdel
-$argadd .
+$argadd ./
 edit quiz-Q&A.md
 let s:save_splitbelow = &splitbelow
 let s:save_splitright = &splitright
@@ -36,11 +38,11 @@ set winminheight=0
 set winheight=1
 set winminwidth=0
 set winwidth=1
-exe '1resize ' . ((&lines * 36 + 37) / 74)
-exe 'vert 1resize ' . ((&columns * 92 + 93) / 186)
-exe '2resize ' . ((&lines * 35 + 37) / 74)
-exe 'vert 2resize ' . ((&columns * 92 + 93) / 186)
-exe 'vert 3resize ' . ((&columns * 93 + 93) / 186)
+exe '1resize ' . ((&lines * 24 + 25) / 51)
+exe 'vert 1resize ' . ((&columns * 89 + 90) / 181)
+exe '2resize ' . ((&lines * 24 + 25) / 51)
+exe 'vert 2resize ' . ((&columns * 89 + 90) / 181)
+exe 'vert 3resize ' . ((&columns * 91 + 90) / 181)
 argglobal
 setlocal foldmethod=expr
 setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
@@ -50,11 +52,11 @@ setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
-let s:l = 36 - ((18 * winheight(0) + 17) / 35)
+let s:l = 1 - ((0 * winheight(0) + 11) / 23)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 36
+keepjumps 1
 normal! 0
 wincmd w
 argglobal
@@ -71,18 +73,19 @@ setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
-let s:l = 5 - ((4 * winheight(0) + 17) / 34)
+let s:l = 5 - ((4 * winheight(0) + 11) / 23)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
 keepjumps 5
-normal! 038|
+normal! 0
 wincmd w
 argglobal
-if bufexists(fnamemodify("quiz-Q&A.md", ":p")) | buffer quiz-Q&A.md | else | edit quiz-Q&A.md | endif
+if bufexists(fnamemodify("term://~/projects/langchain-quiz//13418:/bin/bash", ":p")) | buffer term://~/projects/langchain-quiz//13418:/bin/bash | else | edit term://~/projects/langchain-quiz//13418:/bin/bash | endif
 if &buftype ==# 'terminal'
-  silent file quiz-Q&A.md
+  silent file term://~/projects/langchain-quiz//13418:/bin/bash
 endif
+balt quiz-Q&A.md
 setlocal foldmethod=expr
 setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
 setlocal foldmarker={{{,}}}
@@ -91,18 +94,18 @@ setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
-let s:l = 36 - ((35 * winheight(0) + 35) / 71)
+let s:l = 1 - ((0 * winheight(0) + 24) / 48)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 36
+keepjumps 1
 normal! 0
 wincmd w
-exe '1resize ' . ((&lines * 36 + 37) / 74)
-exe 'vert 1resize ' . ((&columns * 92 + 93) / 186)
-exe '2resize ' . ((&lines * 35 + 37) / 74)
-exe 'vert 2resize ' . ((&columns * 92 + 93) / 186)
-exe 'vert 3resize ' . ((&columns * 93 + 93) / 186)
+exe '1resize ' . ((&lines * 24 + 25) / 51)
+exe 'vert 1resize ' . ((&columns * 89 + 90) / 181)
+exe '2resize ' . ((&lines * 24 + 25) / 51)
+exe 'vert 2resize ' . ((&columns * 89 + 90) / 181)
+exe 'vert 3resize ' . ((&columns * 91 + 90) / 181)
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf
