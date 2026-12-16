@@ -67,19 +67,19 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 
 ### Phase 4: Go live and on call
 Hosting is chosen: AWS Lambda and Neon, for about $1 a month. Read "Hosting" in `spec/architecture.md` before writing a task file for this phase.
-- [ ] **4A** [you] Decide whether the live site is hidden, or marked as a preview, while it serves placeholder questions, and what the disclaimer says until then. Record the answer in `spec/disclaimer.md` and `spec/scope.md`
+- [ ] **4A** [you] Decide whether the live site is hidden, or marked as a preview, while it serves placeholder questions, and what the disclaimer says until then. Record the answer in `spec/disclaimer.md` and `spec/scope.md` (needs 3I)
 - [ ] **4B** Production container image that runs on Lambda (through the Lambda Web Adapter) and anywhere else: one server for the built frontend and the API under `/api`, with no `.env` files in the image. The browser's `VITE_*` settings are build arguments, because Vite builds them into the JavaScript (needs 1H)
-- [ ] **4M** Make the backend work well on Lambda: read production secrets from Parameter Store at startup, send traces before each response ends, and allow for Neon waking up (the 3-second connection timeout in `shared/db.py` may be too short) (needs 1F) (added after 2A)
+- [ ] **4M** Make the backend work well on Lambda: read production secrets from Parameter Store at startup, send traces before each response ends, and allow for Neon waking up (the 3-second connection timeout in `shared/db.py` may be too short) (needs 1F, 4B) (added after 2A)
 - [ ] **4C** [you] Create the production accounts and secrets. In AWS, turn on MFA and a $5 budget alert before anything else. Create the Neon database (Free plan, `us-east-1`) and the production Honeycomb ingest keys, and put the secrets in Parameter Store. Check what Neon does when the Free plan's hours run out, and record it (needs 1E)
 - [ ] **4L** Terraform in `infra/` for the AWS setup: ECR, Lambda, API Gateway with a request limit, the HTTPS certificate, DNS, how long logs are kept, and the role GitHub deploys with. The domain name is a single variable. The owner points `langchain-quiz.com` at Route 53 (needs 4B, 4C, 4M) (added after 2A)
-- [ ] **4D** Deploy `main` automatically after CI passes: run migrations on Neon first, then release a new Lambda version, with the commit SHA as the app version. Keep the previous version, so that rolling back is one quick step (needs 1I, 3I, 4A, 4L)
+- [ ] **4D** Deploy `main` automatically after CI passes: run migrations on Neon first, then release a new Lambda version, with the commit SHA as the app version. Keep the previous version, so that rolling back is one quick step (needs 1I, 3H, 3I, 4A, 4L)
 - [ ] **4E** Import `content/` into production once for the first deploy, then whenever it changes on `main`, without a redeploy. GitHub Actions runs the import straight against Neon (needs 4D, 2D)
-- [ ] **4F** [you] Set up PagerDuty: account, phone app, notification rules, service, escalation policy, on-call schedule, and the connection from Honeycomb's production environment. Check whether the free plan includes change events and low-urgency incidents, and record the answer
-- [ ] **4G** Fault-injection setting for game days, off by default (needs 1D)
+- [ ] **4F** [you] Set up PagerDuty: account, phone app, notification rules, service, escalation policy, on-call schedule, and the connection from Honeycomb's production environment. The Free plan has low-urgency incidents but no change events (checked in December 2026): record that in `spec/on-call.md` (needs 1E)
+- [ ] **4G** Fault-injection setting for game days, off by default (needs 1D, 1F)
 - [ ] **4K** [you] Connect Honeycomb to Claude Code (the Honeycomb MCP server), so agents can check traces themselves. It requires Honeycomb Intelligence, which the owner couldn't turn on during 1E. Optional: if it still isn't available, record why and tick this anyway (needs 1E) (added during 1E)
-- [ ] **4H** First paging alert: a Honeycomb trigger on errors from `GET /api/question-bank` that pages through PagerDuty, with a runbook (needs 3A, 4D, 4F)
-- [ ] **4I** Each deploy adds a Honeycomb marker and sends a PagerDuty change event (needs 4D, 4F)
-- [ ] **4J** [you] First drill: break the question bank on purpose, handle the page, and write the first postmortem (needs 4G, 4H)
+- [ ] **4H** First paging alert: a Honeycomb trigger on errors from `GET /api/question-bank` that pages through PagerDuty, with a runbook (needs 3A, 4E, 4F)
+- [ ] **4I** Each deploy and each rollback adds a Honeycomb marker. PagerDuty change events are left out, because its Free plan doesn't include them (needs 4D)
+- [ ] **4J** [you] First drill: break the question bank on purpose, handle the page, and write the first postmortem (needs 4G, 4H, 4I)
 
 ### Phase 5: Quiz features
 - [ ] **5A** A quiz in progress survives a refresh and keeps the bank version it started with (needs 3E)
