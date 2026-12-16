@@ -470,7 +470,7 @@ Q: Do main agent's see subagents as "just another tool"?
 A: Yes
 
 Q: Does a subagent see the main agent's conversation?
-A: No. It only sees the task description that the main agent wrote for the subagent.
+A: No.
 
 Q: Can subagents ask the main agent follow-up questions?
 A: No
@@ -494,3 +494,106 @@ Q: Which of the following are good practices when declaring subagents?
 A: Tell it exactly what to return to the main agent.
 A: Use one subagent for many assignments. (e.g., one "researcher" subagent used to research 5 different competitors)
 A: Match the model to the job.
+
+Q: Each subagent starts with no memory of earlier calls
+A: True
+
+Q: How can agents and subagents communicate?
+A: The initial task description written by the agent for the subagent
+A: Accessing files within the shared filesystem
+
+Q: What happens if an agent calls `task` multiple times in one turn?
+A: Multiple subagents are spawned and run in parallel.
+
+Q: Where do you declare the "expected response format and length" for a subagent?
+A: In the subagent's `system_prompt` parameter
+
+Q: What happens if an agent wants to delegate work but no subagent's description is appropriate for the task?
+A: It runs the `general-purpose` subagent that is built into the Deep Agents harness.
+
+Q: Is the `general-purpose` agent synchronous or asynchronous?
+A: Asynchronous
+
+Q: Which of the following do subagents inherit from the main agent (unless explicitly overridden in subagent's configuration dictionary)?
+A: `model`
+A: `tools`
+A: `interrupt_on`
+A: `permissions`
+Wrong: `instructions.md`
+Wrong: skills
+Wrong: middleware
+Wrong: memory
+
+Q: How do you give a subagent skills?
+A: List them in its `skills` field, or list `"\skills\"` to give it all of them.
+
+Q: When do subagents see your `instructions.md`?
+A: Never
+
+Q: What's the difference between a "subagent" and an "async subagent"?
+A: After launching an "async subagent", the main agent keeps working. After launching a "subagent", the main agent pauses and waits for the response.
+
+Q: Can a user chat with a main agent while it waits for a subagent's reponse?
+A: No. The user can only chat with a main agent while it waits for an async subagent's response.
+
+Q: How do you change a "subagent" into an "async subagent"?
+A: Set its `async` parameter to `true`
+
+Q: An async subagent runs on what?
+A: It's own thread
+
+Q: Managed Agents builds each async subagent as its own:
+A: Graph
+
+Q: Managed Agents determines the async subagents in your application at:
+A: Build time
+Wrong: Run time
+
+Q: What happens to async subagents created by a function or a loop?
+A: They get no graph and fail to start.
+
+Q: Which tools come with every main agent?
+A: `start_async_task`
+A: `check_async_task`
+A: `update_async_task`
+A: `cancel_async_task`
+A: `list_async_task`
+
+Q: What happens when you run `mda eval` on a main agent that uses async subagents?
+A: The evaluation fails because `mda eval` runs without a LangSmith Agent Server
+
+Q: What happens if an async subagent reports back while the main agent is busy?
+A: The main agent receives the result before the next model call in the run.
+
+Q: What happens if an async subagent reports back while the main agent is idle?
+A: The subagent wakes up the main agent with a new run.
+
+Q: What happens if an async subagent reports back while the main agent is awaiting a response from a human-in-the-loop?
+A: The main agent receives the result after the human responds.
+
+Q: Can a subagent pause for approval from a human-in-the-loop?
+A: Yes
+
+Q: What happens when an async subagent's `mode` is set to `fork`?
+A: The subagent starts with a copy of the main agent's conversation
+
+Q: What happens when an async subagent's `update_strategy` is set to `enqueue`?
+A: New instructions are "queued" for the subagent to read after the current run ends instead of interrupting the current run
+
+Q: What happens when an async subagent's `notify_parent` is set to `False`?
+A: After a subagent finishes its run, it will not wake an idle main agent
+
+Q: How do you use an async subagent's `webhook` parameter?
+A: You pass in a URL that you want the subagent to call when it finishes its run
+
+Q: How do you use an async subagent's `graph_id` parameter?
+A: You don't. Managed Agents manages it for you.
+
+Q: How do you use an async subagent's `url` parameter?
+A: You don't. Managed Agents manages it for you.
+
+Q: How do you use an async subagent's `headers` parameter?
+A: You don't. Managed Agents manages it for you.
+
+Q: How do you use an async subagent's `runnable` parameter?
+A: You don't. Managed Agents manages it for you.
