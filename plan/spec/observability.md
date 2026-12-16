@@ -28,3 +28,13 @@ The project uses the Free plan through phase 6. Phase 4's first paging alert use
 - **Backend:** the OpenTelemetry Python SDK automatically instruments FastAPI, SQLAlchemy and outgoing HTTP calls. Custom spans and attributes come from a small helper in `shared/`. Data goes to Honeycomb over OTLP. In production the backend runs on Lambda, which pauses it between requests, so it must send its traces before each response ends (task 4M).
 - **Frontend:** Honeycomb's OpenTelemetry Web SDK (`@honeycombio/opentelemetry-web`) traces page loads, fetch calls, user interactions and Core Web Vitals, and passes trace context to the backend.
 - Keys come from environment variables and are never committed. The browser uses a write-only ingest key. An OpenTelemetry Collector can be added in front later.
+
+### Spans for what visitors do in a quiz
+The quiz runs in the browser without calling the API, so the frontend records these itself. Only `app.quiz.id`, a random ID made for each quiz, ties a quiz's spans together. They aren't in one trace.
+
+| Span | When | Attributes |
+|---|---|---|
+| all three | | `app.quiz.id`, `app.quiz.mode`, `app.quiz.order`, `app.quiz.question_count`, `app.bank.version` |
+| `quiz.start` | the first question appears | |
+| `quiz.answer` | an answer is submitted | `app.question.id`, `app.question.revision_id`, `app.question.type`, `app.question.section`, `app.answer.correct` |
+| `quiz.finish` | "See results" | `app.quiz.correct_count`, `app.quiz.score_percent` |

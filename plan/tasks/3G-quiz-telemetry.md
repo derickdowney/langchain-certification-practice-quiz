@@ -55,4 +55,9 @@ Every span carries the first group of attributes. Names are shown as Honeycomb s
 - The servers you started are stopped.
 
 ## Completion notes
-_Not started._
+- `recordAction` is in `frontend/src/shared/telemetry.ts`. Only `TakeQuizPage.tsx` calls it. Its `quizAttributes` function builds the attributes that every span carries: 5C, 5D and 5K put the real mode and settings there.
+- `startQuiz` takes the quiz's ID as its first argument.
+- The rounded-down percentage is worked out in `TakeQuizPage.tsx` as well as in `review_results/logic.ts`, because slices don't import each other and only two use it. If one changes, change both.
+- The new page test fails without the `useRef` guard, so it does catch a start that is recorded twice.
+- Checked in headless Chrome on the running site: Honeycomb accepted 1 `quiz.start`, 10 `quiz.answer` and 1 `quiz.finish` with the same ID. The owner then saw them in Honeycomb.
+- When looking for these spans, choose the dataset `langchain-quiz-web`. `langchain-quiz-api` has only the backend's spans, so `app.quiz.` fields don't appear there.

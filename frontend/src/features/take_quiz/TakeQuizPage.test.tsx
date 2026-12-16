@@ -9,10 +9,13 @@ import type {
   QuestionType,
 } from "@/shared/question_bank/bank";
 import { useQuestionBank } from "@/shared/question_bank/useQuestionBank";
+import { recordAction } from "@/shared/telemetry";
 
 vi.mock("@/shared/question_bank/useQuestionBank");
+vi.mock("@/shared/telemetry");
 
 beforeEach(() => {
+  vi.mocked(recordAction).mockClear();
   // A shuffle then moves the first item to the end.
   vi.spyOn(Math, "random").mockReturnValue(0);
 });
@@ -230,4 +233,55 @@ test("the arrow keys move between choices without submitting one", async () => {
   expect(status()).toHaveTextContent("Incorrect");
   expect(choice(/^Red Your answer$/)).toBeInTheDocument();
   expect(button("Next question")).toHaveFocus();
+});
+
+test("records the start, each answer and the finish once", async () => {
+  const user = userEvent.setup();
+  renderQuiz();
+  await answerSky(user);
+  await user.click(screen.getByRole("checkbox", { name: /Two/ }));
+  await user.click(button("Submit")); // Wrong: Four is even too.
+  await user.click(button("Next question"));
+  await user.click(choice(/False/));
+  await user.click(button("See results"));
+
+  const calls = vi.mocked(recordAction).mock.calls;
+  expect(calls.map(([name]) => name)).toEqual([
+    "quiz.start",
+    "quiz.answer",
+    "quiz.answer",
+    "quiz.answer",
+    "quiz.finish",
+  ]);
+  const quiz = {
+    "quiz.id": calls[0][1]["quiz.id"],
+    "quiz.mode": "practice",
+    "quiz.order": "shuffled",
+    "quiz.question_count": 3,
+    "bank.version": "a",
+  };
+  expect(quiz["quiz.id"]).toMatch(/^[0-9a-f-]{36}$/);
+  expect(calls[0][1]).toEqual(quiz);
+  expect(calls[1][1]).toEqual({
+    ...quiz,
+    "question.id": "What color is the sky?",
+    "question.revision_id": 1,
+    "question.type": "single_choice",
+    "question.section": "build",
+    "answer.correct": true,
+  });
+  expect(calls[2][1]).toEqual({
+    ...quiz,
+    "question.id": "Which are even?",
+    "question.revision_id": 1,
+    "question.type": "multiple_select",
+    "question.section": "build",
+    "answer.correct": false,
+  });
+  expect(calls[3][1]).toMatchObject(quiz);
+  expect(calls[4][1]).toEqual({
+    ...quiz,
+    "quiz.correct_count": 2,
+    "quiz.score_percent": 66,
+  });
 });

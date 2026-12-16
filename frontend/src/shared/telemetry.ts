@@ -1,4 +1,5 @@
 import { HoneycombWebSDK } from "@honeycombio/opentelemetry-web";
+import { trace } from "@opentelemetry/api";
 import { getWebAutoInstrumentations } from "@opentelemetry/auto-instrumentations-web";
 
 /**
@@ -24,4 +25,23 @@ export function startTelemetry(): void {
     },
     instrumentations: [getWebAutoInstrumentations()],
   }).start();
+}
+
+/**
+ * Record something the visitor did, as a span of its own. Each attribute's name gets the
+ * prefix `app.`. Does nothing unless `startTelemetry` started the tracing.
+ *
+ * Never pass personal data or text that the visitor typed.
+ */
+export function recordAction(
+  name: string,
+  attributes: Record<string, string | number | boolean>,
+): void {
+  const prefixed = Object.fromEntries(
+    Object.entries(attributes).map(([key, value]) => [`app.${key}`, value]),
+  );
+  trace
+    .getTracer("langchain-quiz-web")
+    .startSpan(name, { attributes: prefixed })
+    .end();
 }

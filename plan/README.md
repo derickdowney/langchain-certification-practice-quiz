@@ -62,7 +62,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [x] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer. Each question's choices are shuffled too, except true/false (needs 3B, 3C, 3D)
 - [x] **3J** Answer in one click: picking a choice submits it right away in single choice and true/false questions, which no longer have a button for it. Multiple select keeps its button, which says "Submit" instead of "Check answer". Moving between choices with the arrow keys must not submit one. Record the new behavior in `spec/quiz-modes.md`, and update the task files that rely on the old one (3G, 3H) (needs 3E) (added during 3E)
 - [x] **3F** Results summary: overall score and score per topic (needs 3E)
-- [ ] **3G** Custom spans and attributes for starting, answering and finishing a quiz (needs 1H, 3F, 3J)
+- [x] **3G** Custom spans and attributes for starting, answering and finishing a quiz (needs 1H, 3F, 3J)
 - [ ] **3H** Playwright end-to-end test of the skeleton, run in CI, starting with the disclaimer dialog. It uses its own copy of the placeholder content (`frontend/e2e/content/`) in its own database, `quiz_e2e`. Create that database both in the local init script and in a way that works on an existing volume (init scripts run only on an empty one), and in CI (needs 1I, 3F, 3I, 3J)
 - [x] **3I** Say clearly that the site is unofficial, as described in `spec/disclaimer.md`: the dialog on landing, the banner on every page, the titles, the link previews and a root `README.md` (needs 1G) (added after 2A)
 

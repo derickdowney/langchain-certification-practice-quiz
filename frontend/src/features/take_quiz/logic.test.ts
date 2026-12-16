@@ -53,7 +53,7 @@ test("shuffle gives a new list in the order that random picks", () => {
 });
 
 test("a quiz has every question once, shuffled, and nothing answered", () => {
-  const quiz = startQuiz(bank, zero);
+  const quiz = startQuiz("quiz-1", bank, zero);
 
   expect(quiz.questions.map((q) => q.id)).toEqual(["two", "three", "one"]);
   expect(quiz).toMatchObject({
@@ -65,7 +65,11 @@ test("a quiz has every question once, shuffled, and nothing answered", () => {
 });
 
 test("choices are shuffled and keep their ids, except true/false", () => {
-  const [trueFalse, multiple, single] = startQuiz(bank, zero).questions;
+  const [trueFalse, multiple, single] = startQuiz(
+    "quiz-1",
+    bank,
+    zero,
+  ).questions;
 
   expect(trueFalse.choices).toEqual(bank.questions[1].choices);
   for (const shuffled of [single, multiple]) {
@@ -80,24 +84,24 @@ test("choices are shuffled and keep their ids, except true/false", () => {
 
 test("starting a quiz doesn't change the bank", () => {
   const before = structuredClone(bank);
-  startQuiz(bank, zero);
+  startQuiz("quiz-1", bank, zero);
   expect(bank).toEqual(before);
 });
 
 test("the first answer to a question counts", () => {
-  const answered = answerQuestion(startQuiz(bank, zero), [1]);
+  const answered = answerQuestion(startQuiz("quiz-1", bank, zero), [1]);
   expect(answered.answers).toEqual([[1]]);
   expect(answerQuestion(answered, [0])).toBe(answered);
 });
 
 test("nextQuestion waits for an answer", () => {
-  const quiz = startQuiz(bank, zero);
+  const quiz = startQuiz("quiz-1", bank, zero);
   expect(nextQuestion(quiz)).toBe(quiz);
   expect(nextQuestion(answerQuestion(quiz, [0])).position).toBe(1);
 });
 
 test("the quiz is finished after the last question", () => {
-  let quiz = startQuiz(bank, zero);
+  let quiz = startQuiz("quiz-1", bank, zero);
   for (const choice of [0, 1, 2]) {
     expect(isFinished(quiz)).toBe(false);
     quiz = nextQuestion(answerQuestion(quiz, [choice]));
@@ -110,7 +114,7 @@ test("the quiz is finished after the last question", () => {
 });
 
 test("answeredQuestions pairs each question with its answer", () => {
-  let quiz = nextQuestion(answerQuestion(startQuiz(bank, zero), [1]));
+  let quiz = nextQuestion(answerQuestion(startQuiz("quiz-1", bank, zero), [1]));
   expect(answeredQuestions(quiz)).toEqual([
     { question: quiz.questions[0], selected: [1] },
   ]);

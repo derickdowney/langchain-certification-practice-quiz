@@ -2,6 +2,8 @@ import type { BankQuestion, QuestionBank } from "@/shared/question_bank/bank";
 
 /** A quiz in progress. Plain data, so it can be saved as JSON. */
 export interface Quiz {
+  /** A random ID, which ties the quiz's traces together. */
+  id: string;
   bankVersion: string;
   /** Every topic's path, in course order. */
   topics: string[][];
@@ -27,10 +29,12 @@ export function shuffle<T>(items: readonly T[], random: Random): T[] {
 }
 
 export function startQuiz(
+  id: string,
   bank: QuestionBank,
   random: Random = Math.random,
 ): Quiz {
   return {
+    id,
     bankVersion: bank.version,
     topics: bank.topics,
     questions: shuffle(bank.questions, random).map((question) =>

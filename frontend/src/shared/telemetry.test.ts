@@ -1,6 +1,7 @@
 import { HoneycombWebSDK } from "@honeycombio/opentelemetry-web";
+import { trace, type Tracer } from "@opentelemetry/api";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { startTelemetry } from "@/shared/telemetry";
+import { recordAction, startTelemetry } from "@/shared/telemetry";
 
 // Under Vitest the real SDK resolves to a Node build that does nothing, so mock it.
 const start = vi.hoisted(() => vi.fn());
@@ -19,6 +20,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 test("starts nothing without a key", () => {
@@ -48,4 +50,23 @@ test("starts the SDK with the key, version and environment", () => {
     }),
   );
   expect(start).toHaveBeenCalledOnce();
+});
+
+test("recordAction starts and ends one span, with prefixed attributes", () => {
+  const end = vi.fn();
+  const startSpan = vi.fn(() => ({ end }));
+  vi.spyOn(trace, "getTracer").mockReturnValue({
+    startSpan,
+  } as unknown as Tracer);
+
+  recordAction("quiz.finish", { "quiz.id": "a", "quiz.correct_count": 8 });
+
+  expect(startSpan).toHaveBeenCalledExactlyOnceWith("quiz.finish", {
+    attributes: { "app.quiz.id": "a", "app.quiz.correct_count": 8 },
+  });
+  expect(end).toHaveBeenCalledOnce();
+});
+
+test("recordAction does nothing when tracing never started", () => {
+  expect(() => recordAction("quiz.start", { "quiz.id": "a" })).not.toThrow();
 });
