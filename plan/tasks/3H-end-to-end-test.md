@@ -77,4 +77,10 @@ One command takes a real browser through the whole app: the disclaimer, the quiz
 - After the commit, the owner pushes (or asks you to, as in 1I step 3), and confirms that all three CI jobs pass on GitHub. If the new job fails, fix it, ask the owner to stage the fix, and commit it as `3H: Fix CI`.
 
 ## Completion notes
-_Not started._
+- `make e2e` takes about 10 seconds. The tests are in `frontend/e2e/quiz.spec.ts`, and the servers' settings in `frontend/playwright.config.ts`. Playwright 1.66.0.
+- `QUESTIONS` in `quiz.spec.ts` lists each prompt in `e2e/content/` with the choices to pick. The two wrong answers are the even numbers (only one of the two right choices) and "The sun is cold."
+- Every test starts in a clean browser, so it calls `acceptDisclaimer` first.
+- `make e2e` builds into `frontend/dist/`, as `make check` does. That build has no Honeycomb key.
+- ESLint also ignores `test-results/` and `playwright-report/`, which wasn't in the steps.
+- Checked on the owner's existing volume: `make e2e` passed each time, failed with one expected score changed, and left ports 8001 and 4173 free. `make import-questions` still reported no changes.
+- The CI job `e2e` runs only on GitHub, so it couldn't be tried before the push. If it fails, its Playwright report is attached to the run.

@@ -20,10 +20,13 @@ export default defineConfig({
   },
   server: {
     // 127.0.0.1, not localhost: the API listens only on IPv4, and Node may try ::1 first.
-    proxy: { "/api": "http://127.0.0.1:8000" },
+    // The end-to-end tests set API_URL. `vite preview` uses this proxy too.
+    proxy: { "/api": process.env.API_URL ?? "http://127.0.0.1:8000" },
   },
   test: {
     environment: "jsdom",
+    // Only src/: the files in e2e/ belong to Playwright.
+    include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: "src/test-setup.ts",
   },
 });

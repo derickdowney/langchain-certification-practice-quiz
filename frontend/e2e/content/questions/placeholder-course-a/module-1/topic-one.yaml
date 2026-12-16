@@ -1,0 +1,28 @@
+topic: [Placeholder Course A, Module 1, Topic One]
+questions:
+  - id: placeholder-sky-color
+    type: single_choice
+    section: build
+    prompt: What color is a clear daytime sky?
+    choices:
+      - text: Green
+      - text: Blue
+        correct: true
+      - text: Red
+      - text: Purple
+    sources: [placeholder]
+
+  - id: placeholder-even-numbers
+    type: multiple_select
+    section: test
+    tags: [placeholder-numbers]
+    prompt: Select all the even numbers.
+    choices:
+      - text: "2"
+        correct: true
+      - text: "3"
+      - text: "4"
+        correct: true
+      - text: "7"
+      - text: "9"
+    sources: [placeholder]

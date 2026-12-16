@@ -1,4 +1,4 @@
-# Runs the same Makefile targets as `make check`, so CI and local checks can't drift apart.
+# Runs the same Makefile targets as `make check` and `make e2e`, so CI and local checks can't drift apart.
 name: CI
 
 on:
@@ -60,3 +60,36 @@ jobs:
       - run: npm ci
         working-directory: frontend
       - run: make check-frontend
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: backend
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv sync --locked
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      # --with-deps adds the system libraries that the browser needs.
+      - run: npx playwright install --with-deps chromium --only-shell
+        working-directory: frontend
+      # See the credentials in the backend job.
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: make db-up
+      - run: make e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/

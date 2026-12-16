@@ -11,11 +11,11 @@ services:
     volumes:
       # Postgres 18 keeps its data in a version-named folder under this path.
       - pgdata:/var/lib/postgresql
-      # Runs only when the volume is empty: creates quiz_test. Use `make db-reset` otherwise.
+      # Runs only when the volume is empty: creates quiz_test and quiz_e2e. Use `make db-reset` otherwise.
       - ./docker/postgres/init:/docker-entrypoint-initdb.d
     healthcheck:
       # -h makes the check use TCP, so it can't pass on the temporary socket-only
-      # server that runs the init scripts before quiz_test exists.
+      # server that runs the init scripts before those databases exist.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "quiz", "-d", "quiz"]
       interval: 2s
       timeout: 5s

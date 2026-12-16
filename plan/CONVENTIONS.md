@@ -61,11 +61,12 @@ The Makefile must work with GNU Make 3.81, the version macOS ships. Each recipe 
 | `make dev-frontend` | Run the app on http://localhost:5173, passing `/api` calls to the API |
 | `make check-content` | Validate `content/` without a database |
 | `make import-questions` | Validate `content/` and sync it into the development database |
-| `make check` | Everything CI runs: lint, formatting, type checks (backend and frontend), tests, build and the content check. It runs the three targets below |
+| `make e2e` | The end-to-end tests, in a real browser, with their own servers, ports and database. CI runs them too, as a separate job |
+| `make check` | Everything else CI runs: lint, formatting, type checks (backend and frontend), tests, build and the content check. It runs the three targets below |
 | `make check-backend` / `make check-frontend` / `make check-content` | One part of `make check` each. In CI, the backend and frontend run as separate jobs, and the content check is a step in the backend job |
 | `make fmt` | Fix formatting and lint problems automatically where possible |
 
-`make check` needs Postgres running (`make db-up`), and it must pass before a task is done. If Docker isn't running, ask the owner to start Docker Desktop.
+`make check` needs Postgres running (`make db-up`), and it must pass before a task is done. A task that changes a page, or the API a page uses, must pass `make e2e` as well. If Docker isn't running, ask the owner to start Docker Desktop.
 
 **Dev servers.** Start `make dev-backend` and `make dev-frontend` in the background, never in the foreground, because they don't exit on their own. Stop the ones you started when your check is done. Both start child processes, so afterwards check that ports 8000 and 5173 are free (`lsof -i :8000`). Stop only servers you started.
 
@@ -132,7 +133,7 @@ src/
 ## Tests and content
 
 - Unit tests never read `content/`: they build their own fixtures, such as inline YAML. The content will change from placeholders to real questions, and tests must not break when it does.
-- End-to-end tests (from task 3H) never read `content/`. They use their own copy of the placeholder content in `frontend/e2e/content/`, imported with `import-questions --content-dir` into their own database, `quiz_e2e`. Real questions added in phase 8 therefore never change what they see, and they never touch the development database.
+- End-to-end tests (`frontend/e2e/`, run with `make e2e`) never read `content/`. They use their own copy of the placeholder content in `frontend/e2e/content/`, imported with `import-questions --content-dir` into their own database, `quiz_e2e`. Real questions added in phase 8 therefore never change what they see, and they never touch the development database.
 - The grading rule exists in both languages: `backend/shared/grading.py` and `frontend/src/shared/grading.ts`. Both are tested against `frontend/src/shared/grading-cases.json`, so a change to the rule starts with that file.
 
 ## Telemetry
