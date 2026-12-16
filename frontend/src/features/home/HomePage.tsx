@@ -1,24 +1,31 @@
-import { useQuery } from "@tanstack/react-query";
-import { apiGet } from "@/shared/api";
 import { SITE_NAME } from "@/shared/disclaimer";
+import { useQuestionBank } from "@/shared/question_bank/useQuestionBank";
 
 // Placeholder: task 5C replaces this page with the quiz setup screen.
 export function HomePage() {
-  const health = useQuery({
-    queryKey: ["health"],
-    queryFn: () => apiGet<{ status: string }>("/health"),
-  });
-
-  const status = health.isPending
-    ? "checking…"
-    : health.isError
-      ? "unreachable"
-      : "ok";
-
   return (
     <main>
       <h1>{SITE_NAME}</h1>
-      <p>API: {status}</p>
+      <BankStatus />
     </main>
   );
+}
+
+function BankStatus() {
+  const state = useQuestionBank();
+  switch (state.status) {
+    case "loading":
+      return <p>Loading the questions…</p>;
+    case "error":
+      return (
+        <>
+          <p>The questions couldn't be loaded.</p>
+          <button type="button" onClick={state.retry}>
+            Try again
+          </button>
+        </>
+      );
+    case "ready":
+      return <p>{state.bank.questions.length} questions ready</p>;
+  }
 }

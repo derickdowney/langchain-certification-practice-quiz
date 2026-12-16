@@ -118,10 +118,11 @@ src/
   features/<verb_noun>/    logic.ts: pure functions and types, with no React and no browser APIs
                            logic.test.ts
                            <Name>Page.tsx and other components, each with a *.test.tsx
-  shared/                  api.ts, telemetry.ts, grading.ts, the question bank cache, ui/ building blocks
+  shared/                  api.ts, telemetry.ts, grading.ts, question_bank/ (the bank, kept in IndexedDB), ui/ building blocks
 ```
 
 - Data from the server goes through TanStack Query, and every call to the API goes through `shared/api.ts`.
+- Screens get the question bank only through `useQuestionBank()` in `shared/question_bank/`. `BANK_FORMAT` in its `bank.ts` and in `backend/features/get_question_bank/handler.py` always change together.
 - The slice rules above apply here too: features don't import each other, and `shared/` stays small.
 - Unit tests use Vitest and React Testing Library and sit next to the code they test. Playwright end-to-end tests go in `frontend/e2e/` (from task 3H).
 - The site is unofficial. Every page shows the banner from [spec/disclaimer.md](spec/disclaimer.md) (from task 3I), and no text may suggest a connection with LangChain or the real exam.

@@ -1,8 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { HomePage } from "@/features/home/HomePage";
 import { SITE_NAME } from "@/shared/disclaimer";
+
+// jsdom has no IndexedDB, so these tests always download the bank.
+const bankResponse = () =>
+  Response.json({ format: 1, version: "a", topics: [], questions: [{}, {}] });
 
 function renderPage() {
   // retry: false, because the default retries would outlast the test's timeout.
@@ -16,24 +21,28 @@ function renderPage() {
   );
 }
 
-test("shows that the API is ok", async () => {
+test("shows how many questions are ready", async () => {
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => Response.json({ status: "ok", database: "ok" })),
+    vi.fn(async () => bankResponse()),
   );
   renderPage();
 
   expect(screen.getByRole("heading", { name: SITE_NAME })).toBeInTheDocument();
-  expect(screen.getByText("API: checking…")).toBeInTheDocument();
-  expect(await screen.findByText("API: ok")).toBeInTheDocument();
+  expect(screen.getByText("Loading the questions…")).toBeInTheDocument();
+  expect(await screen.findByText("2 questions ready")).toBeInTheDocument();
 });
 
-test("shows that the API is unreachable on an error", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => Response.json({}, { status: 503 })),
-  );
+test("offers to try again when the questions can't be loaded", async () => {
+  const fetchMock = vi.fn(async () => Response.json({}, { status: 503 }));
+  vi.stubGlobal("fetch", fetchMock);
   renderPage();
 
-  expect(await screen.findByText("API: unreachable")).toBeInTheDocument();
+  expect(
+    await screen.findByText("The questions couldn't be loaded."),
+  ).toBeInTheDocument();
+
+  fetchMock.mockImplementation(async () => bankResponse());
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("2 questions ready")).toBeInTheDocument();
 });

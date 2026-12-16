@@ -67,4 +67,9 @@ The browser downloads the question bank once and keeps it in IndexedDB. On later
 - The servers you started are stopped.
 
 ## Completion notes
-_Not started._
+- `src/shared/question_bank/` has `bank.ts`, `store.ts` and `useQuestionBank.ts`, with the names from the steps. The hook's result type is exported as `QuestionBankState`.
+- Versions: idb 8.0.4, fake-indexeddb 6.2.9.
+- When a newer bank arrives, `bank` changes on any screen that is open. 3E must keep the bank its quiz started with.
+- A component test that doesn't import `fake-indexeddb/auto` has no IndexedDB, so the hook just downloads the bank. Stubbing `fetch` is then enough, as in `HomePage.test.tsx`.
+- `apiGet` now has no callers outside its tests. It stays for phase 6.
+- Checked in headless Chrome: 200 on the first visit, 304 after a reload, "10 questions ready" with the backend stopped, the error after about 7 seconds with no copy, and then "Try again" worked. With the backend stopped, Vite's proxy answers 502.
