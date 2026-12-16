@@ -1,25 +1,30 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useState, type ReactNode } from "react";
 import {
   answerQuestion,
   isAnswered,
   isFinished,
   nextQuestion,
   startQuiz,
+  type Quiz,
 } from "@/features/take_quiz/logic";
 import { QuestionCard } from "@/features/take_quiz/QuestionCard";
 import type { QuestionBank } from "@/shared/question_bank/bank";
 import { useQuestionBank } from "@/shared/question_bank/useQuestionBank";
 
-export function TakeQuizPage() {
+interface TakeQuizPageProps {
+  /** Shown once the quiz is finished. The results are another slice, so the host passes them in. */
+  renderResults: (quiz: Quiz) => ReactNode;
+}
+
+export function TakeQuizPage({ renderResults }: TakeQuizPageProps) {
   return (
     <main>
-      <QuizLoader />
+      <QuizLoader renderResults={renderResults} />
     </main>
   );
 }
 
-function QuizLoader() {
+function QuizLoader({ renderResults }: TakeQuizPageProps) {
   const state = useQuestionBank();
   switch (state.status) {
     case "loading":
@@ -37,23 +42,20 @@ function QuizLoader() {
       return state.bank.questions.length === 0 ? (
         <p>There are no questions yet.</p>
       ) : (
-        <QuizInProgress bank={state.bank} />
+        <QuizInProgress bank={state.bank} renderResults={renderResults} />
       );
   }
 }
 
-function QuizInProgress({ bank }: { bank: QuestionBank }) {
+function QuizInProgress({
+  bank,
+  renderResults,
+}: TakeQuizPageProps & { bank: QuestionBank }) {
   // Built once, so a newer bank that arrives in the background doesn't change this quiz.
   const [quiz, setQuiz] = useState(() => startQuiz(bank));
 
   if (isFinished(quiz)) {
-    // Placeholder: task 3F shows the results here.
-    return (
-      <>
-        <h1>Quiz finished</h1>
-        <Link to="/">Back to the start</Link>
-      </>
-    );
+    return renderResults(quiz);
   }
 
   const question = quiz.questions[quiz.position];

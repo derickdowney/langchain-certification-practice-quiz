@@ -65,3 +65,13 @@ export function answerQuestion(quiz: Quiz, selected: readonly number[]): Quiz {
 export function nextQuestion(quiz: Quiz): Quiz {
   return isAnswered(quiz) ? { ...quiz, position: quiz.position + 1 } : quiz;
 }
+
+/** Each answered question with the ids of its selected choices, in quiz order. */
+export function answeredQuestions(
+  quiz: Quiz,
+): { question: BankQuestion; selected: number[] }[] {
+  return quiz.answers.map((selected, i) => ({
+    question: quiz.questions[i],
+    selected,
+  }));
+}

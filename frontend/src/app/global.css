@@ -121,14 +121,18 @@ body {
 
 .question-card h1 {
   font-size: 1.25rem;
+}
 
+.question-card h1,
+.results h1 {
   /* Taller than the disclaimer banner, even when its text wraps on a phone. The banner sticks to
      the top, and would otherwise cover the heading. */
   scroll-margin-top: 8rem;
 }
 
 /* It only gets the focus so that screen readers announce it. */
-.question-card h1:focus {
+.question-card h1:focus,
+.results h1:focus {
   outline: none;
 }
 
@@ -228,4 +232,52 @@ fieldset:disabled .choice {
 .primary-button:disabled {
   cursor: not-allowed;
   background: #6b6b6b;
+}
+
+/* The results of a quiz (ResultsSummary). */
+
+.results h2 {
+  margin: 2rem 0 1rem;
+  font-size: 1.25rem;
+}
+
+.results table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+}
+
+.results caption {
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+  text-align: left;
+}
+
+.results th,
+.results td {
+  padding: 0.5rem 0;
+  vertical-align: top;
+  border-top: 1px solid #767676;
+}
+
+.results th {
+  font-weight: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Long topic paths wrap, so the scores stay visible. */
+.results td {
+  padding-left: 1rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* The score says the same in words, for anyone who can't tell the colors apart. */
+.results .topics-all-correct tbody {
+  color: #116329;
+}
+
+.results .topics-missed tbody {
+  color: #a0111f;
 }

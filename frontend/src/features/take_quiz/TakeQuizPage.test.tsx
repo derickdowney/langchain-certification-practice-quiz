@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
-import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TakeQuizPage } from "@/features/take_quiz/TakeQuizPage";
 import type {
@@ -67,9 +66,11 @@ const bank: QuestionBank = {
 
 const page = (
   <StrictMode>
-    <MemoryRouter>
-      <TakeQuizPage />
-    </MemoryRouter>
+    <TakeQuizPage
+      renderResults={(quiz) => (
+        <p>Finished with {JSON.stringify(quiz.answers)}</p>
+      )}
+    />
   </StrictMode>
 );
 
@@ -195,7 +196,7 @@ test("a newer bank doesn't change a quiz in progress", async () => {
   ).toBeInTheDocument();
 });
 
-test("the last question leads to the end", async () => {
+test("the last question leads to the results, with every answer", async () => {
   const user = userEvent.setup();
   renderQuiz();
   await answerSky(user);
@@ -208,10 +209,7 @@ test("the last question leads to the end", async () => {
   await user.click(choice(/False/));
   await user.click(button("See results"));
 
-  expect(
-    screen.getByRole("heading", { name: "Quiz finished" }),
-  ).toBeInTheDocument();
-  expect(screen.getByRole("link")).toHaveAttribute("href", "/");
+  expect(screen.getByText("Finished with [[1],[0,2],[1]]")).toBeInTheDocument();
 });
 
 test("the arrow keys move between choices without submitting one", async () => {

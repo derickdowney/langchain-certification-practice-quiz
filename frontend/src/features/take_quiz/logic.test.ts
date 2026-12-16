@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  answeredQuestions,
   answerQuestion,
   isFinished,
   nextQuestion,
@@ -106,4 +107,17 @@ test("the quiz is finished after the last question", () => {
   expect(quiz.answers).toEqual([[0], [1], [2]]);
   expect(answerQuestion(quiz, [0])).toBe(quiz);
   expect(nextQuestion(quiz)).toBe(quiz);
+});
+
+test("answeredQuestions pairs each question with its answer", () => {
+  let quiz = nextQuestion(answerQuestion(startQuiz(bank, zero), [1]));
+  expect(answeredQuestions(quiz)).toEqual([
+    { question: quiz.questions[0], selected: [1] },
+  ]);
+
+  quiz = answerQuestion(quiz, [0, 2]);
+  expect(answeredQuestions(quiz)[1]).toEqual({
+    question: quiz.questions[1],
+    selected: [0, 2],
+  });
 });

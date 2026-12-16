@@ -122,6 +122,7 @@ src/
 ```
 
 - Data from the server goes through TanStack Query, and every call to the API goes through `shared/api.ts`.
+- When one slice's screen must show another's, the host passes it in as a prop. `routes.tsx` does this with `TakeQuizPage`'s `renderResults`.
 - Screens get the question bank only through `useQuestionBank()` in `shared/question_bank/`. `BANK_FORMAT` in its `bank.ts` and in `backend/features/get_question_bank/handler.py` always change together.
 - The slice rules above apply here too: features don't import each other, and `shared/` stays small.
 - Unit tests use Vitest and React Testing Library and sit next to the code they test. Playwright end-to-end tests go in `frontend/e2e/` (from task 3H).
