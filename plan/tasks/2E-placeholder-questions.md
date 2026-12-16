@@ -34,8 +34,8 @@ Write one file per leaf topic, at the path the rules in `content/README.md` requ
 | 2 | A › Module 1 › Topic One | `placeholder-even-numbers` | multiple_select | test | Several correct choices | Select all the even numbers. (2, 4; not 3, 7, 9) |
 | 3 | A › Module 1 › Topic Two › Subtopic Alpha | `placeholder-python-print` | single_choice | build | A fenced code block in the prompt, inline code in the choices | What does this print? with `print(2 + 3)` in a `python` block (`5`; `23`, `2 + 3`, an error) |
 | 4 | A › Module 1 › Topic Two › Subtopic Alpha | `placeholder-water-is-wet` | true_false | deploy | A true answer | Water is wet. (True) |
-| 5 | A › Module 1 › Topic Two › Subtopic Beta | `placeholder-python-dict` | single_choice | deploy | Code in the choices; the minimum of 3 choices | Which of these creates a Python dictionary? (`{"a": 1}`; `["a", 1]`, `("a", 1)`) |
-| 6 | A › Module 1 › Topic Two › Subtopic Beta | `placeholder-not-a-fruit` | single_choice | monitor | A **NOT** question; the maximum of 6 choices | Which of these is **NOT** a fruit? (Carrot; Apple, Banana, Cherry, Grape, Mango) |
+| 5 | A › Module 1 › Topic Two › Subtopic Beta | `placeholder-python-dict` | single_choice | deploy | Code in the choices | Which of these creates a Python dictionary? (`{"a": 1}`; `["a", 1]`, `("a", 1)`, `"a: 1"`) |
+| 6 | A › Module 1 › Topic Two › Subtopic Beta | `placeholder-not-a-fruit` | single_choice | monitor | A **NOT** question | Which of these is **NOT** a fruit? (Carrot; Apple, Banana, Cherry) |
 | 7 | A › Module 2 › Topic Three | `placeholder-greater-than-ten` | multiple_select | test | A multiple select with only one correct choice | Select all the numbers greater than 10. (12; not 3, 7, 9) |
 | 8 | A › Module 2 › Topic Three | `placeholder-apples-left` | single_choice | build | A long scenario prompt with paragraphs, a bulleted list and bold text, to test layout | A short story about apples bought, eaten and given away, ending "How many apples are left?" |
 | 9 | B › Module 1 › Topic Four | `placeholder-sun-is-cold` | true_false | deploy | A false answer | The sun is cold. (False) |
@@ -72,3 +72,4 @@ In YAML, a choice text that starts with a backtick must be quoted, e.g. ``text: 
 - `placeholder-apples-left` is the longest prompt: four paragraphs and a list. Its answer is 5.
 - `content/questions/.gitkeep` stays, so the folder still exists when 8L removes the placeholders.
 - The development database holds all 10 questions, each at revision 1, as bank version `fc7313207e5e7c39`.
+- Changed during 3B: `placeholder-python-dict` and `placeholder-not-a-fruit` now have 4 choices each, to fit the new limits (2A's notes). The bank version above is the one from before that.

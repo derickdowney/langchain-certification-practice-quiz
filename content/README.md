@@ -83,6 +83,7 @@ questions:
         correct: true
       - text: "22"
       - text: "`2 + 2`"
+      - text: It raises an error
     sources:
       - https://docs.python.org/3/tutorial/introduction.html
     tags: [arithmetic, python]
@@ -133,9 +134,9 @@ An `id` is permanent. Saved quiz results refer to it, so don't change it when yo
 Changing a question's tags doesn't count as editing the question, because it still asks the same thing.
 
 ### Rules for each type
-- **`single_choice`**: 3 to 6 choices, and exactly one has `correct: true`.
-- **`multiple_select`**: 4 to 8 choices. At least one has `correct: true`, and at least one doesn't.
-- **`true_false`**: has `answer`, and no `choices`.
+- **`single_choice`**: exactly 4 choices, and exactly one has `correct: true`.
+- **`multiple_select`**: 4 to 10 choices. At least one has `correct: true`, and at least one doesn't.
+- **`true_false`**: has `answer`, and no `choices`. The app shows two: True and False.
 
 ### Rules for choices
 - Each choice has a `text`, in Markdown. It can't be empty.

@@ -74,8 +74,8 @@ Collect every error rather than stopping at the first one.
   - `id` matches `^[a-z0-9]+(-[a-z0-9]+)*$`, is at most 80 characters long, and is unique across all files.
   - `type` and `section` are one of the listed values.
   - `prompt` is not empty.
-  - `single_choice`: 3–6 choices, with exactly one `correct: true`.
-  - `multiple_select`: 4–8 choices, with at least one correct and at least one not.
+  - `single_choice`: exactly 4 choices, with exactly one `correct: true`.
+  - `multiple_select`: 4–10 choices, with at least one correct and at least one not.
   - `true_false`: has `answer: true` or `answer: false`, and no `choices`. No other type may have `answer`.
   - Each choice has a non-empty `text`. `correct` defaults to `false`. Choice texts are unique within a question.
   - `sources` lists at least one non-empty string.
@@ -136,3 +136,4 @@ Collect every error rather than stopping at the first one.
 - `content/README.md` doesn't name a command for the check yet. 2B should add `make check-content` to it.
 - `Question.tags` is a sorted tuple, so the order in the file doesn't matter. Tags are checked against `tags.yaml` only when that file can be read.
 - `types-PyYAML` is a dev dependency.
+- Changed during 3B, at the owner's request: `single_choice` has exactly 4 choices (it was 3–6), and `multiple_select` has 4–10 (it was 4–8). The rules above show the new limits.

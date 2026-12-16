@@ -118,7 +118,7 @@ src/
   features/<verb_noun>/    logic.ts: pure functions and types, with no React and no browser APIs
                            logic.test.ts
                            <Name>Page.tsx and other components, each with a *.test.tsx
-  shared/                  api.ts, telemetry.ts, the question bank cache, ui/ building blocks
+  shared/                  api.ts, telemetry.ts, grading.ts, the question bank cache, ui/ building blocks
 ```
 
 - Data from the server goes through TanStack Query, and every call to the API goes through `shared/api.ts`.
@@ -131,6 +131,7 @@ src/
 
 - Unit tests never read `content/`: they build their own fixtures, such as inline YAML. The content will change from placeholders to real questions, and tests must not break when it does.
 - End-to-end tests (from task 3H) never read `content/`. They use their own copy of the placeholder content in `frontend/e2e/content/`, imported with `import-questions --content-dir` into their own database, `quiz_e2e`. Real questions added in phase 8 therefore never change what they see, and they never touch the development database.
+- The grading rule exists in both languages: `backend/shared/grading.py` and `frontend/src/shared/grading.ts`. Both are tested against `frontend/src/shared/grading-cases.json`, so a change to the rule starts with that file.
 
 ## Telemetry
 

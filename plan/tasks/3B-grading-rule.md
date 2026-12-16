@@ -70,4 +70,7 @@ An answer is the list of the ids of the choices the user selected. It is right o
 - Changing one `"right"` value in the JSON file makes both commands fail. Change it back afterwards.
 
 ## Completion notes
-_Not started._
+- `is_correct(choices, selected)` is in `backend/shared/grading.py`, and `isCorrect(choices, selected)` in `frontend/src/shared/grading.ts`. Both run 14 cases: the 12 in the table, and two with ten choices. The rule itself has no limit on the number of choices; the content check sets that (2A).
+- Both compare sets of ids. Neither has a special case for an empty answer: it is wrong because every question has at least one correct choice, which the import checks.
+- Flipping one `"right"` value made one test fail in each language.
+- For 3E and 6E: both functions ignore a choice's other fields, so pass the choices as they come from the bank or the database.

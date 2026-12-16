@@ -8,6 +8,7 @@ questions:
     choices:
       - text: '`["a", 1]`'
       - text: '`("a", 1)`'
+      - text: '`"a: 1"`'
       - text: '`{"a": 1}`'
         correct: true
     sources: [placeholder]
@@ -22,6 +23,4 @@ questions:
       - text: Cherry
       - text: Carrot
         correct: true
-      - text: Grape
-      - text: Mango
     sources: [placeholder]

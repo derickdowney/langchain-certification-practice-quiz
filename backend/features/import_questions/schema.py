@@ -24,7 +24,7 @@ QUESTION_ID_MAX_LENGTH = 80
 TAG_MAX_LENGTH = 40
 
 # The fewest and most choices each type may have.
-CHOICE_LIMITS = {"single_choice": (3, 6), "multiple_select": (4, 8)}
+CHOICE_LIMITS = {"single_choice": (4, 4), "multiple_select": (4, 10)}
 
 # The error type of BrokenRules, whose `problems` the handler reports one by one.
 BROKEN_RULES = "broken_rules"
@@ -94,8 +94,9 @@ class QuestionEntry(_Strict):
             fewest, most = CHOICE_LIMITS[question_type]
             count = len(choices or [])
             if not fewest <= count <= most:
+                needed = f"exactly {most}" if fewest == most else f"{fewest} to {most}"
                 problems.append(
-                    f"a {question_type} question needs {fewest} to {most} choices, but has {count}"
+                    f"a {question_type} question needs {needed} choices, but has {count}"
                 )
             correct = sum(choice.correct for choice in choices or [])
             if question_type == "single_choice" and count and correct != 1:

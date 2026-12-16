@@ -1,0 +1,356 @@
+[
+  {
+    "name": "one correct choice, selected",
+    "choices": [
+      {
+        "id": 0,
+        "correct": false
+      },
+      {
+        "id": 1,
+        "correct": true
+      },
+      {
+        "id": 2,
+        "correct": false
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [1],
+    "right": true
+  },
+  {
+    "name": "one correct choice, another selected",
+    "choices": [
+      {
+        "id": 0,
+        "correct": false
+      },
+      {
+        "id": 1,
+        "correct": true
+      },
+      {
+        "id": 2,
+        "correct": false
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [0],
+    "right": false
+  },
+  {
+    "name": "true/false, right",
+    "choices": [
+      {
+        "id": 0,
+        "correct": true
+      },
+      {
+        "id": 1,
+        "correct": false
+      }
+    ],
+    "selected": [0],
+    "right": true
+  },
+  {
+    "name": "true/false, wrong",
+    "choices": [
+      {
+        "id": 0,
+        "correct": true
+      },
+      {
+        "id": 1,
+        "correct": false
+      }
+    ],
+    "selected": [1],
+    "right": false
+  },
+  {
+    "name": "all the correct choices, in another order",
+    "choices": [
+      {
+        "id": 0,
+        "correct": true
+      },
+      {
+        "id": 1,
+        "correct": false
+      },
+      {
+        "id": 2,
+        "correct": true
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [2, 0],
+    "right": true
+  },
+  {
+    "name": "a correct choice missing",
+    "choices": [
+      {
+        "id": 0,
+        "correct": true
+      },
+      {
+        "id": 1,
+        "correct": false
+      },
+      {
+        "id": 2,
+        "correct": true
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [0],
+    "right": false
+  },
+  {
+    "name": "a wrong choice added",
+    "choices": [
+      {
+        "id": 0,
+        "correct": true
+      },
+      {
+        "id": 1,
+        "correct": false
+      },
+      {
+        "id": 2,
+        "correct": true
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [0, 1, 2],
+    "right": false
+  },
+  {
+    "name": "the right number of choices, but one is wrong",
+    "choices": [
+      {
+        "id": 0,
+        "correct": true
+      },
+      {
+        "id": 1,
+        "correct": false
+      },
+      {
+        "id": 2,
+        "correct": true
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [0, 1],
+    "right": false
+  },
+  {
+    "name": "nothing selected",
+    "choices": [
+      {
+        "id": 0,
+        "correct": false
+      },
+      {
+        "id": 1,
+        "correct": true
+      },
+      {
+        "id": 2,
+        "correct": false
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [],
+    "right": false
+  },
+  {
+    "name": "the correct choice listed twice",
+    "choices": [
+      {
+        "id": 0,
+        "correct": false
+      },
+      {
+        "id": 1,
+        "correct": true
+      },
+      {
+        "id": 2,
+        "correct": false
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [1, 1],
+    "right": true
+  },
+  {
+    "name": "one of two correct choices, listed twice",
+    "choices": [
+      {
+        "id": 0,
+        "correct": true
+      },
+      {
+        "id": 1,
+        "correct": false
+      },
+      {
+        "id": 2,
+        "correct": true
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [0, 0],
+    "right": false
+  },
+  {
+    "name": "an id the question doesn't have",
+    "choices": [
+      {
+        "id": 0,
+        "correct": true
+      },
+      {
+        "id": 1,
+        "correct": false
+      },
+      {
+        "id": 2,
+        "correct": false
+      },
+      {
+        "id": 3,
+        "correct": false
+      }
+    ],
+    "selected": [0, 9],
+    "right": false
+  },
+  {
+    "name": "ten choices, all the correct ones selected",
+    "choices": [
+      {
+        "id": 0,
+        "correct": false
+      },
+      {
+        "id": 1,
+        "correct": true
+      },
+      {
+        "id": 2,
+        "correct": false
+      },
+      {
+        "id": 3,
+        "correct": false
+      },
+      {
+        "id": 4,
+        "correct": true
+      },
+      {
+        "id": 5,
+        "correct": false
+      },
+      {
+        "id": 6,
+        "correct": false
+      },
+      {
+        "id": 7,
+        "correct": false
+      },
+      {
+        "id": 8,
+        "correct": false
+      },
+      {
+        "id": 9,
+        "correct": true
+      }
+    ],
+    "selected": [9, 1, 4],
+    "right": true
+  },
+  {
+    "name": "ten choices, a correct one missing",
+    "choices": [
+      {
+        "id": 0,
+        "correct": false
+      },
+      {
+        "id": 1,
+        "correct": true
+      },
+      {
+        "id": 2,
+        "correct": false
+      },
+      {
+        "id": 3,
+        "correct": false
+      },
+      {
+        "id": 4,
+        "correct": true
+      },
+      {
+        "id": 5,
+        "correct": false
+      },
+      {
+        "id": 6,
+        "correct": false
+      },
+      {
+        "id": 7,
+        "correct": false
+      },
+      {
+        "id": 8,
+        "correct": false
+      },
+      {
+        "id": 9,
+        "correct": true
+      }
+    ],
+    "selected": [1, 4],
+    "right": false
+  }
+]

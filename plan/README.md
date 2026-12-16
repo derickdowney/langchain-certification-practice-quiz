@@ -56,7 +56,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 
 ### Phase 3: Walking skeleton
 - [x] **3A** Serve the published bank, including each question's tags, at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 1F, 2D, 2E)
-- [ ] **3B** Grading rule in the backend and frontend `shared/` folders, both tested against one shared set of cases (needs 1G, 2A)
+- [x] **3B** Grading rule in the backend and frontend `shared/` folders, both tested against one shared set of cases (needs 1G, 2A)
 - [ ] **3C** Cache the bank in IndexedDB, start from it, and refresh it in the background (needs 1G, 3A)
 - [ ] **3D** Markdown and code display component (needs 1G)
 - [ ] **3E** Take a quiz of all questions, shuffled, one at a time, with right/wrong shown after each answer. Each question's choices are shuffled too, except true/false (needs 3B, 3C, 3D)

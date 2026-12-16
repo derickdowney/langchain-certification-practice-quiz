@@ -49,6 +49,7 @@ questions:
       - text: " 4 "
         correct: true
       - text: "5"
+      - text: "6"
     sources: [https://example.com/sums]
   - id: sums-are-fun
     type: true_false
@@ -118,7 +119,7 @@ def question(**fields: str) -> str:
         "type": "single_choice",
         "section": "build",
         "prompt": "What?",
-        "choices": choices_yaml(True, False, False),
+        "choices": choices_yaml(True, False, False, False),
         "sources": "[a book]",
     }
     lines = [f"{key}: {value}" for key, value in (defaults | fields).items() if value]
@@ -146,12 +147,24 @@ def test_normalizes_valid_content() -> None:
     assert (single.type, single.section) == ("single_choice", "build")
     assert single.topic == ("Course", "Basics", "Sums")
     assert single.prompt == "What is 2 + 2?"
-    assert single.choices == (Choice(0, "3", False), Choice(1, "4", True), Choice(2, "5", False))
+    assert single.choices == (
+        Choice(0, "3", False),
+        Choice(1, "4", True),
+        Choice(2, "5", False),
+        Choice(3, "6", False),
+    )
     assert single.sources == ("https://example.com/sums",)
     assert true_false.choices == (Choice(0, "True", True), Choice(1, "False", False))
     assert single.tags == ()
     assert true_false.tags == ("arithmetic", "easy")  # sorted
     assert [c.correct for c in multiple.choices] == [True, True, False, False]
+
+
+@pytest.mark.parametrize("count", [4, 10])
+def test_multiple_select_takes_4_to_10_choices(count: int) -> None:
+    choices = choices_yaml(True, *[False] * (count - 1))
+    [q] = bank_of(OUTLINE, {SUMS_PATH: question(type="multiple_select", choices=choices)}).questions
+    assert len(q.choices) == count
 
 
 def test_a_false_answer_marks_false_as_correct() -> None:
@@ -188,7 +201,7 @@ def test_content_hash_is_the_sha256_of_the_canonical_json() -> None:
         {"type": "multiple_select", "choices": choices_yaml(True, False, False, False)},
         {"section": "test"},
         {"prompt": "Why?"},
-        {"choices": choices_yaml(False, True, False)},
+        {"choices": choices_yaml(False, True, False, False)},
         {"sources": "[another book]"},
     ],
 )
@@ -346,29 +359,29 @@ TRUE_FALSE = {"type": "true_false", "choices": ""}
         pytest.param({"prompt": '" "'}, "`prompt` is empty", id="empty prompt"),
         pytest.param({"prompt": "42"}, "`prompt` must be text, but YAML reads it", id="number"),
         pytest.param(
-            {"choices": choices_yaml(True, False)}, "3 to 6 choices, but has 2", id="single: 2"
+            {"choices": choices_yaml(True, False, False)},
+            "exactly 4 choices, but has 3",
+            id="single: 3",
         ),
         pytest.param(
-            {"choices": choices_yaml(True, *[False] * 6)},
-            "3 to 6 choices, but has 7",
-            id="single: 7",
+            {"choices": choices_yaml(True, *[False] * 4)},
+            "exactly 4 choices, but has 5",
+            id="single: 5",
         ),
-        pytest.param({"choices": ""}, "3 to 6 choices, but has 0", id="single: none"),
+        pytest.param({"choices": ""}, "exactly 4 choices, but has 0", id="single: none"),
+        pytest.param({"choices": choices_yaml(*[False] * 4)}, "but has 0", id="single: 0 correct"),
         pytest.param(
-            {"choices": choices_yaml(False, False, False)}, "but has 0", id="single: 0 correct"
-        ),
-        pytest.param(
-            {"choices": choices_yaml(True, True, False)}, "but has 2", id="single: 2 correct"
+            {"choices": choices_yaml(True, True, False, False)}, "but has 2", id="single: 2 correct"
         ),
         pytest.param(
             {"type": "multiple_select", "choices": choices_yaml(True, False, False)},
-            "4 to 8 choices, but has 3",
+            "4 to 10 choices, but has 3",
             id="multiple: 3",
         ),
         pytest.param(
-            {"type": "multiple_select", "choices": choices_yaml(True, *[False] * 8)},
-            "4 to 8 choices, but has 9",
-            id="multiple: 9",
+            {"type": "multiple_select", "choices": choices_yaml(True, *[False] * 10)},
+            "4 to 10 choices, but has 11",
+            id="multiple: 11",
         ),
         pytest.param(
             {"type": "multiple_select", "choices": choices_yaml(*[False] * 4)},
@@ -394,27 +407,27 @@ TRUE_FALSE = {"type": "true_false", "choices": ""}
             {"type": "multiple_select", "answer": "false"}, "can't have `answer`", id="multi answer"
         ),
         pytest.param(
-            {"choices": "[{text: A, correct: true}, {text: ''}, {text: C}]"},
+            {"choices": "[{text: A, correct: true}, {text: ''}, {text: C}, {text: D}]"},
             "`choices[1].text` is empty",
             id="empty choice",
         ),
         pytest.param(
-            {"choices": "[{text: A, correct: true}, {text: No}, {text: C}]"},
+            {"choices": "[{text: A, correct: true}, {text: No}, {text: C}, {text: D}]"},
             "must be text, but YAML reads it as the value false. Put it in quotes",
             id="unquoted No",
         ),
         pytest.param(
-            {"choices": "[{text: A, correct: true}, {text: 42}, {text: C}]"},
+            {"choices": "[{text: A, correct: true}, {text: 42}, {text: C}, {text: D}]"},
             "YAML reads it as the number 42. Put it in quotes",
             id="unquoted number",
         ),
         pytest.param(
-            {"choices": "[{text: A, correct: true}, {text: B}, {text: ' B '}]"},
+            {"choices": "[{text: A, correct: true}, {text: B}, {text: ' B '}, {text: D}]"},
             "two choices have the same text: 'B'",
             id="same text",
         ),
         pytest.param(
-            {"choices": "[{text: A, corect: true}, {text: B}, {text: C}]"},
+            {"choices": "[{text: A, corect: true}, {text: B}, {text: C}, {text: D}]"},
             "`choices[0].corect` is not a known key",
             id="typo in a choice",
         ),
@@ -478,7 +491,7 @@ def test_every_error_is_reported_at_once() -> None:
         "listed twice",
         "`section` must be",
         "`prompt` is missing",
-        "3 to 6 choices, but has 2",
+        "exactly 4 choices, but has 2",
         "exactly one choice",
         "can't have `answer`",
         "the file must be",
