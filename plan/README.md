@@ -55,7 +55,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [x] **2E** 10 placeholder questions that exercise every question type, exam section and topic depth, some with tags (needs 2D)
 
 ### Phase 3: Walking skeleton
-- [ ] **3A** Serve the published bank, including each question's tags, at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 1F, 2D, 2E)
+- [x] **3A** Serve the published bank, including each question's tags, at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 1F, 2D, 2E)
 - [ ] **3B** Grading rule in the backend and frontend `shared/` folders, both tested against one shared set of cases (needs 1G, 2A)
 - [ ] **3C** Cache the bank in IndexedDB, start from it, and refresh it in the background (needs 1G, 3A)
 - [ ] **3D** Markdown and code display component (needs 1G)

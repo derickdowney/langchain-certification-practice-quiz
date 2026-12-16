@@ -80,4 +80,9 @@ Other answers:
 - The dev server is stopped, and port 8000 is free.
 
 ## Completion notes
-_Not started._
+- The slice is `features/get_question_bank/`, with the names from the steps. `parse_tags` and `cache_headers` are in `web.py`.
+- Questions are sorted by topic position and `id` in Python, because `DISTINCT ON` needs the query itself to sort by question first.
+- `If-None-Match: *` isn't treated specially: it gets the whole bank. Browsers don't send it.
+- The `200` for the 10 placeholder questions is 4,901 bytes, uncompressed. It runs three `SELECT`s (version, topics, questions); the `304` runs one.
+- The owner saw the `304` trace in Honeycomb with one `SELECT` and `app.bank.not_modified = true`. To make a trace easy to find, send a `traceparent` header with a trace ID you choose, then filter on `trace.trace_id`. Honeycomb may then report a missing root span, which is harmless.
+- For 3C: the `ETag` is `"1-<version>"`, quotes included, and the body has `format` and `version` separately.
