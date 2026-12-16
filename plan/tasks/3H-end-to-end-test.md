@@ -59,6 +59,7 @@ One command takes a real browser through the whole app: the disclaimer, the quiz
 9. In `.github/workflows/ci.yml`, add an `e2e` job on `ubuntu-latest`. It sets up uv and Node as the other two jobs do, then runs:
    - `uv sync --locked` in `backend/` and `npm ci` in `frontend/`
    - `npx playwright install --with-deps chromium --only-shell` in `frontend/`. `--with-deps` adds the system libraries that a fresh Linux machine lacks.
+   - `docker/login-action@v4`, with the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, as the backend job's `postgres` service uses. It must come before `make db-up`, because Docker Hub often refuses downloads without an account from GitHub's runners (`429 Too Many Requests`).
    - `make db-up`, which starts Postgres from `compose.yaml`, then `make e2e`. The job needs no `services:` block, because it runs the same commands as a developer.
    - if it fails, `actions/upload-artifact` with `frontend/playwright-report/` (`v7` was the current major in December 2026)
 10. Update plan/CONVENTIONS.md: add `make e2e` to the commands, say that CI runs it as well as `make check`, and that a task that changes a page or the API it uses must pass both.

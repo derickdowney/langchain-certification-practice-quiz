@@ -18,6 +18,11 @@ jobs:
     services:
       postgres:
         image: postgres:18
+        # Docker Hub limits downloads without an account by IP address, and GitHub's runners share
+        # theirs with other projects. The token is read-only.
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           POSTGRES_USER: quiz
           POSTGRES_PASSWORD: quiz
