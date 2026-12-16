@@ -62,3 +62,57 @@ body {
   background: #1a1a1a;
   border: none;
 }
+
+/* Prompts and choices (MarkdownText). */
+
+/* So that a one-line choice lines up with its radio button. */
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown pre,
+.markdown :not(pre) > code {
+  background: #f6f8fa;
+  border-radius: 0.25rem;
+}
+
+/* Long lines scroll instead of wrapping, which would make Python's indentation hard to read. */
+.markdown pre {
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+
+.markdown :not(pre) > code {
+  padding: 0.125rem 0.25rem;
+}
+
+/* The classes that highlight.js sets. Each color has a contrast of at least 5.7:1 on #f6f8fa. */
+.hljs-keyword,
+.hljs-literal {
+  color: #a0111f;
+}
+
+.hljs-string {
+  color: #0a3069;
+}
+
+.hljs-number,
+.hljs-attr,
+.hljs-built_in,
+.hljs-variable {
+  color: #0550ae;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-meta {
+  color: #6639ba;
+}
+
+.hljs-comment {
+  color: #59636e;
+}

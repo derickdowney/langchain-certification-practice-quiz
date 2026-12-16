@@ -129,6 +129,8 @@ questions:
 | `sources` | Where you checked the correct answer, such as a link. List at least one |
 | `tags` | Optional. Zero or more tags from `tags.yaml`, each listed once. Their order doesn't matter |
 
+Name the language of each code block in a prompt, as in ` ```python `, so that it's shown in color. These languages have colors: `python` (or `py`), `bash` (`sh`, `zsh`), `json`, `yaml` (`yml`), `ini` (`toml`) and `markdown` (`md`). Code in any other language is shown without colors.
+
 An `id` is permanent. Saved quiz results refer to it, so don't change it when you edit the question.
 
 Changing a question's tags doesn't count as editing the question, because it still asks the same thing.

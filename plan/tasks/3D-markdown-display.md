@@ -62,4 +62,8 @@ Prompts and choices are written in Markdown, often with code. One component show
 - There is nothing to see in the app yet. 3E shows the component with the placeholder questions, and the owner looks at it then.
 
 ## Completion notes
-_Not started._
+- `MarkdownText` is in `src/shared/ui/MarkdownText.tsx`. Its child must be a single string: `<MarkdownText>{question.prompt}</MarkdownText>`.
+- Versions: react-markdown 10.1.0, lowlight 3.3.0, highlight.js 11.11.2 (one copy).
+- It renders a `<div>` with block elements such as `<p>` inside, which aren't valid HTML inside a `<button>`. A `<label>` officially allows only inline content too, but browsers handle it. 3E should decide how to connect a choice to its radio button.
+- No page uses it yet, so the build leaves it out, and nobody has looked at the colors in a browser. Check both in 3E.
+- `content/README.md` lists the languages. Change it together with the `createLowlight` call.
