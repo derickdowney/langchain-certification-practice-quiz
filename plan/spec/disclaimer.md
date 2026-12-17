@@ -7,6 +7,11 @@ This site is a personal project. LangChain is a registered trademark of LangChai
 - **Full form:**
   > This website is free to use. All of these questions are based on the content within LangChain Academy, and not on the actual exam. This website has no affiliation with the actual certification exam or LangChain.
 
+**Live now: the "under construction" wording** (decided in task 4A). It replaces both forms everywhere until the real questions arrive, when task 8L puts the normal ones above back:
+- **Short form:** An unofficial LangChain certification practice quiz (under construction)
+- **Full form:**
+  > This website is free to use. It is under construction: its questions are simple placeholders, not about LangChain, while the real ones are being written. The real questions will be based on the content within LangChain Academy, and not on the actual exam. This website has no affiliation with the actual certification exam or LangChain.
+
 Keep both texts in one place in the frontend, so that every page shows the same words.
 
 ## Where it appears
@@ -21,7 +26,7 @@ Keep both texts in one place in the frontend, so that every page shows the same 
 - No question comes from the real exam, and none is written from anyone's memory of it.
 - The site never uses LangChain's logo, or colors and styling that copy LangChain's own sites.
 - Every question is free to everyone. The site doesn't promise that it will never take money, because it may accept donations one day (see "Donations" below), and it doesn't call itself a non-profit, which suggests a registered organization.
-- While the bank holds placeholder questions, the full form's sentence about LangChain Academy isn't true. Task 4A decides what the live site shows until the real questions arrive.
+- While the bank holds placeholder questions, the full form's sentence about LangChain Academy isn't true. Until the real questions arrive, the live site is therefore public but marked as under construction: it shows that wording, and asks search engines not to list it (`noindex`). The owner chose this over hiding the site behind a password or waiting to go live (task 4A).
 
 ## LangChain's blessing
 The owner will email LangChain a link and ask for their blessing once the site works (task 5L), before sharing it widely.

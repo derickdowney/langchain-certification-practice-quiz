@@ -69,7 +69,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 
 ### Phase 4: Go live and on call
 Hosting is chosen: AWS Lambda and Neon, for about $1 a month. Read "Hosting" in `spec/architecture.md` before writing a task file for this phase.
-- [ ] **4A** [you] Decide whether the live site is hidden, or marked as a preview, while it serves placeholder questions, and what the disclaimer says until then. Record the answer in `spec/disclaimer.md` and `spec/scope.md` (needs 3I)
+- [x] **4A** [you] Decide whether the live site is hidden, or marked as a preview, while it serves placeholder questions, and what the disclaimer says until then. Record the answer in `spec/disclaimer.md` and `spec/scope.md` (needs 3I)
 - [ ] **4B** Production container image that runs on Lambda (through the Lambda Web Adapter) and anywhere else: one server for the built frontend and the API under `/api`, with no `.env` files in the image. The browser's `VITE_*` settings are build arguments, because Vite builds them into the JavaScript (needs 1H)
 - [ ] **4M** Make the backend work well on Lambda: read production secrets from Parameter Store at startup, send traces before each response ends, and allow for Neon waking up (the 3-second connection timeout in `shared/db.py` may be too short) (needs 1F, 4B) (added after 2A)
 - [ ] **4C** [you] Create the production accounts and secrets. In AWS, turn on MFA and a $5 budget alert before anything else. Create the Neon database (Free plan, `us-east-1`) and the production Honeycomb ingest keys, and put the secrets in Parameter Store. Check what Neon does when the Free plan's hours run out, and record it (needs 1E)
@@ -126,4 +126,4 @@ Only the owner starts these, by key, when they're ready. Until then the app runs
 - [ ] **8C** A skill, `/write-questions`, that finishes the owner's drafts for one topic, with its writing rules, the list of tags, and the first real questions: MCP (needs 8A, 2F)
 - [ ] **8D** Finish the drafts of every other topic with `/write-questions`, one topic per commit, until `make check-content` counts no drafts (needs 8C)
 - [ ] **8K** Bank coverage report: questions per section and per topic, and the gaps (needs 2D)
-- [ ] **8L** Remove the placeholder questions and tags from `content/`. The end-to-end tests keep their own copy from 3H (needs 8K, 3H)
+- [ ] **8L** Remove the placeholder questions and tags from `content/`. The end-to-end tests keep their own copy from 3H. Put the normal disclaimer back (also in the root `README.md`), remove `noindex`, and rename the `disclaimer-accepted` key so that everyone sees the new text (4A) (needs 8K, 3H)

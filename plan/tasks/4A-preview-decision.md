@@ -44,4 +44,7 @@ Explain these to the owner and let them choose:
 - For the preview: `make check` passes, `frontend/dist/index.html` has the new texts and `noindex`, and the owner has seen the banner and the dialog in a browser. Clear the site's data first, or the dialog won't come back.
 
 ## Completion notes
-_Not started._
+- The owner chose the **Preview** option (December 2026), but the texts say "under construction" instead of the draft's "preview", which could suggest that the questions are already about LangChain. Don't call the site a preview in anything visitors see.
+- The "under construction" texts are live in `src/shared/disclaimer.ts` and, by hand, in the root `README.md`. The normal ones are kept in plan/spec/disclaimer.md. Task 8L puts them back: its index line lists what to undo.
+- `noindex` is a meta tag in `frontend/index.html`, so any host that serves the built page has it. Link previews still work. Don't block crawlers in a `robots.txt` as well: they must be able to load the page to see the tag.
+- The `disclaimer-accepted` key didn't change, because the site has no visitors yet. A browser that accepted the old text must clear the site's data to see the new dialog.
