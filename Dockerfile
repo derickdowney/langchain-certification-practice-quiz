@@ -41,4 +41,4 @@ WORKDIR /app/backend
 USER nobody
 EXPOSE 8080
 # No access log: it would record visitors' IP addresses. Not `uv run`, which writes to the disk.
-CMD ["uvicorn", "bootstrap.web:app", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]
+CMD ["uvicorn", "bootstrap.web:server", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]

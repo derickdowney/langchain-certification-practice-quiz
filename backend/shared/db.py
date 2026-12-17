@@ -5,8 +5,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 
 def make_engine(url: str) -> Engine:
-    # pre_ping and a short connect timeout: a database that is down fails fast instead of hanging.
-    return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 3})
+    # In production the database sleeps when nobody uses it. pre_ping replaces connections that
+    # it closed meanwhile, and the timeout (seconds) leaves it time to wake up.
+    return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 10})
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:

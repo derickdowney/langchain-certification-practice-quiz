@@ -43,4 +43,10 @@ Lambda differs from a normal server in three ways that would hurt this app: it h
 - With the backend started as `(cd backend && OTEL_EXPORTER_OTLP_ENDPOINT=http://10.255.255.1 uv run uvicorn bootstrap.web:server --port 8002)`, an address that never answers, `curl -s -w '%{time_total}\n' localhost:8002/api/health` takes about 2 seconds and still succeeds. Stop the server afterwards.
 
 ## Completion notes
-_Not started._
+- boto3 1.45.2. It makes the image bigger: 516 MB uncompressed and 116 MB compressed.
+- `FlushTelemetry` holds back the headers until the first part of the body, and sends every part except the last straight away. A response that is streamed therefore still streams.
+- Measured: with Honeycomb unreachable, `/api/health` took 2.1 s and still succeeded. With Honeycomb reachable, the first `/api/question-bank` request from the Mac took 0.26 s in all.
+- Only URLs with `/api/` in them are traced, so a request for the frontend's files never shows up in Honeycomb. An alert on the API (4H) can't notice that those files are broken.
+- With the database unreachable without refusing the connection, `/api/health` now takes up to 10 seconds to answer `503`, instead of 3.
+- For 4L: the Lambda function needs `PARAMETER_STORE_PATH=/langchain-quiz/production`, and permission for `ssm:GetParametersByPath` on that path. boto3 takes its region from `AWS_DEFAULT_REGION`, not `AWS_REGION`. Lambda sets both by itself, but anywhere else it must be set by hand. If the parameters can't be read, the app doesn't start, and the log has the reason.
+- For 4C: the parameters are `DATABASE_URL` (starting with `postgresql+psycopg://`) and `OTEL_EXPORTER_OTLP_HEADERS`. Upper or lower case doesn't matter, and unknown names are ignored.

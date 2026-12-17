@@ -17,10 +17,15 @@ from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace import Span
 from sqlalchemy import Engine
+from starlette.concurrency import run_in_threadpool
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 # Where the instrumentation records the caller's IP address, which is personal data:
 # the current attribute name, then the names in the newer semantic conventions.
 CLIENT_IP_ATTRIBUTES = ("net.peer.ip", "client.address", "network.peer.address")
+
+# Matches every URL without /api/ in it. The browser already traces page loads.
+NOT_THE_API = "^(?!.*/api/)"
 
 
 def parse_headers(headers: str | None) -> dict[str, str]:
@@ -60,6 +65,9 @@ def configure_telemetry(
             # Only the environment variable gets /v1/traces added automatically.
             endpoint=f"{otlp_endpoint}/v1/traces",
             headers=parse_headers(otlp_headers),
+            # Seconds, retries included. FlushTelemetry makes each response wait for this, and
+            # force_flush ignores its own timeout, so this is the only limit.
+            timeout=2,
         )
         provider.add_span_processor(BatchSpanProcessor(exporter))
     return provider
@@ -75,8 +83,48 @@ def _redact_client_ip(span: Span, scope: dict[str, Any]) -> None:
 
 def instrument_app(app: FastAPI, provider: TracerProvider) -> None:
     FastAPIInstrumentor.instrument_app(
-        app, tracer_provider=provider, server_request_hook=_redact_client_ip
+        app,
+        tracer_provider=provider,
+        server_request_hook=_redact_client_ip,
+        excluded_urls=NOT_THE_API,
     )
+
+
+class FlushTelemetry:
+    """Sends all waiting spans before each response ends.
+
+    Lambda pauses the app as soon as a response is complete, so spans sent later would be lost
+    or arrive minutes late. Wrap the finished app in this. With `app.add_middleware` it would
+    run inside the tracing, before the request's own span has ended.
+    """
+
+    def __init__(self, app: ASGIApp, provider: TracerProvider) -> None:
+        self.app = app
+        self.provider = provider
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        held: list[Message] = []
+
+        async def hold_back_the_end(message: Message) -> None:
+            # The headers wait too: a 304 has no body, so it is complete once they are out.
+            held.append(message)
+            if message["type"] == "http.response.body" and message.get("more_body", False):
+                await send_held()
+
+        async def send_held() -> None:
+            while held:
+                await send(held.pop(0))
+
+        try:
+            await self.app(scope, receive, hold_back_the_end)
+        finally:
+            # After a crash too: FastAPI sends a 500, then raises the exception again.
+            await run_in_threadpool(self.provider.force_flush)
+            await send_held()
 
 
 def instrument_engine(engine: Engine, provider: TracerProvider) -> None:

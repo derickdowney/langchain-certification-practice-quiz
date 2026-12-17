@@ -1,4 +1,8 @@
-"""Wires settings into telemetry, dependencies and the web host. Uvicorn runs `app`."""
+"""Wires settings into telemetry, dependencies and the web host.
+
+`fastapi dev` runs `app`. The production image runs `server`, which is the same app but sends
+its traces before each response ends.
+"""
 
 from opentelemetry import trace
 
@@ -7,6 +11,7 @@ from hosts.web import create_app
 from shared.db import make_engine, make_session_factory
 from shared.deps import AppDeps
 from shared.telemetry import (
+    FlushTelemetry,
     configure_telemetry,
     instrument_app,
     instrument_engine,
@@ -36,3 +41,4 @@ deps = AppDeps(
 )
 app = create_app(deps, frontend_dir=settings.frontend_dir)
 instrument_app(app, tracer_provider)
+server = FlushTelemetry(app, tracer_provider)

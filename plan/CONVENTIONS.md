@@ -152,6 +152,7 @@ src/
 
 - Real keys go only in git-ignored places: `backend/.env`, `frontend/.env.local` and, for production, AWS Systems Manager Parameter Store. They never go in Terraform files or variables, because Terraform would save them in its state. The `.env.example` files list the variable names, with values left empty or set to local-only defaults.
 - Never print, log or commit a key, or ask for one in the chat. When a command needs a key, read it from the env file inside the command.
+- In production, the backend reads its secrets at startup from Parameter Store, under `/langchain-quiz/production/`. Each parameter has the name of its environment variable, e.g. `/langchain-quiz/production/DATABASE_URL`. Every other production setting is an environment variable of the Lambda function, set in Terraform. One of them, `PARAMETER_STORE_PATH`, turns the reading on. An environment variable wins over a parameter.
 - Browser code may contain only write-only keys, such as the Honeycomb ingest key, because anything in the browser is public.
 
 ## Deploys
