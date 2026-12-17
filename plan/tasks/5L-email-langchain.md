@@ -37,7 +37,7 @@ A draft. The owner rewrites it in their own words.
 >
 > Before I share it widely, I'd like to ask if you are happy with three things:
 > 1. the name "LangChain" in the site's name and address
-> 2. questions that I write myself, based on the content of LangChain Academy
+> 2. questions based on the content of LangChain Academy, which I write from my own course notes with help from an AI model
 > 3. one day, optional donations that only help to pay for the servers
 >
 > If you'd like anything changed, please tell me and I'll change it.

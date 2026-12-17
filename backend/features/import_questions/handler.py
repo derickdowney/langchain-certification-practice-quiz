@@ -1,7 +1,8 @@
 """Check the content files, and work out how to bring the database in line with them.
 
-`validate_content` turns the files into a normalized question bank, or a list of errors.
-`ImportQuestions` then syncs that bank into the database.
+`validate_content` turns the finished questions into a question bank, or a list of errors.
+`ImportQuestions` then syncs that bank into the database. Drafts are left out of both, and
+`review_drafts` reports on them.
 
 Everything here is pure: the adapter reads the files and passes in the database functions.
 """
@@ -9,39 +10,41 @@ Everything here is pure: the adapter reads the files and passes in the database 
 import hashlib
 import json
 import re
-from collections.abc import Callable, Iterator
+from collections import Counter
+from collections.abc import Callable, Collection, Iterator
 from dataclasses import dataclass
-from typing import Any
-
-import yaml
-from pydantic import BaseModel, ValidationError
-from pydantic_core import ErrorDetails
+from typing import Any, Literal, get_args
 
 from features.import_questions.schema import (
-    BROKEN_RULES,
-    KEBAB_CASE,
-    QUESTION_ID_MAX_LENGTH,
-    ExamSection,
-    Outline,
+    ChoiceEntry,
+    Problem,
     QuestionEntry,
-    QuestionFile,
-    QuestionType,
-    TagList,
-    TopicNode,
+    TopicPath,
+    read_questions,
 )
 from shared.result import Err, Ok, Result
 
-OUTLINE_FILE = "topics.yaml"
-TAGS_FILE = "tags.yaml"
-MAX_OUTLINE_DEPTH = 4
+QUESTIONS_FOLDER = "questions"
+TAGS_FILE = "tags.txt"
 
-type TopicPath = tuple[str, ...]
+KEBAB_CASE = r"[a-z0-9]+(-[a-z0-9]+)*"
+QUESTION_ID_MAX_LENGTH = 80
+TAG_MAX_LENGTH = 40
+MAX_TOPIC_DEPTH = 4
+# The fewest and most choices each type may have.
+CHOICE_LIMITS = {"single_choice": (4, 4), "multiple_select": (4, 10)}
+NO_QUESTION = "there is no question here. Is its `Q:` line missing or empty?"
+
+QuestionType = Literal["single_choice", "multiple_select", "true_false"]
+ExamSection = Literal["build", "test", "deploy", "monitor"]
+TYPES: dict[str, QuestionType] = {name: name for name in get_args(QuestionType)}
+SECTIONS: dict[str, ExamSection] = {name: name for name in get_args(ExamSection)}
 
 
 @dataclass(frozen=True)
-class ContentError:
+class ContentProblem:
     file: str  # relative to the content folder
-    question_id: str | None  # or its position, e.g. `questions[3]`, if it has no valid id
+    line: int | None  # None if it's about the whole file
     message: str
 
 
@@ -73,53 +76,78 @@ class Question:
 
 @dataclass(frozen=True)
 class Bank:
-    topics: tuple[Topic, ...]
+    topics: tuple[Topic, ...]  # those with questions, and the topics above them
     approved_tags: tuple[str, ...]  # every tag questions may use, whether or not one does
     questions: tuple[Question, ...]
 
 
 def validate_content(
-    outline_yaml: str, tags_yaml: str, question_files: dict[str, str]
-) -> Result[Bank, list[ContentError]]:
-    """Check every file, and return the question bank or every error found.
+    tags_text: str, question_files: dict[str, str]
+) -> Result[Bank, list[ContentProblem]]:
+    """Check every finished question, and return the question bank or every error found.
 
-    The keys of `question_files` are paths relative to `content/questions/`.
+    The keys of `question_files` are paths relative to the content folder.
     """
-    errors: list[ContentError] = []
+    approved_tags, errors = _read_tags(tags_text)
+    headings: list[TopicPath] = []
+    finished: list[tuple[str, QuestionEntry]] = []
+    for file, text in sorted(question_files.items()):
+        content = read_questions(text)
+        headings += content.topics
+        finished += [(file, entry) for entry in content.questions if not entry.is_draft]
+        errors += _in_file(file, content.problems)
 
-    outline = _parse(Outline, OUTLINE_FILE, outline_yaml, errors).model
-    nodes = list(_walk(outline.root)) if outline else []
-    errors += _outline_errors(outline.root if outline else [], ())
-    # None when the outline can't be read. Topics can't be checked against it then.
-    is_leaf = {path: not node.children for path, node in nodes} if outline else None
+    parents = {entry.topic[:n] for _, entry in finished for n in range(1, len(entry.topic))}
+    place_of: dict[str, str] = {}
+    for file, entry in finished:
+        errors += _in_file(file, entry.problems)
+        messages = list(_question_errors(entry, approved_tags, parents))
+        question_id = entry.details.get("id", "")
+        if question_id in place_of:
+            messages.append(f"`id` is already used in {place_of[question_id]}")
+        elif question_id:
+            place_of[question_id] = f"{file}:{entry.line}"
+        errors += [ContentProblem(file, entry.line, message) for message in messages]
 
-    tag_list = _parse(TagList, TAGS_FILE, tags_yaml, errors).model
-    # None when the list can't be read. Tags can't be checked against it then.
-    allowed_tags = set(tag_list.root) if tag_list else None
-
-    files: list[QuestionFile] = []
-    first_use: dict[str, str] = {}
-    for path, text in sorted(question_files.items()):
-        file = f"questions/{path}"
-        parsed = _parse(QuestionFile, file, text, errors)
-        if parsed.model:
-            files.append(parsed.model)
-        # These checks use the raw data, so they run even if the file has other errors.
-        errors += _topic_errors(file, path, _raw_topic(parsed.raw), is_leaf)
-        errors += _duplicate_id_errors(file, _raw_questions(parsed.raw), first_use)
-        errors += _unlisted_tag_errors(file, _raw_questions(parsed.raw), allowed_tags)
-
+    if not finished:
+        # Most likely a wrong folder. Importing it would retire every question.
+        errors.append(ContentProblem(QUESTIONS_FOLDER, None, "there are no finished questions"))
     if errors:
-        return Err(errors)
+        return Err(sorted(errors, key=lambda error: (error.file, error.line or 0)))
 
-    topics = tuple(Topic(path, position) for position, (path, _) in enumerate(nodes))
-    position_of = {topic.path: topic.position for topic in topics}
-    files.sort(key=lambda file: position_of[tuple(file.topic)])
-    questions = tuple(
-        _normalize(entry, tuple(file.topic)) for file in files for entry in file.questions
+    published = parents | {entry.topic for _, entry in finished}
+    # A topic can have headings in several places. The first one gives its position.
+    paths = [path for path in dict.fromkeys(headings) if path in published]
+    position_of = {path: position for position, path in enumerate(paths)}
+    entries = sorted((entry for _, entry in finished), key=lambda e: position_of[e.topic])
+    return Ok(
+        Bank(
+            topics=tuple(Topic(path, position) for path, position in position_of.items()),
+            approved_tags=approved_tags,
+            questions=tuple(_normalize(entry) for entry in entries),
+        )
     )
-    approved_tags = tuple(tag_list.root) if tag_list else ()
-    return Ok(Bank(topics, approved_tags, questions))
+
+
+@dataclass(frozen=True)
+class DraftReport:
+    counts: dict[TopicPath, int]
+    hints: list[ContentProblem]
+
+
+def review_drafts(question_files: dict[str, str]) -> DraftReport:
+    """Count the questions that have yet to be finished, and find likely slips in them.
+
+    These are only hints. A draft never stops an import.
+    """
+    counts: Counter[TopicPath] = Counter()
+    hints: list[ContentProblem] = []
+    for file, text in sorted(question_files.items()):
+        for entry in read_questions(text).questions:
+            if entry.is_draft:
+                counts[entry.topic] += 1
+                hints += _in_file(file, _draft_hints(entry))
+    return DraftReport(dict(counts), hints)
 
 
 @dataclass(frozen=True)
@@ -242,278 +270,172 @@ def _sha256(content: Any) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
-def slugify(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+def _in_file(file: str, problems: list[Problem]) -> list[ContentProblem]:
+    return [ContentProblem(file, problem.line, problem.message) for problem in problems]
 
 
-# --- Outline and topics ---
+# --- Tags ---
 
 
-def _walk(nodes: list[TopicNode], parent: TopicPath = ()) -> Iterator[tuple[TopicPath, TopicNode]]:
-    """Every topic in the order it appears, so a parent comes before its children."""
-    for node in nodes:
-        path = (*parent, node.name)
-        yield path, node
-        yield from _walk(node.children, path)
+def _read_tags(text: str) -> tuple[tuple[str, ...], list[ContentProblem]]:
+    """One tag per line. Whatever follows a `#` is a comment."""
+    tags: list[str] = []
+    errors: list[ContentProblem] = []
+    for number, line in enumerate(text.split("\n"), start=1):
+        tag = line.partition("#")[0].strip()
+        if not tag:
+            continue
+        if tag in tags:
+            errors.append(ContentProblem(TAGS_FILE, number, f"{tag!r} is listed twice"))
+        elif problem := _name_problem(tag, TAG_MAX_LENGTH):
+            errors.append(ContentProblem(TAGS_FILE, number, f"{tag!r} {problem}"))
+        tags.append(tag)
+    return tuple(tags), errors
 
 
-def _outline_errors(siblings: list[TopicNode], parent: TopicPath) -> list[ContentError]:
-    messages: list[str] = []
-    name_of_slug: dict[str, str] = {}
-    for node in siblings:
-        topic = _show(parent + (node.name,))
-        slug = slugify(node.name)
-        if not slug:
-            messages.append(f"{topic}: the name needs at least one letter a-z or number")
-        elif name_of_slug.get(slug) == node.name:
-            messages.append(f"{topic}: this topic is listed twice")
-        elif slug in name_of_slug:
-            messages.append(
-                f"{topic}: the name is too similar to {name_of_slug[slug]!r}, "
-                f"because both would use the file name {slug!r}"
-            )
-        name_of_slug.setdefault(slug, node.name)
-        if len(parent) == MAX_OUTLINE_DEPTH:
-            messages.append(f"{topic}: the outline can be at most {MAX_OUTLINE_DEPTH} levels deep")
-
-    errors = [ContentError(OUTLINE_FILE, None, message) for message in messages]
-    for node in siblings:
-        errors += _outline_errors(node.children, (*parent, node.name))
-    return errors
-
-
-def _topic_errors(
-    file: str, path: str, topic: TopicPath | None, is_leaf: dict[TopicPath, bool] | None
-) -> list[ContentError]:
-    if topic is None:
-        return []
-    if is_leaf is not None and topic not in is_leaf:
-        return [ContentError(file, None, f"`topic` is not in {OUTLINE_FILE}: {_show(topic)}")]
-    if is_leaf is not None and not is_leaf[topic]:
-        message = f"`topic` has subtopics, so it can't have questions of its own: {_show(topic)}"
-        return [ContentError(file, None, message)]
-    expected = "/".join(slugify(name) for name in topic) + ".yaml"
-    if path != expected:
-        return [ContentError(file, None, f"for its `topic`, the file must be questions/{expected}")]
-    return []
-
-
-def _show(topic: TopicPath) -> str:
-    return " → ".join(topic)
+def _name_problem(name: str, max_length: int) -> str | None:
+    if len(name) > max_length:
+        return f"is longer than {max_length} characters"
+    if not re.fullmatch(KEBAB_CASE, name):
+        return "can only have lowercase letters, numbers and single hyphens between them"
+    return None
 
 
 # --- Questions ---
 
 
-def _duplicate_id_errors(
-    file: str, raw_questions: list[Any], first_use: dict[str, str]
-) -> list[ContentError]:
-    """Also records each id in `first_use`, so later files are checked against it."""
-    errors: list[ContentError] = []
-    for question in raw_questions:
-        question_id = _valid_id(question)
-        if question_id is None:
-            continue
-        if question_id in first_use:
-            message = f"`id` is already used in {first_use[question_id]}"
-            errors.append(ContentError(file, question_id, message))
-        first_use.setdefault(question_id, file)
-    return errors
+def _question_errors(
+    entry: QuestionEntry, approved_tags: Collection[str], parents: Collection[TopicPath]
+) -> Iterator[str]:
+    if not entry.text:
+        yield NO_QUESTION
+    elif entry.is_fact:
+        yield "`F:` is for a draft. A finished question starts with `Q:`"
+
+    if not entry.topic:
+        yield "it needs a heading above it, which names its topic"
+    elif len(entry.topic) > MAX_TOPIC_DEPTH:
+        yield f"its heading can have at most {MAX_TOPIC_DEPTH} `#`"
+    elif entry.topic in parents:
+        yield f"{entry.topic[-1]!r} has subtopics with questions, so it can't have its own"
+
+    question_type = _type_of(entry)
+    if question_type not in TYPES:
+        yield f"`type` must be {_one_of(TYPES)}"
+    yield from _choice_errors(question_type, entry.choices)
+
+    question_id, section = entry.details.get("id"), entry.details.get("section")
+    if question_id is None or section is None:
+        missing = "id" if question_id is None else "section"
+        both = "A finished question has an `id` and a `section`, and a draft has neither"
+        yield f"`{missing}` is missing. {both}"
+    if question_id is not None and (problem := _name_problem(question_id, QUESTION_ID_MAX_LENGTH)):
+        yield f"`id` {problem}"
+    if section is not None and section not in SECTIONS:
+        yield f"`section` must be {_one_of(SECTIONS)}"
+    if not any(entry.sources):
+        yield "it needs at least one `source`"
+    for tag in _tags_of(entry):
+        if tag not in approved_tags:
+            yield f"the tag {tag!r} is not in {TAGS_FILE}"
 
 
-def _unlisted_tag_errors(
-    file: str, raw_questions: list[Any], allowed: set[str] | None
-) -> list[ContentError]:
-    if allowed is None:
-        return []
-    errors: list[ContentError] = []
-    for index, question in enumerate(raw_questions):
-        tags = question.get("tags") if isinstance(question, dict) else None
-        if not isinstance(tags, list):
-            continue
-        # A badly written tag already has an error of its own.
-        written_well = (t for t in tags if isinstance(t, str) and re.fullmatch(KEBAB_CASE, t))
-        for tag in dict.fromkeys(written_well):
-            if tag not in allowed:
-                message = f"the tag {tag!r} is not in {TAGS_FILE}"
-                errors.append(ContentError(file, _name_question(question, index), message))
-    return errors
+def _choice_errors(question_type: str, choices: list[ChoiceEntry]) -> Iterator[str]:
+    count, right = len(choices), sum(choice.correct for choice in choices)
+    if question_type == "true_false":
+        if right != 1 or not _is_true_false(choices):
+            yield "a true_false question needs one right answer, `A: True` or `A: False`"
+        return
+    if question_type in CHOICE_LIMITS:
+        fewest, most = CHOICE_LIMITS[question_type]
+        if not fewest <= count <= most:
+            needed = f"exactly {most}" if fewest == most else f"{fewest} to {most}"
+            yield f"a {question_type} question needs {needed} answers in all, but has {count}"
+        if question_type == "single_choice" and count and right != 1:
+            hint = ". If that's right, add `type: multiple_select`" if right > 1 else ""
+            yield f"a single_choice question needs exactly one `A:`, but has {right}{hint}"
+        if question_type == "multiple_select" and count and right == 0:
+            yield "a multiple_select question needs at least one `A:`"
+        if question_type == "multiple_select" and count and right == count:
+            yield "a multiple_select question needs at least one `W:`"
+    texts = [choice.text for choice in choices]
+    if "" in texts:
+        yield "one of its answers is empty"
+    for text in dict.fromkeys(text for text in texts if text and texts.count(text) > 1):
+        yield f"two answers have the same text: {text!r}"
 
 
-def _normalize(entry: QuestionEntry, topic: TopicPath) -> Question:
-    if entry.type == "true_false":
-        choices = (Choice(0, "True", entry.answer is True), Choice(1, "False", not entry.answer))
+def _draft_hints(entry: QuestionEntry) -> list[Problem]:
+    messages: list[str] = []
+    if not entry.text:
+        messages.append(NO_QUESTION)
+    elif not entry.is_fact and not any(choice.correct for choice in entry.choices):
+        messages.append("this question has no answer yet")
+    if any(not choice.text for choice in entry.choices):
+        messages.append("one of its answers is empty")
+    hints = [Problem(entry.line, message) for message in messages]
+    return sorted([*hints, *entry.problems, *entry.hints], key=lambda hint: hint.line)
+
+
+def _type_of(entry: QuestionEntry) -> str:
+    """Only a multiple_select question has to name its type.
+
+    Going by its number of right answers instead would hide a missing `Q:` line. The answers below
+    it then belong to the question above, which could pass for a multiple_select question.
+    """
+    usual = "true_false" if _is_true_false(entry.choices) else "single_choice"
+    return entry.details.get("type", usual)
+
+
+def _is_true_false(choices: list[ChoiceEntry]) -> bool:
+    texts = [_bare(choice) for choice in choices]
+    return texts in (["true"], ["false"], ["true", "false"], ["false", "true"])
+
+
+def _bare(choice: ChoiceEntry) -> str:
+    return choice.text.removesuffix(".").lower()
+
+
+def _tags_of(entry: QuestionEntry) -> list[str]:
+    tags = (tag.strip() for tag in entry.details.get("tags", "").split(","))
+    return sorted({tag for tag in tags if tag})
+
+
+def _one_of(names: Collection[str]) -> str:
+    *others, last = names
+    return f"{', '.join(others)} or {last}"
+
+
+def _normalize(entry: QuestionEntry) -> Question:
+    question_type, section = TYPES[_type_of(entry)], SECTIONS[entry.details["section"]]
+    if question_type == "true_false":
+        is_true = any(choice.correct and _bare(choice) == "true" for choice in entry.choices)
+        choices = (Choice(0, "True", is_true), Choice(1, "False", not is_true))
     else:
         choices = tuple(
             Choice(position, choice.text, choice.correct)
-            for position, choice in enumerate(entry.choices or [])
+            for position, choice in enumerate(entry.choices)
         )
+    sources = [source for source in entry.sources if source]
     # Any change to these fields gives a new hash, which the import saves as a new revision.
     # Changing this format would give every question a new revision. Tags are left out on
     # purpose: they help people find a question, but don't change what it asks.
     hashed = {
-        "type": entry.type,
-        "section": entry.section,
-        "topic": topic,
-        "prompt": entry.prompt,
+        "type": question_type,
+        "section": section,
+        "topic": entry.topic,
+        "prompt": entry.text,
         "choices": [{"id": c.id, "text": c.text, "correct": c.correct} for c in choices],
-        "sources": entry.sources,
+        "sources": sources,
     }
     return Question(
-        id=entry.id,
-        type=entry.type,
-        section=entry.section,
-        topic=topic,
-        prompt=entry.prompt,
+        id=entry.details["id"],
+        type=question_type,
+        section=section,
+        topic=entry.topic,
+        prompt=entry.text,
         choices=choices,
-        sources=tuple(entry.sources),
-        tags=tuple(sorted(entry.tags)),
+        sources=tuple(sources),
+        tags=tuple(_tags_of(entry)),
         content_hash=_sha256(hashed),
     )
-
-
-# --- Reading YAML and explaining what's wrong with it ---
-
-
-@dataclass(frozen=True)
-class _Parsed[M]:
-    raw: Any
-    model: M | None
-
-
-def _parse[M: BaseModel](
-    model: type[M], file: str, text: str, errors: list[ContentError]
-) -> _Parsed[M]:
-    """Read one file. Any problems are added to `errors`."""
-    try:
-        raw = yaml.safe_load(text)
-    # ValueError: a value that looks like a date but isn't one, such as 2026-99-99.
-    except (yaml.YAMLError, ValueError) as error:
-        errors.append(ContentError(file, None, f"not valid YAML: {error}"))
-        return _Parsed(None, None)
-    try:
-        return _Parsed(raw, model.model_validate(raw))
-    except ValidationError as error:
-        for details in error.errors():
-            errors += _explain(file, raw, details)
-        return _Parsed(raw, None)
-
-
-def _raw_topic(raw: Any) -> TopicPath | None:
-    topic = raw.get("topic") if isinstance(raw, dict) else None
-    if not isinstance(topic, list) or not topic:
-        return None
-    if not all(isinstance(name, str) and name.strip() for name in topic):
-        return None
-    return tuple(name.strip() for name in topic)
-
-
-def _raw_questions(raw: Any) -> list[Any]:
-    questions = raw.get("questions") if isinstance(raw, dict) else None
-    return questions if isinstance(questions, list) else []
-
-
-def _valid_id(raw_question: Any) -> str | None:
-    question_id = raw_question.get("id") if isinstance(raw_question, dict) else None
-    if (
-        isinstance(question_id, str)
-        and len(question_id) <= QUESTION_ID_MAX_LENGTH
-        and re.fullmatch(KEBAB_CASE, question_id)
-    ):
-        return question_id
-    return None
-
-
-def _name_question(raw_question: Any, index: int) -> str:
-    return _valid_id(raw_question) or f"questions[{index}]"
-
-
-def _explain(file: str, raw: Any, details: ErrorDetails) -> list[ContentError]:
-    location = details["loc"]
-    question_id = None
-    prefix = ""
-    match location:
-        case ("questions", int(index), *rest):
-            question_id = _name_question(_raw_questions(raw)[index], index)
-            location = tuple(rest)
-        case (int(index), *rest) if file == TAGS_FILE:
-            prefix = f"tag {index + 1}: "
-            location = tuple(rest)
-        case (int(), *_):
-            topic, location = _locate_topic(raw, location)
-            prefix = f"{_show(topic)}: "
-
-    if details["type"] == BROKEN_RULES:
-        messages = details["ctx"]["problems"]
-    else:
-        where = _show_location(location)
-        problem = _describe(details)
-        messages = [f"{prefix}`{where}` {problem}" if where else f"{prefix}this {problem}"]
-    return [ContentError(file, question_id, message) for message in messages]
-
-
-def _locate_topic(
-    raw: Any, location: tuple[int | str, ...]
-) -> tuple[TopicPath, tuple[int | str, ...]]:
-    """Split an outline location into the topic's path and the location within that topic."""
-    path: list[str] = []
-    while location and isinstance(location[0], int):
-        node = raw[location[0]]
-        name = node.get("name") if isinstance(node, dict) else None
-        path.append(name if isinstance(name, str) and name else f"topic {location[0] + 1}")
-        location = location[1:]
-        if len(location) > 1 and location[0] == "children":
-            raw, location = node["children"], location[1:]
-    return tuple(path), location
-
-
-def _show_location(location: tuple[int | str, ...]) -> str:
-    shown = ""
-    for part in location:
-        shown += f"[{part}]" if isinstance(part, int) else f".{part}"
-    return shown.removeprefix(".")
-
-
-def _describe(details: ErrorDetails) -> str:
-    value = details["input"]
-    match details["type"]:
-        case "missing":
-            return "is missing"
-        case "extra_forbidden":
-            return "is not a known key. Check its spelling"
-        case _ if value is None:
-            return "has no value"
-        case "string_type":
-            return f"must be text, but YAML reads it as {_show_value(value)}. Put it in quotes"
-        case "string_too_short":
-            return "is empty"
-        case "string_too_long":
-            return f"is longer than {details['ctx']['max_length']} characters"
-        case "string_pattern_mismatch":
-            return "can only have lowercase letters, numbers and single hyphens between them"
-        case "bool_type":
-            return "must be true or false, without quotes"
-        case "literal_error":
-            return f"must be {details['ctx']['expected']}"
-        case "list_type":
-            return "must be a list"
-        case "too_short":
-            return "must list at least one item"
-        case "model_type":
-            return "must be made of `key: value` lines"
-        case _:
-            return f"is not valid: {details['msg']}"
-
-
-def _show_value(value: Any) -> str:
-    match value:
-        case bool():
-            return f"the value {str(value).lower()}"
-        case int() | float():
-            return f"the number {value}"
-        case dict():
-            return "`key: value` pairs"
-        case list():
-            return "a list"
-        case _:
-            return f"a {type(value).__name__}"

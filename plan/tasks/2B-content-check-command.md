@@ -83,3 +83,4 @@ Give authors, and CI, one command that reads every content file and reports any 
 - If `topics.yaml` or `tags.yaml` is missing, only problems with reading files are reported. The contents are checked once both exist.
 - The command reads `Settings`, so `DATABASE_URL` must be set, but nothing connects to it. Checked with an address that has no database.
 - It sends no telemetry.
+- Changed in 2F: the command reads `tags.txt` and `questions/*.md`, and each message starts with the file and the line number.

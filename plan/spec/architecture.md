@@ -23,7 +23,7 @@ backend/
   features/                   # one folder per user action
     get_health/               # report whether the API can reach the database (the template for every slice)
     get_question_bank/        # serve the published bank and its version
-    import_questions/         # check the YAML in content/ and sync it to the database (CLI)
+    import_questions/         # check the questions in content/ and sync them to the database (CLI)
     submit_attempt/           # grade and save a signed-in user's attempt
     list_attempts/            # a user's attempt history
     get_attempt/              # one attempt, with every question and answer
@@ -46,7 +46,7 @@ frontend/src/
     sign_in/
   shared/                     # question bank cache (IndexedDB), API client, telemetry, UI building blocks
   app/                        # router and providers; they only register features
-content/                      # the question bank: topics.yaml (the course outline), tags.yaml (the approved tags) and questions/ (YAML)
+content/                      # the question bank: questions/ (text files, whose headings are the course outline) and tags.txt (the approved tags)
 docs/
   runbooks/                   # one per alert that can page
   postmortems/                # one per incident or game day
@@ -100,7 +100,7 @@ The same image also runs outside Lambda, so the app isn't tied to it. [ecs-farga
 | Backend | Python 3.14, FastAPI, Pydantic v2 |
 | Python tooling | uv (packages), Ruff (lint and format), Pyrefly (type checks), pytest |
 | Database | PostgreSQL, SQLAlchemy 2.x, Alembic |
-| Question content | YAML files, validated with Pydantic |
+| Question content | Plain text files in a format of our own, which the import command checks |
 | Authentication | WorkOS AuthKit with the WorkOS Python SDK |
 | Observability | OpenTelemetry → Honeycomb (OTLP) |
 | On-call and incidents | PagerDuty, paged by Honeycomb triggers and SLO burn alerts |

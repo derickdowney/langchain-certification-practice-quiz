@@ -35,7 +35,7 @@ Write tests with `{ ...DEFAULT_SETTINGS, order: "by_topic" }` rather than with a
    - `practiceQuestions(bank, settings, random = Math.random)`: the questions to ask, in order. Shuffle the matching questions and keep the first `length`, so a set number is a random pick. For `by_topic`, then sort them by the position of their topic in `bank.topics`, which is the course order. `toSorted` keeps the shuffled order of questions with the same topic. Last, shuffle each question's choices, except in true/false questions, where True always comes first.
 2. Add the logic of the topic picker, a tree of checkboxes:
    - `TopicNode`: `{ path, questionCount, children }`. The count includes everything below the topic.
-   - `topicTree(bank): TopicNode[]`: the topics as a tree in course order. Leave out topics without questions, such as the placeholder Topic Five.
+   - `topicTree(bank): TopicNode[]`: the topics as a tree in course order. Every topic in the bank has questions, or subtopics that have them (2F).
    - `tickOf(path, chosen): "all" | "some" | "none"`: ticked, half ticked or empty.
    - `toggleTopic(tree, chosen, clicked): string[][]`: the chosen topics after a click. A half-ticked topic becomes ticked. The result is as short as it can be: a topic stands for its children when all of them are ticked, and unticking one child leaves its siblings chosen.
 3. Compare paths name by name, never as joined text: "Module 1" must not match "Module 10", and several courses have a "Module 1".

@@ -32,7 +32,7 @@ The live site gets its questions, and from then on a change in `content/` goes l
 
 ## Done when
 - `make check` passes, and actionlint reports nothing (the command is in 4D).
-- The first run's log says `questions: added 10`, and 12 topics. Started again by hand, it reports no changes and the same bank version.
+- The first run's log says `questions: added 10`, and 11 topics. Started again by hand, it reports no changes and the same bank version.
 - https://langchain-quiz.com shows "10 questions ready", and the owner has taken a whole quiz there.
 - A commit that only changes the wording of one placeholder question reports `revised 1`, and the new wording is on the site after a reload. The Lambda version that is live stays the same.
 - The log doesn't show the database address.

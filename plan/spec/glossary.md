@@ -1,11 +1,12 @@
 # Glossary
 
 - **Question bank**: all published questions.
+- **Draft**: a question or a fact that the owner has written down, but that isn't finished. It has no ID and no exam section, and the app leaves it out.
 - **Placeholder question**: a stand-in question, not about LangChain, used to build and test the app until the real questions are written. Its ID starts with `placeholder-`.
 - **Bank version**: a hash that identifies one exact state of the question bank.
 - **Revision**: one version of one question. Editing a question creates a new revision. Changing only its tags doesn't.
 - **Topic path**: where a question belongs: Course → Module → Topic → Subtopic.
-- **Tag**: a short name for a concept that a question touches besides its topic, such as `mcp`. A question has zero or more, all from the approved list in `content/tags.yaml`.
+- **Tag**: a short name for a concept that a question touches besides its topic, such as `mcp`. A question has zero or more, all from the approved list in `content/tags.txt`.
 - **Exam section**: one of the four parts of the real exam: Build, Test, Deploy or Monitor. Every question belongs to one.
 - **Exam Mode**: a quiz of every published question, grouped into the four exam sections, with feedback only at the end.
 - **Practice Mode**: a quiz of questions the user chooses by topic and tag, in the order and length they choose, with feedback after each answer.

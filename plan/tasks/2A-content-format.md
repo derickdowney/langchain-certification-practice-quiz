@@ -137,3 +137,4 @@ Collect every error rather than stopping at the first one.
 - `Question.tags` is a sorted tuple, so the order in the file doesn't matter. Tags are checked against `tags.yaml` only when that file can be read.
 - `types-PyYAML` is a dev dependency.
 - Changed during 3B, at the owner's request: `single_choice` has exactly 4 choices (it was 3–6), and `multiple_select` has 4–10 (it was 4–8). The rules above show the new limits.
+- Replaced by 2F: questions are plain text now, headings are the outline, and the tags are in `content/tags.txt`. The YAML, the Pydantic models and `slugify` are gone. The rules for each question type are the same.

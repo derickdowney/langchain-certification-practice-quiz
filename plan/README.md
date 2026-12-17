@@ -12,23 +12,23 @@ This folder holds the product spec, and the build plan that breaks it into small
 
 ## The product in brief
 
-A free, unofficial practice quiz for the LangChain Academy certification exam, written to be harder than the real thing. It has no affiliation with LangChain, and says so on every page. The browser downloads the whole question bank once and runs quizzes locally. **Exam Mode** presents every question in the exam's four sections: Build, Test, Deploy and Monitor. **Practice Mode** lets the user filter questions by topic and tag. Signing in with WorkOS is optional and saves history to a FastAPI + PostgreSQL backend. Every user action is traced in Honeycomb, and production alerts page the owner through PagerDuty. Questions live in YAML files under `content/` and are imported into the database. The site runs on AWS Lambda, with a Neon Postgres database.
+A free, unofficial practice quiz for the LangChain Academy certification exam, written to be harder than the real thing. It has no affiliation with LangChain, and says so on every page. The browser downloads the whole question bank once and runs quizzes locally. **Exam Mode** presents every question in the exam's four sections: Build, Test, Deploy and Monitor. **Practice Mode** lets the user filter questions by topic and tag. Signing in with WorkOS is optional and saves history to a FastAPI + PostgreSQL backend. Every user action is traced in Honeycomb, and production alerts page the owner through PagerDuty. Questions live in text files under `content/` and are imported into the database. The site runs on AWS Lambda, with a Neon Postgres database.
 
-**Placeholder questions for now.** The owner is still working through the LangChain Academy course. Until it's done, the app is built and tested against 10 placeholder questions that aren't about LangChain (task 2E). Real questions replace them in phase 8. Don't write real questions in any other task.
+**Placeholder questions for now.** The owner is still working through the LangChain Academy course. Until it's done, the app is built and tested against 10 placeholder questions that aren't about LangChain (task 2E). Real questions replace them in phase 8. Until then, the owner's notes from the course are drafts in `content/questions/langchain-academy.md`, which the app leaves out (task 2F). Don't write real questions in any other task.
 
 ## How to do a task
 
 1. **Pick one.** If the owner gave a key (e.g. `3B`), do that task. If any task it needs is not ticked, say so and stop. Otherwise, take the first unticked task in the index below whose needed tasks are all ticked. Skip phase 8: its tasks are only done when the owner asks for them by key. If no task is left, say so and stop.
 2. **Find its file:** `plan/tasks/<KEY>-*.md`. Task files are written just in time. If the file doesn't exist yet, write it by following [TEMPLATE.md](TEMPLATE.md), show it to the owner and stop. Don't stage or commit it: the session that does the task commits it along with the work, so each task stays one commit. Someone does the task itself in a later session.
 3. **Read** the task file, then everything its *Read first* section lists, which always includes the *Completion notes* of the tasks it needs. If the task touches code, read all of [CONVENTIONS.md](CONVENTIONS.md) too. The task file should have everything else you need. If it leaves a question open, read the spec files its *Implements* line names, and only those. Never read all of `spec/`.
-   Then run `git status`. `quiz-Q&A.md` is often modified: that's the owner's, so leave it alone. If step 2 wrote this task's file in an earlier session, that file is new and uncommitted, which is expected. So are edits to `plan/README.md` that only touch this task's index line or add lines for tasks split from it, because writing the file may correct its needs or split it (`git diff plan/README.md` shows them). If anything else is changed or new, it may be the owner's work or an unfinished earlier try at this task: ask the owner which before you touch it.
+   Then run `git status`. `content/questions/langchain-academy.md` is often modified: those are the owner's notes, so leave them alone. If step 2 wrote this task's file in an earlier session, that file is new and uncommitted, which is expected. So are edits to `plan/README.md` that only touch this task's index line or add lines for tasks split from it, because writing the file may correct its needs or split it (`git diff plan/README.md` shows them). If anything else is changed or new, it may be the owner's work or an unfinished earlier try at this task: ask the owner which before you touch it.
 4. **For tasks marked [you],** the work needs the owner's accounts or decisions. Guide the owner one step at a time, and check what you can yourself, for example that a key works. Never ask the owner to paste a secret into the chat.
 5. **Do the steps.** Stay inside the task: anything under *Out of scope* belongs to another task.
 6. **Check your work.** Every item under *Done when* must pass, and so must `make check` once it exists. Fix anything you broke. If an item needs the owner, such as looking at a page in a browser or at Honeycomb, ask them and wait for the answer.
 7. **Write the Completion notes** in the task file. Include the decisions you made, names you chose, anything that differs from the file, and what later tasks should know. A few lines is enough.
 8. **Tick the task** in the index below: change `- [ ]` to `- [x]`.
 9. **Hand over for review.** The owner stages every change, so they can review it first: never run `git add` (or `git commit -a`, or `git commit <paths>`, which stage for you). Report to the owner what changed, what to review and anything surprising. List the files this task changed, so the owner knows what to stage: a folder the task created, such as `frontend/`, can be listed whole, and the owner's unrelated changes are left out. Then wait until the owner says the changes are staged.
-10. **Commit what the owner staged.** Run `git diff --cached --name-status` and compare it with your list. If something is missing, or something else is staged (such as `quiz-Q&A.md`), ask the owner before you commit. Then run `git commit` without paths or `-a`. The message is the task file's first heading without the `# ` and without `[you]`, e.g. `1E: Create the Honeycomb account and environments`. Don't push unless the owner or the task says to. Then stop. Do one task per session.
+10. **Commit what the owner staged.** Run `git diff --cached --name-status` and compare it with your list. If something is missing, or something else is staged (such as the owner's notes), ask the owner before you commit. Then run `git commit` without paths or `-a`. The message is the task file's first heading without the `# ` and without `[you]`, e.g. `1E: Create the Honeycomb account and environments`. Don't push unless the owner or the task says to. Then stop. Do one task per session.
 
 **When something is wrong,** stop and ask the owner instead of guessing. For example, the task file may be unclear, or it may contradict the code or the spec. If you find needed work that no task covers, add a line for it to the index, using the next free letter in the right phase and ending the line with "(added during <KEY>)". Mention it to the owner, but don't do the work.
 
@@ -53,7 +53,7 @@ Each line has the task's key, [you] if the owner must do it, a one-line summary 
 - [x] **2C** Database tables for topics, questions, revisions and bank versions (needs 1C)
 - [x] **2D** Import questions into the database: add, revise, retag, retire, and publish a new bank version (needs 2B, 2C)
 - [x] **2E** 10 placeholder questions that exercise every question type, exam section and topic depth, some with tags (needs 2D)
-- [ ] **2F** Write questions as plain `Q:`, `A:` and `W:` lines under headings instead of YAML. The owner's notes move into `content/`, where unfinished questions are drafts (needs 2D, 2E, 3H) (added after 3H)
+- [x] **2F** Write questions as plain `Q:`, `A:` and `W:` lines under headings instead of YAML. The owner's notes move into `content/`, where unfinished questions are drafts (needs 2D, 2E, 3H) (added after 3H)
 
 ### Phase 3: Walking skeleton
 - [x] **3A** Serve the published bank, including each question's tags, at `GET /api/question-bank` with an `ETag` and `304 Not Modified` (needs 1F, 2D, 2E)
@@ -121,18 +121,9 @@ Hosting is chosen: AWS Lambda and Neon, for about $1 a month. Read "Hosting" in 
 - [ ] **7G** [you] Game day: a bad deploy, fixed by rolling back (needs 7D)
 
 ### Phase 8: Real questions (once the owner has finished the course)
-Only the owner starts these, by key, when they're ready. Until then the app runs on the placeholder questions. Add a task here for each new topic as the notes grow.
+Only the owner starts these, by key, when they're ready. Until then the app runs on the placeholder questions. The missing letters are tasks that 2F made unnecessary.
 - [ ] **8A** Describe what belongs in each exam section: Build, Test, Deploy, Monitor
-- [ ] **8B** Add the real course outline from the notes, next to the placeholder outline (needs 2B)
-- [ ] **8C** A guide for writing questions, and the first real topic file: MCP (needs 8A, 8B, 2D)
-- [ ] **8D** Questions for Managed Agents Overview (needs 8C)
-- [ ] **8E** Questions for Context, part 1: context, context windows and `instructions.md` (needs 8C)
-- [ ] **8F** Questions for Context, part 2: skills (needs 8E)
-- [ ] **8G** Questions for Context Hub (needs 8C)
-- [ ] **8H** Questions for Tools (needs 8C)
-- [ ] **8I** Questions for Human in the Loop (needs 8C)
-- [ ] **8J** Questions for Middleware (needs 8C)
+- [ ] **8C** A skill, `/write-questions`, that finishes the owner's drafts for one topic, with its writing rules, the list of tags, and the first real questions: MCP (needs 8A, 2F)
+- [ ] **8D** Finish the drafts of every other topic with `/write-questions`, one topic per commit, until `make check-content` counts no drafts (needs 8C)
 - [ ] **8K** Bank coverage report: questions per section and per topic, and the gaps (needs 2D)
-- [ ] **8L** Remove the placeholder questions, outline and tags from `content/`. The end-to-end tests keep their own copy from 3H (needs 8K, 3H)
-- [ ] **8M** Questions for Subagents (needs 8C)
-- [ ] **8N** Tag the real questions: propose the approved tags for `content/tags.yaml`, then have an LLM suggest each question's tags from that list. The owner reviews both. Do it once most topics are written, and again as topics are added (needs 8C) (added during 2A)
+- [ ] **8L** Remove the placeholder questions and tags from `content/`. The end-to-end tests keep their own copy from 3H (needs 8K, 3H)

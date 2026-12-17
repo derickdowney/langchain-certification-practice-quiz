@@ -108,4 +108,10 @@ A skill that the owner starts with `/write-questions MCP`, its writing rules, an
 - The owner has opened Neovim from the session, added a note, and seen `make check-content` count it.
 
 ## Completion notes
-_Not started._
+- `schema.py` reads the files and never fails, `handler.py` checks finished questions (`validate_content`) and reports on drafts (`review_drafts`), and `cli.py` prints both.
+- Messages name each file from the root of the repository, so those about the end-to-end tests' copy start with `frontend/e2e/content/`. Misnamed files and mistakes in questions are now listed together.
+- The 10 questions kept their ids, hashes and tags. The development database has 11 topics and bank version `f41a50c840e74abb`.
+- The notes had 164 drafts when they moved, 11 of them about MCP, and no hints.
+- Finishing one draft in a copy of the notes gave `added 1`, and 0 revised, retagged and retired.
+- Tried with about 18,000 single slips in a file with drafts and finished questions. Only two kinds change other questions without an error or a hint: a changed `id:`, and a heading that is changed, deleted or pasted in. The import shows them as `retired` or `revised`, so 8C must look at those numbers.
+- PyYAML is still in `uv.lock`, because uvicorn needs it.

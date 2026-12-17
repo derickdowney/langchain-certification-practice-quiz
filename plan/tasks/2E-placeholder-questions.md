@@ -73,3 +73,4 @@ In YAML, a choice text that starts with a backtick must be quoted, e.g. ``text: 
 - `content/questions/.gitkeep` stays, so the folder still exists when 8L removes the placeholders.
 - The development database holds all 10 questions, each at revision 1, as bank version `fc7313207e5e7c39`.
 - Changed during 3B: `placeholder-python-dict` and `placeholder-not-a-fruit` now have 4 choices each, to fit the new limits (2A's notes). The bank version above is the one from before that.
+- Changed in 2F: the same 10 questions are in `content/questions/placeholders.md`. `.gitkeep` is gone, and so is Topic Five, because only topics with questions are published now.

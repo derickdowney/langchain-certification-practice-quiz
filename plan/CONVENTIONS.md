@@ -32,7 +32,7 @@ If one slice gets large (a few hundred lines with real business rules), add inte
 ```
 backend/        Python API and CLI (a uv project)
 frontend/       React app (an npm project)
-content/        the question bank (placeholder questions until phase 8): topics.yaml, tags.yaml, questions/**/*.yaml,
+content/        the question bank (placeholder questions until phase 8): questions/*.md, tags.txt,
                 README.md (author guide), SECTIONS.md (from phase 8)
 docs/           runbooks/ and postmortems/ (from phase 4)
 plan/           the spec (spec/), the build plan and this file
@@ -73,7 +73,7 @@ The Makefile must work with GNU Make 3.81, the version macOS ships. Each recipe 
 ## Backend (`backend/`)
 
 - Python 3.14, managed by uv. Add packages with `uv add <pkg>` (`uv add --dev <pkg>` for tools) and commit `uv.lock`.
-- Pyrefly checks types (`uv run pyrefly check`), and `make check` runs it. Annotate the parameters and return type of every function outside tests. When a package ships no types, add its stubs package as a dev dependency (e.g. `types-PyYAML`). If no stubs exist, silence only that import, with a comment saying why.
+- Pyrefly checks types (`uv run pyrefly check`), and `make check` runs it. Annotate the parameters and return type of every function outside tests. When a package ships no types, add its stubs package as a dev dependency, often named `types-<package>`. If no stubs exist, silence only that import, with a comment saying why.
 - Imports are absolute from `backend/`, e.g. `from shared.result import Ok`. Every folder of Python code has an `__init__.py`. Without them, pytest can't tell the many `test_handler.py` files apart.
 - Settings are read from the environment (and `backend/.env`) only in `bootstrap/settings.py`. Everything else gets the values passed in.
 - Layout:
@@ -132,7 +132,7 @@ src/
 
 ## Tests and content
 
-- Unit tests never read `content/`: they build their own fixtures, such as inline YAML. The content will change from placeholders to real questions, and tests must not break when it does.
+- Unit tests never read `content/`: they build their own fixtures, such as a few questions in a string. The content will change from placeholders to real questions, and tests must not break when it does.
 - End-to-end tests (`frontend/e2e/`, run with `make e2e`) never read `content/`. They use their own copy of the placeholder content in `frontend/e2e/content/`, imported with `import-questions --content-dir` into their own database, `quiz_e2e`. Real questions added in phase 8 therefore never change what they see, and they never touch the development database.
 - The grading rule exists in both languages: `backend/shared/grading.py` and `frontend/src/shared/grading.ts`. Both are tested against `frontend/src/shared/grading-cases.json`, so a change to the rule starts with that file.
 
@@ -160,4 +160,4 @@ From task 4D on, every push to `main` deploys to production. The owner usually p
 
 - Make one commit per task. The message is the task file's first heading without the `# ` and without `[you]`, e.g. `1D: FastAPI app and the health check slice`.
 - The owner stages every change, so they can review it first. Agents never stage (`git add`, `git commit -a`, `git commit <paths>`). They list the files the task changed, wait until the owner has staged them, check `git diff --cached --name-status`, then run `git commit`. README steps 9 and 10 give the details.
-- Never commit `quiz-Q&A.md`, which holds the owner's notes. If it is staged, ask the owner before you commit.
+- Never commit changes to `content/questions/langchain-academy.md`, which holds the owner's notes, unless your task finishes questions (phase 8). If it is staged in any other task, ask the owner before you commit.

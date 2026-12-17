@@ -13,7 +13,7 @@ Next to the topics, the setup screen offers the tags that questions use, so that
 
 ## Decisions
 - **A question needs at least one of the chosen tags,** not all of them. No chosen tag means any question, also one without tags.
-- **Only tags in use are offered,** from A to Z, each with its number of questions. If no question has a tag, the whole part is left out: the real questions get their tags late (8N).
+- **Only tags in use are offered,** from A to Z, each with its number of questions. If no question has a tag, the whole part is left out: tags are optional.
 - **The numbers next to topics and tags count the whole bank.** They don't change with the other filter. The last row shows how many questions match everything.
 - **No match is now possible,** for example a topic with a tag that none of its questions has. The last row then says "No question matches", and "Start quiz" is disabled.
 
@@ -29,7 +29,7 @@ Next to the topics, the setup screen offers the tags that questions use, so that
 7. Tests: one tag, two tags, a tag and a topic together, no match, and no "Tags" part for a bank without tags.
 
 ## Out of scope
-- Tagging questions (8N), and any change to `content/tags.yaml`
+- Tagging questions (8C), and any change to `content/tags.txt`
 - Searching or grouping tags. With very many tags that may become useful.
 
 ## Done when

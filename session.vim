@@ -10,14 +10,14 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +1 quiz-Q&A.md
+badd +1 content/questions/langchain-academy.md
 badd +1 term://~/projects/langchain-quiz//26005:/bin/bash
 badd +0 ./
 badd +0 term://~/projects/langchain-quiz//13418:/bin/bash
 argglobal
 %argdel
 $argadd ./
-edit quiz-Q&A.md
+edit content/questions/langchain-academy.md
 let s:save_splitbelow = &splitbelow
 let s:save_splitright = &splitright
 set splitbelow splitright
@@ -64,7 +64,7 @@ if bufexists(fnamemodify("term://~/projects/langchain-quiz//26005:/bin/bash", ":
 if &buftype ==# 'terminal'
   silent file term://~/projects/langchain-quiz//26005:/bin/bash
 endif
-balt quiz-Q&A.md
+balt content/questions/langchain-academy.md
 setlocal foldmethod=expr
 setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
 setlocal foldmarker={{{,}}}
@@ -85,7 +85,7 @@ if bufexists(fnamemodify("term://~/projects/langchain-quiz//13418:/bin/bash", ":
 if &buftype ==# 'terminal'
   silent file term://~/projects/langchain-quiz//13418:/bin/bash
 endif
-balt quiz-Q&A.md
+balt content/questions/langchain-academy.md
 setlocal foldmethod=expr
 setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
 setlocal foldmarker={{{,}}}

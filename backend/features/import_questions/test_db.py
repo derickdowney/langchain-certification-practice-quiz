@@ -7,34 +7,36 @@ from features.import_questions.db import (
     load_current_state,
     lock_import,
 )
-from features.import_questions.handler import Bank, ImportQuestions, SyncPlan, validate_content
+from features.import_questions.handler import (
+    Bank,
+    ImportQuestions,
+    SyncPlan,
+    validate_content,
+)
+from features.import_questions.handler import Topic as BankTopic
 from shared.models import BankPublication, Question, QuestionRevision, Topic
 from shared.result import Ok
 
 
-def bank(
-    prompt: str = "1 + 1 is 2.", tags: str = "[easy]", outline: str = "[{name: Sums}]"
-) -> Bank:
-    file = f"""
-topic: [Sums]
-questions:
-  - id: one-plus-one
-    type: true_false
-    section: test
-    prompt: {prompt}
-    answer: true
-    sources: [a book]
-    tags: {tags}
+def bank(prompt: str = "1 + 1 is 2.", tags: str = "easy") -> Bank:
+    file = f"""\
+# Sums
+
+Q: {prompt}
+A: True
+id: one-plus-one
+section: test
+tags: {tags}
+source: a book
 """
-    result = validate_content(outline, "[easy, hard]", {"sums.yaml": file})
+    result = validate_content("easy\nhard\n", {"questions/sums.md": file})
     assert isinstance(result, Ok)
     return result.value
 
 
-def bank_without_questions(outline: str = "[{name: Sums}]") -> Bank:
-    result = validate_content(outline, "[]", {})
-    assert isinstance(result, Ok)
-    return result.value
+def bank_without_questions(*topics: str) -> Bank:
+    outline = tuple(BankTopic((name,), position) for position, name in enumerate(topics))
+    return Bank(outline, approved_tags=(), questions=())
 
 
 def run_import(session: Session, bank: Bank) -> SyncPlan:
@@ -95,7 +97,7 @@ def test_an_edit_adds_a_revision_and_keeps_the_old_one(db_session: Session) -> N
 
 def test_new_tags_need_no_revision(db_session: Session) -> None:
     run_import(db_session, bank())
-    run_import(db_session, bank(tags="[hard, easy]"))
+    run_import(db_session, bank(tags="hard, easy"))
     assert question(db_session).tags == ["easy", "hard"]
     assert len(revisions(db_session)) == 1
 
@@ -103,7 +105,7 @@ def test_new_tags_need_no_revision(db_session: Session) -> None:
 def test_retires_and_restores_a_question(db_session: Session) -> None:
     first = run_import(db_session, bank())
 
-    run_import(db_session, bank_without_questions())
+    run_import(db_session, bank_without_questions("Sums"))
     assert question(db_session).retired_at is not None
 
     restored = run_import(db_session, bank())
@@ -118,11 +120,11 @@ def test_reorders_retires_and_restores_topics(db_session: Session) -> None:
         rows = db_session.scalars(select(Topic))
         return {row.path[0]: (row.position, row.retired_at is not None) for row in rows}
 
-    run_import(db_session, bank_without_questions("[{name: A}, {name: B}]"))
-    run_import(db_session, bank_without_questions("[{name: B}]"))
+    run_import(db_session, bank_without_questions("A", "B"))
+    run_import(db_session, bank_without_questions("B"))
     assert topics() == {"A": (0, True), "B": (0, False)}
 
-    run_import(db_session, bank_without_questions("[{name: B}, {name: A}]"))
+    run_import(db_session, bank_without_questions("B", "A"))
     assert topics() == {"B": (0, False), "A": (1, False)}
 
 

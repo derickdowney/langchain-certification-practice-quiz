@@ -56,7 +56,7 @@ class Question(Base):
 
     __tablename__ = "questions"
 
-    id: Mapped[str] = mapped_column(primary_key=True)  # the `id` from the YAML file
+    id: Mapped[str] = mapped_column(primary_key=True)  # the `id` from the question file
     tags: Mapped[list[str]] = mapped_column(server_default="{}")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     retired_at: Mapped[datetime | None]

@@ -1,6 +1,7 @@
 """The `import-questions` command: checks the content folder and syncs it into the database."""
 
 import argparse
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -8,16 +9,19 @@ from typing import get_args
 
 from features.import_questions.db import apply_plan, load_current_state, lock_import
 from features.import_questions.handler import (
-    OUTLINE_FILE,
+    QUESTIONS_FOLDER,
     TAGS_FILE,
     Bank,
-    ContentError,
+    ContentProblem,
+    DraftReport,
+    ExamSection,
     ImportQuestions,
+    QuestionType,
     SyncPlan,
     bank_version,
+    review_drafts,
     validate_content,
 )
-from features.import_questions.schema import ExamSection, QuestionType
 from shared.deps import AppDeps
 from shared.result import Err, Ok
 
@@ -46,23 +50,25 @@ def register(
 
 
 def _run(args: argparse.Namespace, deps: AppDeps) -> int:
-    errors: list[ContentError] = []
-    outline = _read(args.content_dir, OUTLINE_FILE, errors)
+    # The content folder as seen from the repository, so that messages name a path people can open.
+    folder = os.path.relpath(args.content_dir, deps.content_dir.parent)
+    errors: list[ContentProblem] = []
     tags = _read(args.content_dir, TAGS_FILE, errors)
     question_files = _read_question_files(args.content_dir, errors)
 
-    # Without the outline or the tags, every question would seem to have a wrong topic or tag.
-    if outline is None or tags is None:
-        return _report(errors)
+    # Without the tags, every question would seem to have a wrong one.
+    if tags is None or question_files is None:
+        return _report(errors, folder)
 
-    match validate_content(outline, tags, question_files):
+    match validate_content(tags, question_files):
         case Err(content_errors):
-            return _report(errors + content_errors)
+            return _report(errors + content_errors, folder)
         case Ok(bank):
             if errors:
-                return _report(errors)
+                return _report(errors, folder)
             if args.check:
                 print(_summary(bank))
+                print(_drafts(review_drafts(question_files), folder))
                 return 0
             plan = _sync(bank, deps, save=not args.dry_run)
             if args.dry_run:
@@ -85,43 +91,50 @@ def _sync(bank: Bank, deps: AppDeps, save: bool) -> SyncPlan:
     return plan
 
 
-def _read_question_files(content_dir: Path, errors: list[ContentError]) -> dict[str, str]:
-    """The text of every question file, keyed by its path relative to `questions/`."""
-    folder = content_dir / "questions"
+def _read_question_files(content_dir: Path, errors: list[ContentProblem]) -> dict[str, str] | None:
+    """The text of every question file, keyed by its path relative to the content folder."""
+    folder = content_dir / QUESTIONS_FOLDER
     if not folder.is_dir():
-        errors.append(ContentError("questions/", None, "this folder is missing"))
-        return {}
+        errors.append(ContentProblem(QUESTIONS_FOLDER, None, "this folder is missing"))
+        return None
     files: dict[str, str] = {}
     for path in sorted(folder.rglob("*")):
         if path.is_dir() or path.name.startswith("."):
             continue
         file = path.relative_to(content_dir).as_posix()
-        if path.suffix != ".yaml":
-            message = "only .yaml files belong here. Rename or move this one"
-            errors.append(ContentError(file, None, message))
+        if path.suffix != ".md":
+            message = "only .md files belong here. Rename or move this one"
+            errors.append(ContentProblem(file, None, message))
             continue
         text = _read(content_dir, file, errors)
         if text is not None:
-            files[path.relative_to(folder).as_posix()] = text
+            files[file] = text
     return files
 
 
-def _read(content_dir: Path, file: str, errors: list[ContentError]) -> str | None:
+def _read(content_dir: Path, file: str, errors: list[ContentProblem]) -> str | None:
     try:
         return (content_dir / file).read_text(encoding="utf-8")
     except FileNotFoundError:
-        errors.append(ContentError(file, None, f"this file is missing from {content_dir}"))
+        errors.append(ContentProblem(file, None, "this file is missing"))
     except UnicodeDecodeError:
-        errors.append(ContentError(file, None, "this file isn't UTF-8 text"))
+        errors.append(ContentProblem(file, None, "this file isn't UTF-8 text"))
     return None
 
 
-def _report(errors: list[ContentError]) -> int:
+def _report(errors: list[ContentProblem], folder: str) -> int:
     for error in errors:
-        place = f"{error.file}: {error.question_id}" if error.question_id else error.file
-        print(f"{place}: {error.message}", file=sys.stderr)
+        print(_show(error, folder), file=sys.stderr)
     print(f"{len(errors)} {'error' if len(errors) == 1 else 'errors'}", file=sys.stderr)
     return 1
+
+
+def _show(problem: ContentProblem, folder: str) -> str:
+    """Starts with the path and the line number, in the form that editors can open."""
+    place = f"{folder}/{problem.file}"
+    if problem.line:
+        place += f":{problem.line}"
+    return f"{place}: {problem.message}"
 
 
 def _summary(bank: Bank) -> str:
@@ -136,6 +149,15 @@ def _summary(bank: Bank) -> str:
             "  By section: " + _counts(sections, get_args(ExamSection)),
         ]
     )
+
+
+def _drafts(report: DraftReport, folder: str) -> str:
+    lines = [f"Drafts (not in the app yet): {sum(report.counts.values())}"]
+    lines += [f"  {count:>3}  {' → '.join(topic)}" for topic, count in report.counts.items()]
+    if report.hints:
+        lines.append("Possible slips in the drafts (they never stop an import):")
+        lines += [f"  {_show(hint, folder)}" for hint in report.hints]
+    return "\n".join(lines)
 
 
 def _changes(plan: SyncPlan, bank: Bank) -> str:
