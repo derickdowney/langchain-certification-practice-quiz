@@ -121,7 +121,7 @@ sources, compare what they say, and give clear, concise answers.
 Q: What does it mean to "define the hard cases" when it comes to the `instructions.md` rules section?
 A: It is guidance to the LLM for what to do when it can't reliably complete the user's request, such as when it can't find a reliable source.
 
-Q: Is "Be careful with sources" an example of a good rule?
+Q: Is "Be careful with sources" an example of a good rule? Why or why not?
 A: No, it is too vague.
 
 Q: What should the `instructions.md` "style" section define?
@@ -132,7 +132,7 @@ A: An agent's system prompt always includes instructions from the deep agent har
 Q: What's the risk of the `instructions.md` file?
 A: It is always loaded into context, so making this file too large will unnecessarily fill up an agent's context window.
 
-Q: Will models always obey an `instructions.md` rules 100% of the time?
+Q: Will models always obey an `instructions.md` rules 100% of the time? Why or why not?
 A: Not necessarily. This files contents are more "suggestions" to the model, rather than "unbreakable laws."
 
 Q: What's a skill?
@@ -150,11 +150,11 @@ A: The name for the short header containing the skill's name and description.
 Q: What is the major benefit of a `SKILL.md` compared to the `instruction.md` file?
 A: A `SKILL.md` only loads the full contents of the file into the LLM's current context when it decides it needs the contents to complete a specific procedure or task
 
-Q: Can a `SKILL.md` include the name of a specific function to call when executing the skill?
-A: Yes
+Q: A `SKILL.md` can include the name of a specific function to call when executing the skill.
+A: True
 
-Q: Can you include URL links in a `SKILL.md` for the agent to open when executing the skill?
-A: Yes
+Q: You can include URL links in a `SKILL.md` for the agent to open when executing the skill.
+A: True
 
 Q: What's an example of a valid `SKILL.md` file?
 A:
@@ -246,8 +246,8 @@ A: If you find yourself repeating the same rules and guidelines everytime you pr
 Q: What do you have to add into the `agent.py` in order for your agent to discover your skills?
 A: Nothing. The deepagent harness discovers them automatically, as long as you place them within a `skills/` directory at the root agent level.
 
-Q: Can your agent modify its own `instructions.md` or skills directories?
-A: No. It can only "read" these file and never "write" to them.
+Q: Your agent can modify its own `instructions.md` and skills directories.
+A: False.
 
 
 ### Context Hub
@@ -255,8 +255,8 @@ A: No. It can only "read" these file and never "write" to them.
 Q: What is "Context Hub"?
 A: A section of the LangSmith portal that allows any person on your team to view and edit context (such as `instructions.md` and skills) directly in LangSmith
 
-Q: After modifying context in LangSmith's "Context Hub", do you have to redeploy your agent?
-A: No
+Q: After modifying context in LangSmith's "Context Hub", you must redeploy your agent.
+A: False
 
 Q: What happens after you save a change to some context file using LangSmith's content hub?
 A: The change is committed to your git repository, enabling version-control of the changes.
@@ -267,8 +267,8 @@ A: You can change an agents context directly through the LangSmith portal instea
 Q: If your local context files are different than the Context Hub files (because someone editing the files when you started working), what happens when you run `mda deploy`?
 A: It stops and asks whether to overwrite the Context Hub version with your local copy, defauling to "keeping" the Context Hub version and discarding your local version.
 
-Q: When you launch `mda dev`, do your local changes to Context Hub impact your deployed agent's actual Context Hub?
-A: No.
+Q: When you launch `mda dev`, changes to your local Context Hub do not impact your deployed agent's actual Context Hub.
+A: True.
 
 
 ### Tools and Middleware
@@ -281,8 +281,9 @@ A: A function your agent can call to take an action or get information.
 Q: Tools turn a model that talks into what?
 A: An agent that acts.
 
-Q: Do models run tool calls?
-A: No. The harness runs tool calls at the model's request.
+Q: Who actually executes tool calls?
+A: The harness.
+W: The model.
 
 Q: What does a model see after a tool call executes correctly?
 A: The result of the tool call, delivered by the harness into model's context.
@@ -293,8 +294,8 @@ A: Return its response to the user, or call another tool.
 Q: What built-in tools does the deepagent harness come with?
 A: Tools for interacting with files and for delegating tasks to subagents.
 
-Q: Are tools application code?
-A: Yes.
+Q: Tools are application code.
+A: True.
 
 Q: What are the two ways to provide tools into your deep agent?
 A: You can write them yourself, or connect to a MCP server which provides tools written by a third party.
@@ -308,23 +309,23 @@ A: Add the `@tool` decorator
 Q: What composes a tool's schema?
 A: A Python function's name, arguments, and docstring
 
-Q: Does a model see the application code of a tool?
-A: No, it only sees the tool's schema
+Q: A model cannot read the application code of the tools it can call.
+A: True.
 
-Q: Should a user use type hints when creating a Python function called a tool?
-A: Yes.
+Q: A user should not use type hints when creating a Python function called as a tool.
+A: False.
 
-Q: Do agents discover tools on their own?
-A: No.
+Q: Tools are automatically "wired in" to agents, instead of declared in code by the harness developer.
+A: False.
 
 Q: What must a developer do to add tools to a deep agent?
 A: Within the `agent.py` file, they must import all tool functions and pass a list of the functions into the `define_deep_agents` `tools` parameter.
 
-Q: Can a model ask for several tool calls in a single turn?
-A: Yes
+Q: A model can ask for several tool calls in a single turn.
+A: True.
 
-Q: Can tool calls run in parallel?
-A: Yes, as long as they don't depend upon each other
+Q: Tool calls can never run in parallel.
+A: False.
 
 Q: Are the results of parallel tool calls running within a single turn streamed back to the model as they're completed?
 A: No. The model sees all of the results together after all tools finish running.
@@ -368,8 +369,8 @@ A: As long as the file exists, the managed agent includes it automatically. The 
 
 #### Human in the Loop
 
-Q: Is `instructions.md` the correct place to require human approval before taking action?
-A: No
+Q: The `instructions.md` is the correct place to require human approval before taking action.
+A: False
 
 Q: What is "human in the loop"?
 A: Having the agent pause before a sensitive action is taken, and getting the person's approval before continuing the tool call loop
@@ -395,8 +396,8 @@ A: The deployment saves the run's progress
 Q: What happens to an agent while awaiting a response from a human in the loop?
 A: The agent stops running completely
 
-Q: When running LangSmith Studio locally via `mda dev`, are you able to see and respond to interrupted "human in the loop" calls?
-A: Yes
+Q: When running LangSmith Studio locally via `mda dev`, devs cannot see nor respond to interrupted "human in the loop" calls.
+A: False
 
 
 #### Middleware
@@ -466,23 +467,23 @@ A: Using a built-in tool called `task`
 Q: How does a main agent decide which subagent to use for a given task?
 A: It reads the description of all available subagents
 
-Q: Do main agent's see subagents as "just another tool"?
-A: Yes
+Q: Main agent's see subagents as "just another tool".
+A: True
 
-Q: Does a subagent see the main agent's conversation?
-A: No.
+Q: A subagent does not see the main agent's conversation by default.
+A: True
 
-Q: Can subagents ask the main agent follow-up questions?
-A: No
+Q: A subagent can ask the main agent follow-up questions.
+A: False
 
-Q: Do subagents share the main agent's filesystem?
-A: Yes
+Q: Subagents get their own filesystem, totally separate from the main agent's filesystem.
+A: False
 
-Q: Can subagents have tools available to them that are not available to the main agent?
-A: Yes
+Q: Subagents can only call tools that are also available to the main agent?
+A: False
 
-Q: Can a main agent run multiple subagents in parallel?
-A: Yes
+Q: A main agent can run multiple subagents in parallel.
+A: True
 
 Q: What must a developer do to declare a subagent within the Deep Agents harness?
 A: Within the `agent.py` file, they must pass a list of the dictionaries into the `define_deep_agents` `subagents` parameter.
@@ -571,8 +572,8 @@ A: The subagent wakes up the main agent with a new run.
 Q: What happens if an async subagent reports back while the main agent is awaiting a response from a human-in-the-loop?
 A: The main agent receives the result after the human responds.
 
-Q: Can a subagent pause for approval from a human-in-the-loop?
-A: Yes
+Q: A subagent can never pause to ask approval from a human-in-the-loop.
+A: False
 
 Q: What happens when an async subagent's `mode` is set to `fork`?
 A: The subagent starts with a copy of the main agent's conversation
