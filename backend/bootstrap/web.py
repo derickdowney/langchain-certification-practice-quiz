@@ -34,5 +34,5 @@ deps = AppDeps(
     app_version=settings.app_version,
     content_dir=settings.content_dir,
 )
-app = create_app(deps)
+app = create_app(deps, frontend_dir=settings.frontend_dir)
 instrument_app(app, tracer_provider)

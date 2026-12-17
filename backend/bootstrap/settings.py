@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     database_url: str
     test_database_url: str | None = None
     content_dir: Path = BACKEND_DIR.parent / "content"
+    # The built frontend. Set only in the production image: in development, Vite serves it.
+    frontend_dir: Path | None = None
     # Telemetry is sent only when the endpoint is set. These aren't copied into os.environ,
     # so bootstrap passes them to the exporter.
     otel_exporter_otlp_endpoint: str | None = None

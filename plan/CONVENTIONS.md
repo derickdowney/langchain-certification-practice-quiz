@@ -40,6 +40,8 @@ infra/          Terraform for the AWS setup (from task 4L)
 docker/         local Postgres setup, e.g. the script that creates the test database
 .github/        CI workflows (from task 1I)
 compose.yaml    local Postgres
+Dockerfile      the production image: the built frontend and the API, from one server
+.dockerignore   lists what the image build may see. A new root folder it needs must be let in here
 Makefile        every command below
 ```
 
@@ -64,6 +66,8 @@ The Makefile must work with GNU Make 3.81, the version macOS ships. Each recipe 
 | `make e2e` | The end-to-end tests, in a real browser, with their own servers, ports and database. CI runs them too, as a separate job |
 | `make check` | Everything else CI runs: lint, formatting, type checks (backend and frontend), tests, build and the content check. It runs the three targets below |
 | `make check-backend` / `make check-frontend` / `make check-content` | One part of `make check` each. In CI, the backend and frontend run as separate jobs, and the content check is a step in the backend job |
+| `make image` | Build the production image, `langchain-quiz:latest` |
+| `make run-image` | Run that image on http://localhost:8080 with the development database. Like the dev servers, start it in the background. Stop it with `docker stop langchain-quiz-image` |
 | `make fmt` | Fix formatting and lint problems automatically where possible |
 
 `make check` needs Postgres running (`make db-up`), and it must pass before a task is done. A task that changes a page, or the API a page uses, must pass `make e2e` as well. If Docker isn't running, ask the owner to start Docker Desktop.

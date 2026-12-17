@@ -1,4 +1,4 @@
-.PHONY: check check-backend check-content import-questions fmt db-up db-down db-reset migrate migration dev-backend check-frontend dev-frontend e2e
+.PHONY: check check-backend check-content import-questions fmt db-up db-down db-reset migrate migration dev-backend check-frontend dev-frontend e2e image run-image
 
 check: check-backend check-frontend check-content
 
@@ -61,3 +61,15 @@ e2e:
 	docker compose exec -T db psql -U quiz -d quiz -c 'DROP DATABASE IF EXISTS quiz_e2e WITH (FORCE)' -c 'CREATE DATABASE quiz_e2e'
 	cd frontend && npx playwright install chromium --only-shell
 	cd frontend && npx playwright test
+
+# Builds the production image. The current commit is its version, even with uncommitted changes.
+image:
+	docker build --platform linux/arm64 --build-arg APP_VERSION=$$(git rev-parse HEAD) -t langchain-quiz:latest .
+
+# Runs the production image on http://localhost:8080 with the development database (make db-up).
+# --read-only, because Lambda's disk is read-only too. Start it in the background.
+run-image:
+	docker run --rm --read-only --name langchain-quiz-image -p 8080:8080 \
+		-e APP_ENV=development \
+		-e DATABASE_URL=postgresql+psycopg://quiz:quiz@host.docker.internal:5432/quiz \
+		langchain-quiz:latest

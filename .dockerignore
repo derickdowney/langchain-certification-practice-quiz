@@ -1,0 +1,17 @@
+# Let in only what the Dockerfile needs, so a new file at the root can't end up in the image.
+*
+!backend
+!frontend
+
+# Env files hold real keys, and Vite would build frontend/.env.local into the public JavaScript.
+**/.env
+**/.env.*
+
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.ruff_cache
+**/.pytest_cache
+**/test_*.py
+**/conftest.py

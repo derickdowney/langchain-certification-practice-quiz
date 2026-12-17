@@ -54,4 +54,11 @@ One container image holds the whole app: the built frontend, and the API under `
 - The adapter only does something on Lambda. It is checked there, in 4L.
 
 ## Completion notes
-_Not started._
+- The image is 456 MB uncompressed and 97 MB compressed, and the first build took 19 seconds.
+- `FrontendCacheControl` in `hosts/web.py` is plain ASGI middleware, added only when `frontend_dir` is set. The setting is the environment variable `FRONTEND_DIR`.
+- A browser that opens an unknown `/api/...` address gets `index.html`, because it asks for HTML. Code that asks for JSON gets a `404`. 6A and 6B: a sign-in callback that isn't registered would therefore show the app, not an error.
+- `make image` passes no `VITE_HONEYCOMB_API_KEY`, so the local image's browser code sends no traces. Its version is the current commit, even with uncommitted changes.
+- `make image` keeps Docker's default attestations. Lambda doesn't accept those, so pushes to ECR need `--provenance=false --sbom=false`, as 4D and 4L already say.
+- The uv version is pinned in the `Dockerfile` (0.13.6). Nothing updates it automatically.
+- `content/` isn't in the image, so `import-questions` can't run from it. 4E runs it from GitHub Actions.
+- Checked in the running container, with a read-only disk: the three end-to-end tests pass against port 8080, a reload on `/quiz` works, the three `Cache-Control` values are right, there are no `.env` files, and the log has no visitor's IP address.
