@@ -83,17 +83,17 @@ Hosting is chosen: AWS Lambda and Neon, for about $1 a month. Read "Hosting" in 
 - [ ] **4J** [you] First drill: break the question bank on purpose, handle the page, and write the first postmortem (needs 4G, 4H, 4I)
 
 ### Phase 5: Quiz features
-- [ ] **5A** A quiz in progress survives a refresh and keeps the bank version it started with (needs 3E)
-- [ ] **5B** Practice Mode question selection: topic filter, order and length (pure logic) (needs 3C)
-- [ ] **5C** Quiz setup screen: choose Exam or Practice Mode, and the Practice options (needs 5B)
+- [ ] **5A** A quiz in progress survives a refresh and keeps the bank version it started with (needs 3C, 3G, 3H)
+- [ ] **5B** Practice Mode question selection: topic filter, order and length (pure logic) (needs 3E)
+- [ ] **5C** Quiz setup screen with the Practice Mode options. The choice of a mode comes with 5D, because every push deploys (needs 5A, 5B)
 - [ ] **5K** Filter Practice Mode by tag, next to the topic filter: the selection logic, and a control that offers only the tags published questions use (needs 5C) (added during 2A)
-- [ ] **5D** Exam Mode: every question in Build, Test, Deploy, Monitor order, with no feedback until the end (needs 5C)
+- [ ] **5D** Exam Mode: choose it on the setup screen, then every question in Build, Test, Deploy, Monitor order, with no feedback until the end (needs 5C)
 - [ ] **5E** Exam results: score per section, and a review of every question with its correct answer (needs 3F, 5D)
 - [ ] **5F** Save finished attempts in the browser, in the structured attempt format that phase 6 also sends to the server, with each question's revision ID (needs 5A, 5D)
-- [ ] **5G** History screen: past attempts and the details of each (needs 5F)
-- [ ] **5H** Flag questions during a quiz and in the results (needs 3E)
-- [ ] **5I** Retry: Practice Mode options for flagged questions only and missed questions only (needs 5B, 5F, 5H)
-- [ ] **5J** Playwright tests for both modes, the topic and tag filters, flags and retry (needs 3H, 5E, 5I, 5K)
+- [ ] **5G** History screen: past attempts and the details of each (needs 5E, 5F)
+- [ ] **5H** Flag questions during a quiz, in the exam results and in the history (needs 5G)
+- [ ] **5I** Retry: Practice Mode options for flagged questions only and missed questions only (needs 5H)
+- [ ] **5J** Playwright tests for both modes, the history, the topic and tag filters, flags and retry (needs 3H, 5I, 5K)
 - [ ] **5L** [you] Email LangChain a link to the site and ask for their blessing, as described in `spec/disclaimer.md`. The agent drafts the email and the owner sends it, before sharing the site widely. Record the answer (needs 3I, 4D, 5E) (added after 2A)
 
 ### Phase 6: Accounts and saved history
