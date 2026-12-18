@@ -17,7 +17,7 @@ Everything the site needs in AWS is written down in `infra/` and created from th
 - The owner signs in with `aws login --profile langchain-quiz`, in their own terminal. If Terraform can't use that profile, add a second one whose `credential_process` is `aws configure export-credentials --profile langchain-quiz --format process`, as AWS's documentation suggests.
 - **Never run `terraform apply` or `destroy` without showing the owner the plan and getting a yes.** These commands change real things that cost money.
 
-## What to create, in `us-east-1`
+## What to create, in `us-east-2`
 A setup like this passed `terraform validate` with AWS provider 6.75 when this file was written. It has never been applied.
 
 | Part | Settings that matter |

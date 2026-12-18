@@ -25,7 +25,7 @@ Every push to `main` that passes CI goes live by itself: migrations first, then 
    - also add `workflow_dispatch:` to the workflow, to deploy again by hand
 3. Its steps, in this order:
    1. `actions/checkout@v7` with `fetch-depth: 0`, and `setup-uv` as in the backend job.
-   2. `aws-actions/configure-aws-credentials@v6` with `role-to-assume: ${{ vars.AWS_DEPLOY_ROLE }}`, `aws-region: us-east-1` and `mask-aws-account-id: true`.
+   2. `aws-actions/configure-aws-credentials@v6` with `role-to-assume: ${{ vars.AWS_DEPLOY_ROLE }}`, `aws-region: us-east-2` and `mask-aws-account-id: true`.
    3. Find out if the app changed. The live image's tag is its commit:
       ```bash
       live=$(aws lambda get-function --function-name langchain-quiz --qualifier live --query Code.ImageUri --output text)

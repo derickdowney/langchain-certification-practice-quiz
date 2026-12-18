@@ -70,7 +70,7 @@ GitHub Actions ─► ECR ─► Lambda
 
 | Part | Choice |
 |---|---|
-| App | One container image on AWS Lambda, in `us-east-1`. It serves the built frontend, and the API under `/api`. The Lambda Web Adapter lets the normal web server run there |
+| App | One container image on AWS Lambda, in `us-east-2` (Ohio). It serves the built frontend, and the API under `/api`. The Lambda Web Adapter lets the normal web server run there |
 | Front door | An API Gateway HTTP API, with an HTTPS certificate from ACM |
 | Domain | `langchain-quiz.com`, with its DNS in Route 53 |
 | Database | Neon Postgres 18 on the Free plan, in the same region |
@@ -82,10 +82,14 @@ What this means for the app:
 - **Slow first visit:** after a quiet spell, Lambda and Neon both have to start up, so the first page can take a few seconds. Returning visitors notice it less, because the question bank is stored in their browser.
 - **Traces:** Lambda pauses the app between requests, so traces must be sent before each response ends. Otherwise some are lost.
 - **Database hours:** the Free plan allows 100 compute-hours a month, which is about 400 hours awake at the smallest size (a month has about 730). The database sleeps after 5 minutes without queries. Anything that queries it on a schedule, such as an uptime check, must run sparingly: if the hours run out, the site could lose its database until the next month. Neon's pay-as-you-go plan has no monthly minimum, so it is the way out.
+  - **When the hours run out** (Neon's documentation, December 2026): the database is suspended until the next month or until the plan is upgraded, and connections fail with SQLSTATE `53000`. No data is lost. **The Free plan sends no warning.** The same happens after 5 GB of data transfer in a month.
+  - **Where to see the hours used:** the Neon console, the project's **Overview** page, in the **Usage** section on the right, as "Compute" in CU-hours.
+  - The compute is fixed at 0.25 CU (both ends of the autoscaling range), and suspends after 5 minutes without queries.
 - **Waking the database:** the connection timeout must allow for Neon starting up.
 - **Migrations and imports** run from GitHub Actions, which can reach Neon directly.
 - **Rolling back** means pointing Lambda at the previous version of the app, which is kept.
-- **Costs stay bounded:** a budget alert at $5 a month is set up before anything else. It warns but doesn't stop spending, so API Gateway also limits how many requests it accepts.
+- **Costs stay bounded:** the AWS account is a project in the AWS projects console, with a **spend limit of $20 a month** (the lowest it allows). It emails at 50%, 75% and 90%, and texts at 90%. At the limit the project **pauses**: its resources stop, so the site goes down, but the data is kept. Raising the limit resumes it, and some resources may then need starting by hand. **After 90 days paused, AWS deletes the project and everything in it.** API Gateway also limits how many requests it accepts, so a flood of requests can't use up the limit quickly.
+- **Region:** the project's account allows only `us-east-2` (Ohio). In other regions, a service control policy set by AWS refuses Lambda, Parameter Store, ECR, API Gateway and the rest. Global services such as IAM and Route 53 work as usual.
 
 The same image also runs outside Lambda, so the app isn't tied to it. [ecs-fargate.md](ecs-fargate.md) describes a bigger AWS setup as a possible future step.
 
